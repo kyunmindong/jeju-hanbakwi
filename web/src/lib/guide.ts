@@ -1,0 +1,82 @@
+// 특산물 안내 화면에서 쓰는 계산. 화면과 떼어 두어야 화면 없이 테스트할 수 있습니다.
+import type { Place, PlaceKind } from "./places";
+import type { Category, Region, Specialty } from "./specialties";
+
+/** 15000 → "15,000원" */
+export function formatPrice(won: number): string {
+  return `${won.toLocaleString("ko-KR")}원`;
+}
+
+/** [12, 1, 2] → "12월~2월", [5] → "5월", 1~12월 모두 → "일 년 내내" */
+export function formatSeason(months: number[]): string {
+  if (months.length >= 12) return "일 년 내내";
+  if (months.length === 0) return "";
+  if (months.length === 1) return `${months[0]}월`;
+  // 달이 이어지지 않으면(예: 3,4,10,11) 끊긴 곳마다 나눠서 적습니다.
+  const runs: number[][] = [];
+  for (const m of months) {
+    const last = runs.at(-1);
+    if (last && (last.at(-1)! % 12) + 1 === m) last.push(m);
+    else runs.push([m]);
+  }
+  // "언제부터 언제까지"가 바로 읽히도록 양쪽 모두에 '월'을 붙입니다.
+  return runs.map((r) => (r.length === 1 ? `${r[0]}월` : `${r[0]}월~${r.at(-1)}월`)).join(" · ");
+}
+
+/** 지금 달이 제철인지. 일 년 내내 나는 것도 제철로 봅니다. */
+export function isInSeason(months: number[], month: number): boolean {
+  return months.includes(month);
+}
+
+export function findRegion(regions: Region[], id: string | null): Region | null {
+  return regions.find((r) => r.id === id) ?? null;
+}
+
+/** 특산물 id 로 그 특산물과 속한 지역을 함께 찾습니다. (특산물을 눌렀을 때 지도의 지역도 함께 고르려고) */
+export function findSpecialty(regions: Region[], id: string): { region: Region; specialty: Specialty } | null {
+  for (const region of regions) {
+    const specialty = region.specialties.find((s) => s.id === id);
+    if (specialty) return { region, specialty };
+  }
+  return null;
+}
+
+/** 분류별 특산물 개수. 분류 목록에 "과일 2" 처럼 보여 줍니다. */
+export function countByCategory(regions: Region[]): { category: Category; count: number }[] {
+  const counts = new Map<Category, number>();
+  for (const s of regions.flatMap((r) => r.specialties)) {
+    counts.set(s.category, (counts.get(s.category) ?? 0) + 1);
+  }
+  return [...counts].map(([category, count]) => ({ category, count }));
+}
+
+/** 이번 달이 제철인 특산물 (일 년 내내 나는 것은 빼서 '제철'의 의미를 살립니다) */
+export function inSeason(regions: Region[], month: number): { region: Region; specialty: Specialty }[] {
+  return regions.flatMap((region) =>
+    region.specialties
+      .filter((s) => s.seasonMonths.length < 12 && s.seasonMonths.includes(month))
+      .map((specialty) => ({ region, specialty })),
+  );
+}
+
+// ── 만날 수 있는 곳 ──
+
+export function findPlace(places: Place[], id: string | null): Place | null {
+  return places.find((p) => p.id === id) ?? null;
+}
+
+/** 이 특산물을 만날 수 있는 곳들 */
+export function placesFor(places: Place[], specialtyId: string): Place[] {
+  return places.filter((p) => p.specialtyIds.includes(specialtyId));
+}
+
+/** 이 지역의 특산물을 하나라도 만날 수 있는 곳들 (지역을 고르면 지도에서 함께 표시) */
+export function placesForRegion(places: Place[], region: Region): Place[] {
+  const ids = new Set(region.specialties.map((s) => s.id));
+  return places.filter((p) => p.specialtyIds.some((id) => ids.has(id)));
+}
+
+/** 종류로 거르기. null 이면 전부 */
+export function placesOfKind(places: Place[], kind: PlaceKind | null): Place[] {
+  return kind ? places.filter((p) => p.kind === kind) : places;
+}

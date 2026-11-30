@@ -1,0 +1,49 @@
+// 만날 수 있는 곳 전체 목록. 범례와 같은 종류 거르기를 쓰고, 누르면 지도에서 그 핀을 고릅니다.
+import { MapLegend } from "./MapLegend";
+import { PIN } from "./placeStyle";
+import { placesOfKind } from "@/lib/guide";
+import type { Place, PlaceKind } from "@/lib/places";
+import type { Region } from "@/lib/specialties";
+
+type Props = {
+  places: Place[];
+  regions: Region[];
+  kind: PlaceKind | null;
+  onChangeKind: (kind: PlaceKind | null) => void;
+  onSelectPlace: (id: string) => void;
+};
+
+export function AllPlaces({ places, regions, kind, onChangeKind, onSelectPlace }: Props) {
+  const shown = placesOfKind(places, kind);
+  const nameOf = (id: string) => regions.flatMap((r) => r.specialties).find((s) => s.id === id)?.name ?? id;
+
+  return (
+    <section id="places" className="scroll-mt-16 space-y-6" aria-labelledby="places-title">
+      <div className="flex items-baseline justify-between border-b border-ink pb-3">
+        <h2 id="places-title" className="font-serif text-3xl">
+          만날 수 있는 곳
+        </h2>
+        <span className="text-sm text-muted">{shown.length}곳</span>
+      </div>
+      <MapLegend kind={kind} onChange={onChangeKind} />
+      <ul className="grid gap-x-10 md:grid-cols-2">
+        {shown.map((p) => (
+          <li key={p.id} className="border-b border-line">
+            <button type="button" onClick={() => onSelectPlace(p.id)} className="w-full space-y-1 py-4 text-left hover:text-primary">
+              <span className="flex items-center gap-2">
+                <span className={`h-2.5 w-2.5 rounded-pill ${PIN[p.kind].bg}`} aria-hidden="true" />
+                <span className="font-serif text-lg">{p.name}</span>
+                <span className="text-xs text-muted">
+                  {p.kind} · {p.area}
+                </span>
+              </span>
+              <span className="block text-sm text-muted">{p.description}</span>
+              <span className="block text-xs text-secondary">{p.specialtyIds.map(nameOf).join(" · ")}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <p className="text-xs text-muted">이름난 시장·식당가·카페·박물관만 골랐어요. 영업 시간과 휴무는 방문 전에 확인하세요.</p>
+    </section>
+  );
+}

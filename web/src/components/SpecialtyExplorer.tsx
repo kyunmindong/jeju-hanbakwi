@@ -1,0 +1,112 @@
+"use client";
+
+// 지도 · 지역 설명 · 장소 안내 · 특산물 상세 · 제철 · 모든 특산물 · 만날 수 있는 곳을 한 화면에 엮습니다.
+// 상태는 hooks/useGuide.ts 가 들고 있고, 여기서는 조각들을 배치만 합니다.
+import { useRef } from "react";
+import { AllPlaces } from "./AllPlaces";
+import { AllSpecialties } from "./AllSpecialties";
+import { JejuMap } from "./JejuMap";
+import { MapLegend } from "./MapLegend";
+import { PlaceCard } from "./PlaceCard";
+import { RegionPanel } from "./RegionPanel";
+import { SeasonBand } from "./SeasonBand";
+import { SpecialtyDetail } from "./SpecialtyDetail";
+import { chip } from "./ui";
+import { useGuide } from "@/hooks/useGuide";
+import { placesFor } from "@/lib/guide";
+
+export function SpecialtyExplorer() {
+  const guide = useGuide();
+  const mapRef = useRef<HTMLDivElement>(null);
+  const detailRef = useRef<HTMLDivElement>(null);
+  const month = new Date().getMonth() + 1;
+
+  // 아래쪽에서 고르면 대상이 화면 밖에 있으므로 그 자리로 옮겨 줍니다.
+  function openSpecialty(id: string) {
+    guide.selectSpecialty(id);
+    requestAnimationFrame(() => detailRef.current?.scrollIntoView({ block: "start" }));
+  }
+  function showPlaceOnMap(id: string) {
+    guide.selectPlace(id);
+    requestAnimationFrame(() => mapRef.current?.scrollIntoView({ block: "start" }));
+  }
+
+  return (
+    <div className="space-y-20">
+      <section id="map" className="scroll-mt-16 space-y-6" aria-labelledby="map-title">
+        <div className="flex items-baseline justify-between border-b border-ink pb-3">
+          <h2 id="map-title" className="font-serif text-3xl">
+            지도로 보는 특산물
+          </h2>
+          <span className="text-sm text-muted">
+            {guide.regions.length}개 지역 · {guide.places.length}곳
+          </span>
+        </div>
+
+        <div className="grid gap-8 lg:grid-cols-12">
+          <div ref={mapRef} className="scroll-mt-20 space-y-4 lg:col-span-7">
+            <JejuMap
+              regions={guide.regions}
+              selectedId={guide.region?.id ?? null}
+              onSelect={guide.selectRegion}
+              places={guide.places}
+              highlightedPlaceIds={guide.highlightedPlaceIds}
+              selectedPlaceId={guide.place?.id ?? null}
+              kind={guide.kind}
+              onSelectPlace={guide.selectPlace}
+            />
+            <MapLegend kind={guide.kind} onChange={guide.setKind} />
+            {guide.place && (
+              <PlaceCard place={guide.place} regions={guide.regions} onSelectSpecialty={openSpecialty} onClose={guide.closePlace} />
+            )}
+            {/* 좁은 화면에서는 지도 글씨가 작으니 이름으로도 고를 수 있게 합니다. */}
+            <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 py-1" role="group" aria-label="지역 고르기">
+              {guide.regions.map((r) => (
+                <button
+                  key={r.id}
+                  type="button"
+                  onClick={() => guide.selectRegion(r.id)}
+                  aria-pressed={r.id === guide.region?.id}
+                  className={chip(r.id === guide.region?.id)}
+                >
+                  {r.name}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="lg:col-span-5">
+            <RegionPanel
+              region={guide.region}
+              selectedSpecialtyId={guide.specialty?.id ?? null}
+              onSelectSpecialty={openSpecialty}
+              month={month}
+            />
+          </div>
+        </div>
+
+        <div ref={detailRef} className="scroll-mt-20">
+          {guide.region && guide.specialty && (
+            <SpecialtyDetail
+              region={guide.region}
+              specialty={guide.specialty}
+              places={placesFor(guide.places, guide.specialty.id)}
+              month={month}
+              onSelectPlace={showPlaceOnMap}
+              onClose={guide.closeSpecialty}
+            />
+          )}
+        </div>
+      </section>
+
+      <SeasonBand regions={guide.regions} month={month} onSelectSpecialty={openSpecialty} />
+      <AllSpecialties regions={guide.regions} month={month} onSelectSpecialty={openSpecialty} />
+      <AllPlaces
+        places={guide.places}
+        regions={guide.regions}
+        kind={guide.kind}
+        onChangeKind={guide.setKind}
+        onSelectPlace={showPlaceOnMap}
+      />
+    </div>
+  );
+}
