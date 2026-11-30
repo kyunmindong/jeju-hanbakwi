@@ -1,0 +1,49 @@
+// 특산물 이름 옆에 붙이는 제철 표시. "제철 12월~3월" 처럼 언제부터 언제까지인지 적고,
+// 지금이 제철이면 색을 채워 바로 눈에 띄게 합니다.
+import { formatSeason, isInSeason } from "@/lib/guide";
+
+type Props = { months: number[]; month: number; tone?: "light" | "dark" };
+
+export function SeasonTag({ months, month, tone = "light" }: Props) {
+  const now = isInSeason(months, month);
+  const style =
+    tone === "dark"
+      ? now
+        ? "border-cat-fruit bg-cat-fruit text-basalt"
+        : "border-sand/40 text-sand/70"
+      : now
+        ? "border-secondary bg-secondary text-white"
+        : "border-line text-muted";
+  return (
+    <span
+      className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-pill border px-2 py-0.5 text-[11px] font-medium ${style}`}
+      title={now ? "지금이 제철이에요" : undefined}
+    >
+      제철 {formatSeason(months)}
+      {now && <span className="sr-only"> (지금 제철)</span>}
+    </span>
+  );
+}
+
+/** 1월~12월 막대. 제철인 달을 채우고 이번 달에 표시를 해서 "언제부터 언제까지"를 그림으로 보여 줍니다. */
+export function SeasonBar({ months, month }: { months: number[]; month: number }) {
+  return (
+    <div aria-label={`제철 ${formatSeason(months)}, 지금은 ${month}월`} role="img" className="space-y-1">
+      <div className="grid grid-cols-12 gap-0.5">
+        {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
+          <div
+            key={m}
+            className={`h-2 rounded-sm ${months.includes(m) ? "bg-secondary" : "bg-line"} ${m === month ? "ring-2 ring-primary ring-offset-1 ring-offset-sand" : ""}`}
+          />
+        ))}
+      </div>
+      <div className="grid grid-cols-12 gap-0.5 text-center text-[10px] text-muted">
+        {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
+          <span key={m} className={m === month ? "font-semibold text-primary" : ""}>
+            {m}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}

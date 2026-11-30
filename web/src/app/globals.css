@@ -3,28 +3,55 @@
 /*
   디자인 토큰 — 브랜드를 바꾸려면 이 값 몇 개만 고치세요.
   @theme 안에 --color-이름 으로 적으면 bg-이름, text-이름, border-이름 처럼 바로 쓸 수 있습니다.
+  참고한 분위기: 차분한 미색 바탕 + 흙빛 강조색 + 큰 명조체 제목 (편집 잡지 같은 쇼핑 페이지)
 */
 @theme {
-  --color-primary: #f26b1d; /* 감귤 오렌지: 주요 버튼, 선택된 칩 */
-  --color-primary-dark: #d4560f; /* 버튼 눌림·호버 */
-  --color-secondary: #0f766e; /* 바다 틸: 태그, 링크 */
-  --color-ink: #1f2430; /* 본문 글자 */
-  --color-muted: #6b7280; /* 보조 글자 */
-  --color-line: #e7e2da; /* 테두리 */
-  --color-sand: #faf7f2; /* 페이지 바탕 */
-  --color-surface: #ffffff; /* 카드 바탕 */
+  --color-primary: #b4532a; /* 귤빛 흙색: 선택된 지역, 주요 버튼 */
+  --color-primary-dark: #93421f; /* 버튼 눌림·호버 */
+  --color-secondary: #4b6b78; /* 바다 청회색: 제철 표시, 링크 */
+  --color-ink: #2a2622; /* 본문 글자 */
+  --color-muted: #75706a; /* 보조 글자 */
+  --color-line: #e2ddd4; /* 테두리 */
+  --color-sand: #f5f2ec; /* 페이지 바탕 */
+  --color-surface: #fbfaf7; /* 카드 바탕 */
+  --color-basalt: #34302c; /* 현무암: 어두운 띠 영역 */
 
-  --radius-card: 16px;
+  /* 그린 지도 */
+  --color-land: #e6dfd2; /* 지역 바탕 */
+  --color-land-hover: #d9ccb8; /* 마우스를 올린 지역 */
+  --color-forest: #cfd8c4; /* 한라산 */
+  --color-sea: #e9eef0; /* 바다 */
+
+  /* 사진 대신 쓰는 분류별 그림 바탕 */
+  --color-cat-fruit: #f0c9a4;
+  --color-cat-veg: #cddbb8;
+  --color-cat-sea: #c3d5dc;
+  --color-cat-made: #e4d3bb;
+  --color-cat-forest: #c9d1b5;
+  --color-cat-meat: #e3c7bb;
+
+  /* 지도 핀: 만날 수 있는 곳의 종류 */
+  --color-pin-market: #b4532a; /* 시장 */
+  --color-pin-food: #7b4f8a; /* 식당 */
+  --color-pin-cafe: #3f6f86; /* 카페 */
+  --color-pin-visit: #4f7a45; /* 체험·전시 */
+
+  --radius-card: 6px;
   --radius-pill: 999px;
 
   --font-sans: "Pretendard Variable", Pretendard, system-ui, -apple-system, "Segoe UI",
     "Noto Sans KR", "Malgun Gothic", sans-serif;
+  --font-serif: var(--font-noto-serif-kr), "Noto Serif KR", "Nanum Myeongjo", serif;
 }
 
 body {
   background: var(--color-sand);
   color: var(--color-ink);
   font-family: var(--font-sans);
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 /* 키보드로 이동할 때 포커스가 항상 보이게 합니다(접근성). */

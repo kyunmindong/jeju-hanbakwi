@@ -1,23 +1,18 @@
-// 첫 화면: 인사 + 한 줄 소개 + 검색바 → 테마 칩
-import { SearchBar } from "@/components/SearchBar";
-import { ThemeChips } from "@/components/ThemeChips";
+// 첫 화면: 큰 소개 글 → 지도로 보는 특산물 → 이달의 제철 → 모든 특산물
+import { SpecialtyExplorer } from "@/components/SpecialtyExplorer";
 import { BRAND } from "@/lib/brand";
-
-const THEMES = ["바다", "오름", "숲", "폭포", "카페", "드라이브"];
 
 export default function HomePage() {
   return (
-    <div className="space-y-8">
-      <section className="space-y-4 pt-2">
-        <h1 className="text-3xl font-extrabold md:text-4xl">{BRAND.greeting}</h1>
-        <p className="text-muted">{BRAND.description}</p>
-        <SearchBar />
+    <div className="space-y-20">
+      <section className="space-y-6">
+        <p className="text-xs uppercase tracking-widest text-muted">{BRAND.eyebrow}</p>
+        <h1 className="max-w-4xl font-serif text-3xl leading-snug md:text-5xl md:leading-tight">{BRAND.lead}</h1>
+        <a href="#map" className="inline-block border-b border-ink pb-0.5 text-sm hover:border-primary hover:text-primary">
+          지도 보기
+        </a>
       </section>
-
-      <section aria-label="테마" className="space-y-3">
-        <h2 className="text-lg font-bold">테마로 찾기</h2>
-        <ThemeChips themes={THEMES} />
-      </section>
+      <SpecialtyExplorer />
     </div>
   );
 }

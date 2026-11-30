@@ -1,0 +1,63 @@
+// 지도 옆 설명: 고른 지역의 소개와 특산물 목록. 아직 고르지 않았으면 안내를 보여 줍니다.
+import { ArrowRight } from "lucide-react";
+import { SeasonTag } from "./SeasonTag";
+import type { Region } from "@/lib/specialties";
+
+type Props = {
+  region: Region | null;
+  selectedSpecialtyId: string | null;
+  onSelectSpecialty: (id: string) => void;
+  month: number;
+};
+
+export function RegionPanel({ region, selectedSpecialtyId, onSelectSpecialty, month }: Props) {
+  if (!region) {
+    return (
+      <div className="flex h-full flex-col justify-center gap-3 border-t border-line pt-6 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+        <p className="text-xs uppercase tracking-widest text-muted">안내</p>
+        <p className="font-serif text-2xl leading-snug">지도에서 지역을 눌러 보세요.</p>
+        <p className="text-sm text-muted">
+          그 지역의 특산물과 그것으로 만든 특산품, 제주의 역사 이야기와 몸에 좋은 성분을 알려 드려요. 색깔 핀은 직접 맛보고 살 수 있는 시장·식당·카페예요.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-5 border-t border-line pt-6 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+      <div className="space-y-2">
+        <p className="text-xs uppercase tracking-widest text-muted">{region.city}</p>
+        <h3 className="font-serif text-3xl">{region.name}</h3>
+        <p className="text-sm leading-relaxed text-muted">{region.summary}</p>
+      </div>
+
+      <ul className="divide-y divide-line border-y border-line">
+        {region.specialties.map((s) => {
+          const selected = s.id === selectedSpecialtyId;
+          return (
+            <li key={s.id}>
+              <button
+                type="button"
+                onClick={() => onSelectSpecialty(s.id)}
+                aria-pressed={selected}
+                className={`flex w-full items-center gap-3 py-4 text-left transition-colors hover:text-primary ${selected ? "text-primary" : ""}`}
+              >
+                <span className="flex-1">
+                  <span className="flex flex-wrap items-center gap-2">
+                    <span className="font-serif text-lg">{s.name}</span>
+                    <SeasonTag months={s.seasonMonths} month={month} />
+                  </span>
+                  <span className="block text-xs text-muted">
+                    {s.category} · 특산품 {s.products.length}가지
+                    {s.experiences.length > 0 && " · 체험 있음"}
+                  </span>
+                </span>
+                <ArrowRight size={16} aria-hidden="true" />
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
