@@ -71,8 +71,14 @@ export function SpecialtyExplorer() {
             {guide.place && (
               <PlaceCard place={guide.place} regions={guide.regions} onSelectSpecialty={openSpecialty} onClose={guide.closePlace} />
             )}
-            {/* 좁은 화면에서는 지도 글씨가 작으니 이름으로도 고를 수 있게 합니다. */}
-            <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 py-1" role="group" aria-label="지역 고르기">
+            {/* 좁은 화면에서는 지도 글씨가 작으니 이름으로도 고를 수 있게 합니다.
+                휴대폰에서는 옆으로 밀어 보는 한 줄로 두고, 넓은 화면(sm 이상)에서는 여러 줄로 감싸 모든 이름이 보이게 합니다.
+                (넓은 화면에서 한 줄로 두면 스크롤바가 숨겨져 있어 끝의 버튼이 잘린 것처럼 보였습니다) */}
+            <div
+              className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 py-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
+              role="group"
+              aria-label="지역 고르기"
+            >
               {guide.regions.map((r) => (
                 <button
                   key={r.id}
