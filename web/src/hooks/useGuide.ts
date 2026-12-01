@@ -1,34 +1,68 @@
 "use client";
 
-// 특산물 안내 화면의 상태: 고른 지역 · 고른 특산물 · 고른 장소 · 장소 종류 거르기.
+// 특산물 안내 화면의 상태: 서버에서 받은 데이터 + 고른 지역 · 고른 특산물 · 고른 장소 · 장소 종류 거르기.
 // 지도·목록·상세가 같은 선택을 함께 보도록 한 곳에 모읍니다.
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { fetchGuideData, type GuideData } from "@/lib/api";
 import { findPlace, findRegion, findSpecialty, placesFor, placesForRegion, regionFacts } from "@/lib/guide";
-import { PLACES, type PlaceKind } from "@/lib/places";
-import { CITRUS_BY_REGION, CITRUS_YEAR, FACILITIES_BY_REGION } from "@/lib/publicData";
-import { REGIONS } from "@/lib/specialties";
+import type { PlaceKind } from "@/lib/places";
+import { CITRUS_YEAR } from "@/lib/publicData";
+
+export type LoadStatus = "loading" | "error" | "ready";
+
+const EMPTY: GuideData = { regions: [], places: [], citrus: {}, facilities: {} };
 
 export function useGuide() {
+  const [data, setData] = useState<GuideData>(EMPTY);
+  const [status, setStatus] = useState<LoadStatus>("loading");
+  // "다시 시도"를 누를 때마다 1 씩 올려, 아래 불러오기를 다시 돌립니다.
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    // 화면을 떠난 뒤 늦게 온 응답으로 상태를 바꾸지 않게 막습니다.
+    let alive = true;
+    fetchGuideData()
+      .then((d) => {
+        if (!alive) return;
+        setData(d);
+        setStatus("ready");
+      })
+      .catch(() => {
+        // 서버가 꺼져 있어도 화면은 죽지 않고 "다시 시도"를 보여 줍니다.
+        if (alive) setStatus("error");
+      });
+    return () => {
+      alive = false;
+    };
+  }, [attempt]);
+
+  const { regions, places } = data;
   const [regionId, setRegionId] = useState<string | null>(null);
   const [specialtyId, setSpecialtyId] = useState<string | null>(null);
   const [placeId, setPlaceId] = useState<string | null>(null);
   const [kind, setKind] = useState<PlaceKind | null>(null);
 
-  const region = findRegion(REGIONS, regionId);
-  const specialty = specialtyId ? (findSpecialty(REGIONS, specialtyId)?.specialty ?? null) : null;
+  const region = findRegion(regions, regionId);
+  const specialty = specialtyId ? (findSpecialty(regions, specialtyId)?.specialty ?? null) : null;
 
   // 지도에서 크게 보여 줄 장소: 특산물을 골랐으면 그 특산물의 장소, 지역만 골랐으면 그 지역의 장소
-  const highlighted = specialty ? placesFor(PLACES, specialty.id) : region ? placesForRegion(PLACES, region) : [];
+  const highlighted = specialty ? placesFor(places, specialty.id) : region ? placesForRegion(places, region) : [];
 
   return {
-    regions: REGIONS,
-    places: PLACES,
+    status,
+    /** 불러오기에 실패했을 때 다시 부릅니다. */
+    retry() {
+      setStatus("loading");
+      setAttempt((n) => n + 1);
+    },
+    regions,
+    places,
     region,
     specialty,
-    place: findPlace(PLACES, placeId),
+    place: findPlace(places, placeId),
     highlightedPlaceIds: highlighted.map((p) => p.id),
     /** 고른 지역을 공공데이터 숫자로 (감귤 생산량 · 가공시설 수) */
-    regionFacts: region ? regionFacts(region.id, CITRUS_BY_REGION, CITRUS_YEAR, FACILITIES_BY_REGION) : [],
+    regionFacts: region ? regionFacts(region.id, data.citrus, CITRUS_YEAR, data.facilities) : [],
     kind,
 
     /** 지역을 고르면 앞서 고른 특산물은 닫습니다(다른 지역 것이 남아 있지 않게). 같은 지역을 다시 누르면 선택 해제. */
@@ -39,7 +73,7 @@ export function useGuide() {
     },
     /** 특산물을 고르면 그 지역도 함께 골라 지도에 표시합니다. */
     selectSpecialty(id: string) {
-      const hit = findSpecialty(REGIONS, id);
+      const hit = findSpecialty(regions, id);
       if (!hit) return;
       setRegionId(hit.region.id);
       setSpecialtyId(id);
