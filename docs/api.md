@@ -62,6 +62,10 @@
 | GET | `/meta` | - | 화면에서 쓰는 선택지 |
 | GET | `/spots` | - | 관광지 목록 |
 | GET | `/spots/{id}` | - | 관광지 한 곳 (없으면 404) |
+| GET | `/regions` | - | 제주 곳간: 지역 10곳과 지역별 특산물 |
+| GET | `/specialties` | - | 제주 곳간: 특산물 목록 (분류·제철 달로 거르기) |
+| GET | `/specialties/{id}` | - | 제주 곳간: 특산물 하나 (없으면 404) |
+| GET | `/places` | - | 제주 곳간: 특산물을 만나는 곳 (특산물로 거르기) |
 | GET | `/weather` | - | 제주시·서귀포시 오늘부터 4일 날씨 |
 | POST | `/agent/plan` | - | AI 일정 짜기 |
 | GET | `/me` | 필요 | 로그인한 사용자 |
@@ -180,3 +184,85 @@
 - `GET /me/trips` → `[ { "id": 3, "title": "부모님과 제주", "itinerary": [ ... ], "created_at": "2026-12-01T03:00:00+00:00" } ]`
 - `POST /me/trips` 요청 `{ "title": "부모님과 제주", "itinerary": [ ... ] }` → `201` 저장된 일정
 - `DELETE /me/trips/3` → `204` (내 일정이 아니면 404)
+
+## 제주 곳간 (지역별 특산물)
+
+내 주제 데이터입니다. 테이블은 `supabase/migrations/003_gotgan.sql`, 데이터는 `supabase/seed_gotgan.sql`(web 의 `scripts/build-seed-sql.mjs` 로 만듦). 모두 로그인 없이 볼 수 있습니다.
+
+### Specialty (특산물)
+
+```json
+{
+  "id": "omegi",
+  "region_id": "jeju-city",
+  "name": "오메기떡",
+  "category": "전통 음식",
+  "feel": ["쫀득함", "구수함"],
+  "season_months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+  "story": "한 줄 소개",
+  "history": "제주의 역사와의 관련",
+  "nutrients": [{ "name": "식이섬유 (차조)", "effect": "성분이 하는 일" }],
+  "products": [{ "id": "omegi-sul", "name": "오메기술", "description": "…", "history": "…", "nutrients": [ … ] }],
+  "experiences": [{ "name": "오메기떡 빚기", "price": 25000, "duration": "1시간 30분", "description": "…" }]
+}
+```
+
+- `category`: 과일 · 채소 · 곡물 · 수산물 · 축산물 · 임산물 · 차 · 전통 음식
+- `season_months`: 제철 달(1~12). `experiences` 는 빈 목록일 수 있습니다.
+
+### Region (지역)
+
+```json
+{
+  "id": "gujwa",
+  "name": "구좌·조천",
+  "city": "제주시",
+  "summary": "한 줄 설명",
+  "angles": [290, 345],
+  "citrus_tons": null,
+  "citrus_farms": null,
+  "facilities": 70,
+  "specialties": [ Specialty, ... ]
+}
+```
+
+- `angles`: 그린 지도 위 구역의 각도 `[시작, 끝]`(0 = 동쪽, 90 = 남쪽). 한라산처럼 가운데 원인 구역은 `null`.
+- `citrus_tons`, `citrus_farms`: 2022년 감귤 생산량(톤)·농가 수(공공데이터). 자료가 없는 지역은 `null`.
+- `facilities`: 농산물 가공시설 수(공공데이터). 없으면 `null`.
+
+### Place (만나는 곳)
+
+```json
+{
+  "id": "dongmun-market",
+  "name": "동문재래시장",
+  "kind": "시장",
+  "area": "제주시 이도1동",
+  "description": "…",
+  "specialty_ids": ["omegi", "tangerine"],
+  "at": [270, 0.9]
+}
+```
+
+- `kind`: 시장 · 식당 · 카페 · 체험·전시
+- `at`: 그린 지도 위 대략적인 자리 `[섬 가운데에서 본 각도, 해안까지를 1 로 본 거리]`. 정확한 좌표가 아닙니다.
+
+### GET /regions
+
+`{ "items": [ Region, ... ] }` — 지역과 그 안의 특산물이 화면에 보여 줄 차례대로 옵니다.
+
+### GET /specialties
+
+쿼리(모두 선택): `category`(예: `과일`), `month`(1~12, 그 달이 제철인 것만). 범위를 벗어난 `month` 는 `422`.
+
+`{ "items": [ Specialty, ... ] }`
+
+### GET /specialties/{id}
+
+`Specialty`. 없으면 `404`.
+
+### GET /places
+
+쿼리(선택): `specialty_id`(예: `omegi`, 그 특산물을 만날 수 있는 곳만).
+
+`{ "items": [ Place, ... ] }`
