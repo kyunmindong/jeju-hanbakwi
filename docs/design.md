@@ -15,6 +15,7 @@
 | land / land-hover / forest / sea | `#E6DFD2` / `#D9CCB8` / `#CFD8C4` / `#E9EEF0` | 그린 지도 |
 | cat-fruit·veg·sea·made·forest·meat | 분류별 옅은 색 | 사진 대신 쓰는 그림 바탕 |
 | pin-market / pin-food / pin-cafe / pin-visit | `#B4532A` / `#7B4F8A` / `#3F6F86` / `#4F7A45` | 지도 핀: 시장 · 식당 · 카페 · 체험·전시 |
+| region-(지역 id) 10가지 | 제주시내 `#A3412A` · 구좌 `#B4531F` · 성산 `#2B6A8A` · 표선 `#6A5590` · 남원 `#9A5A0C` · 서귀포 `#A33F5C` · 안덕 `#2F7357` · 대정 `#7A3D6E` · 애월 `#566F24` · 한라산 `#4C5A3A` | 지역을 고르면 이름 버튼과 지도 구역을 그 지역 색으로. 대표 특산물에서 따온 색, 흰 글자 대비 5:1 이상 |
 | 카드 모서리 | 6px | 각진 편집 느낌 |
 | 제목 글꼴 | Noto Serif KR (`font-serif`) | 본문은 Pretendard |
 

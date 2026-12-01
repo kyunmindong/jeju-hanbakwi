@@ -36,6 +36,18 @@
   --color-pin-cafe: #3f6f86; /* 카페 */
   --color-pin-visit: #4f7a45; /* 체험·전시 */
 
+  /* 지역 색: 지역을 고르면 이름 버튼·지도 구역을 칠합니다. 대표 특산물에서 따온 색, 흰 글자와 대비 5:1 이상 */
+  --color-region-jeju-city: #a3412a; /* 제주시내 — 붉은 흙빛 (오메기떡·흑돼지) */
+  --color-region-gujwa: #b4531f; /* 구좌·조천 — 당근 주황 */
+  --color-region-seongsan: #2b6a8a; /* 성산·우도 — 바다 쪽빛 */
+  --color-region-pyoseon: #6a5590; /* 표선 — 메밀꽃 보랏빛 */
+  --color-region-namwon: #9a5a0c; /* 남원 — 귤빛 금색 */
+  --color-region-seogwipo: #a33f5c; /* 서귀포 시내·중문 — 한라봉 장밋빛 */
+  --color-region-andeok: #2f7357; /* 안덕 — 찻잎 초록 */
+  --color-region-daejeong: #7a3d6e; /* 대정·모슬포 — 마늘 껍질 자주 */
+  --color-region-west: #566f24; /* 애월·한림·한경 — 브로콜리 올리브 초록 */
+  --color-region-halla: #4c5a3a; /* 한라산 중산간 — 짙은 숲 초록 */
+
   --radius-card: 6px;
   --radius-pill: 999px;
 
