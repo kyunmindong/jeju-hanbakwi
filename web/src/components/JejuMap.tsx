@@ -5,7 +5,7 @@
 import type { KeyboardEvent } from "react";
 import { PIN } from "./placeStyle";
 import { regionStyle } from "./regionStyle";
-import { HALLA, MAP, UDO, islandPath, labelPoint, mapLabelLines, mapPoint, mapSubLabel, wedgePath } from "@/lib/jejuMap";
+import { MAP, UDO, hallaPath, islandPath, labelMaxLength, labelPoint, mapLabelLines, mapPoint, mapSubLabel, wedgePath } from "@/lib/jejuMap";
 import type { Place, PlaceKind } from "@/lib/places";
 import { shortName } from "@/lib/i18n";
 import type { Region } from "@/lib/specialties";
@@ -23,6 +23,7 @@ type Props = {
 };
 
 const ISLAND = islandPath();
+const HALLA_PATH = hallaPath(); // 모양이 늘 같으니 한 번만 계산
 
 /** Enter·스페이스로도 누를 수 있게 (지도 조각은 button 이 아니라 SVG 라서 직접 붙입니다) */
 function pressKeys(action: () => void) {
@@ -102,15 +103,14 @@ export function JejuMap({ regions, selectedId, onSelect, places, highlightedPlac
                   clipPath="url(#island)"
                   className={`${fill} stroke-sand transition-colors group-focus-visible:stroke-secondary`}
                   strokeWidth={3}
+                  strokeLinejoin="round"
                 />
               ) : (
-                <ellipse
-                  cx={MAP.cx}
-                  cy={MAP.cy}
-                  rx={HALLA.rx}
-                  ry={HALLA.ry}
+                <path
+                  d={HALLA_PATH}
                   className={`${fill} stroke-sand transition-colors group-focus-visible:stroke-secondary`}
                   strokeWidth={3}
+                  strokeLinejoin="round"
                 />
               )}
               {region.id === "seongsan" && (
@@ -124,7 +124,7 @@ export function JejuMap({ regions, selectedId, onSelect, places, highlightedPlac
         {ordered.map((region) => {
           const selected = region.id === selectedId;
           const [lx, ly] = labelPoint(region.angles);
-          const label = mapLabelLines(shortName(region.name));
+          const label = mapLabelLines(shortName(region.name), labelMaxLength(region.angles));
           const sub = mapSubLabel(region.specialties.map((sp) => shortName(sp.name)));
           const lineHeight = label.size === "sm" ? 13 : 16;
           // 여러 줄이면 위로 올려 가운데를 맞추고, 특산물 줄은 마지막 이름 줄 아래에 붙입니다.
