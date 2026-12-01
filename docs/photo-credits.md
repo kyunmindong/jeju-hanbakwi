@@ -65,3 +65,34 @@
 | `S065.jpg` | 성산일출축제 | Sukkim1996 | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Sunrise_with_Seongsan_Ilchulbong.jpg) |
 | `S066.jpg` | 서귀포유채꽃축제 | Joycekim77 | CC BY-SA 3.0 | [보기](https://commons.wikimedia.org/wiki/File:Canola_Flowers_Jeju_Island-_%EC%A0%9C%EC%A3%BC%EB%8F%84_%EC%9C%A0%EC%B1%84%EA%BD%83.jpg) |
 | `S067.jpg` | 제주레일바이크 | ProjectManhattan | CC BY-SA 3.0 | [보기](https://commons.wikimedia.org/wiki/File:Jeju_Rail_Bike.jpg) |
+
+## 제주 곳간 특산물 사진 (2026-12-01)
+
+내 주제(제주 곳간) 특산물 사진입니다. 출처 표시 의무가 없는 **CC0(권리 포기)·퍼블릭 도메인**만 골랐고, 모두 [위키미디어 공용](https://commons.wikimedia.org)에서 가져왔습니다.
+
+- 파일은 `web/public/photos/specialties/` 에 있습니다(가로 960px 로 크기만 줄임). 목록과 화면 설명(alt)은 `web/src/lib/photos.ts`.
+- 의무는 없지만 상세 화면 사진 아래에 저작자와 원본 링크를 보여 줍니다.
+- 흑돼지·녹차밭 말고는 **제주에서 찍은 사진이 아니라 같은 작물·물고기의 사진**입니다. 땅콩·메밀·방어는 옛 그림입니다.
+- 후보를 자동으로 모은 뒤 사람이 그림을 보고 골랐습니다. 다른 종이거나 무엇인지 확실하지 않은 것은 쓰지 않았습니다.
+- ⏳ 사진이 없는 특산물(분류 그림으로 나옴): 오메기떡(조건에 맞는 사진 없음), 옥돔(다른 종의 옥돔만 있음)
+
+| 파일 | 특산물 | 저작자 | 라이선스 | 원본 |
+|---|---|---|---|---|
+| `black-pork.jpg` | 흑돼지 | taozi1004 | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Jeju_Black_pig.jpg) |
+| `carrot.jpg` | 구좌 당근 | Sirjat | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Carrot_harvesting.jpg) |
+| `abalone.jpg` | 해녀 전복·소라 | Jan Delsing | 퍼블릭 도메인 | [보기](https://commons.wikimedia.org/wiki/File:Haliotis_discus.jpg) |
+| `peanut.jpg` | 우도 땅콩 | Franz Eugen Köhler | 퍼블릭 도메인 | [보기](https://commons.wikimedia.org/wiki/File:Arachis_hypogaea_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-163.jpg) |
+| `radish.jpg` | 월동무 | Daderot | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Korean_radish_-_Massachusetts.jpg) |
+| `agar-seaweed.jpg` | 우뭇가사리 | 葉子 | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Gelidium_amansii_216164294.jpg) |
+| `buckwheat.jpg` | 메밀 | Otto Wilhelm Thomé | 퍼블릭 도메인 | [보기](https://commons.wikimedia.org/wiki/File:Illustration_Fagopyrum_esculentum0.jpg) |
+| `tangerine.jpg` | 노지 감귤 | Batholith | 퍼블릭 도메인 | [보기](https://commons.wikimedia.org/wiki/File:Citrus_unshiu_20101127_c.jpg) |
+| `hallabong.jpg` | 한라봉·천혜향 | Thad Zajdowicz | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Sumo_citrus.jpg) |
+| `hairtail.jpg` | 은갈치 | Hariprasad Shetty10 | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Trichiurus_lepturus_mangaluru.jpg) |
+| `green-tea.jpg` | 녹차 | lumoplank | CC0 | [보기](https://commons.wikimedia.org/wiki/File:O%27Sulloc_Tea_Fields,_Jeju_-_Osulloc2567.jpg) |
+| `yellowtail.jpg` | 모슬포 방어 | 가와하라 게이가 (시볼트 수집품) | 퍼블릭 도메인 | [보기](https://commons.wikimedia.org/wiki/File:Naturalis_Biodiversity_Center_-_RMNH.ART.197_-_Seriola_quinqueradiata_Temminck_and_Schlegel_-_Kawahara_Keiga_-_1823_-_1829_-_Siebold_Collection_-_pencil_drawing_-_water_colour.jpeg) |
+| `garlic.jpg` | 대정 마늘 | Paolo Neo | 퍼블릭 도메인 | [보기](https://commons.wikimedia.org/wiki/File:Garlic_plant_allium_sativum.jpg) |
+| `barley.jpg` | 청보리 | Gerda Arendt | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Barley_field,_Ehrenbach,_detail.jpg) |
+| `broccoli.jpg` | 브로콜리·양배추 | စာကလေး SarKaLay | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Broccoli_Flower.jpg) |
+| `cactus.jpg` | 백년초 | Jebulon | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Opuntia_ficus_indica_Spain.jpg) |
+| `shiitake.jpg` | 표고버섯 | Batholith | 퍼블릭 도메인 | [보기](https://commons.wikimedia.org/wiki/File:Lentinula_edodes_20101113_a.jpg) |
+| `bracken.jpg` | 고사리 | Fumikas Sagisavas | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Mild_bracken.jpg) |
