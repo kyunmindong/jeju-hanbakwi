@@ -6,6 +6,7 @@ import { useRef } from "react";
 import { AllPlaces } from "./AllPlaces";
 import { AllSpecialties } from "./AllSpecialties";
 import { JejuMap } from "./JejuMap";
+import { LoadState } from "./LoadState";
 import { MapLegend } from "./MapLegend";
 import { PlaceCard } from "./PlaceCard";
 import { RegionPanel } from "./RegionPanel";
@@ -29,6 +30,15 @@ export function SpecialtyExplorer() {
   function showPlaceOnMap(id: string) {
     guide.selectPlace(id);
     requestAnimationFrame(() => mapRef.current?.scrollIntoView({ block: "start" }));
+  }
+
+  // 서버에서 데이터를 받기 전·실패·빈 결과일 때는 지도 자리에 안내만 보여 줍니다.
+  if (guide.status !== "ready" || guide.regions.length === 0) {
+    return (
+      <section id="map" className="scroll-mt-16" aria-label="지도로 보는 특산물">
+        <LoadState status={guide.status} empty={guide.regions.length === 0} onRetry={guide.retry} />
+      </section>
+    );
   }
 
   return (
