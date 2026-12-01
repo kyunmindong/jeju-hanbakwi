@@ -43,6 +43,17 @@
     "Noto Sans KR", "Malgun Gothic", sans-serif;
   --font-serif: var(--font-noto-serif-kr), "Noto Serif KR", "Nanum Myeongjo", serif;
 
+  /* 첫 화면 배경 사진을 아주 천천히 당기고 옮겨 영화 첫 장면처럼 (animate-hero-drift) */
+  --animate-hero-drift: hero-drift 24s ease-in-out infinite alternate;
+  @keyframes hero-drift {
+    from {
+      transform: scale(1.04) translate(0, 0);
+    }
+    to {
+      transform: scale(1.16) translate(-2.5%, -1.5%);
+    }
+  }
+
   /* 특산물 사진이 바뀔 때 천천히 떠오르게 (animate-photo-in) */
   --animate-photo-in: photo-in 0.9s ease-out both;
   @keyframes photo-in {
