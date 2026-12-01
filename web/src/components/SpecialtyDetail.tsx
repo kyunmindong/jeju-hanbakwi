@@ -1,9 +1,10 @@
-// 특산물 상세: 소개 → 제주의 역사 → 몸에 좋은 성분 → 가공 특산품 → 체험 → 만날 수 있는 곳.
+// 특산물 상세: 사진(맛·느낌) → 소개 → 제주의 역사 → 몸에 좋은 성분 → 가공 특산품 → 체험 → 만날 수 있는 곳.
 // 판매 화면이 아니라 소개 화면이라 주문·담기 기능은 두지 않습니다.
 import { Clock, Landmark, MapPin, Sparkles, X } from "lucide-react";
 import { ProductArt } from "./ProductArt";
 import { PIN } from "./placeStyle";
 import { SeasonBar, SeasonTag } from "./SeasonTag";
+import { SpecialtyPhoto } from "./SpecialtyPhoto";
 import { formatPrice } from "@/lib/guide";
 import type { Place } from "@/lib/places";
 import type { Nutrient, Region, Specialty } from "@/lib/specialties";
@@ -33,6 +34,8 @@ function NutrientList({ items, compact = false }: { items: Nutrient[]; compact?:
 export function SpecialtyDetail({ region, specialty, places, month, onSelectPlace, onClose }: Props) {
   return (
     <article className="space-y-12 border-t border-line pt-10" aria-labelledby="specialty-title">
+      <SpecialtyPhoto specialty={specialty} />
+
       {/* 소개: 왼쪽 이름·제철, 오른쪽 역사·성분 (참고 페이지의 편집형 좌우 배치) */}
       <div className="grid gap-10 lg:grid-cols-12">
         <div className="space-y-4 lg:col-span-4">

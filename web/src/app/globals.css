@@ -42,6 +42,19 @@
   --font-sans: "Pretendard Variable", Pretendard, system-ui, -apple-system, "Segoe UI",
     "Noto Sans KR", "Malgun Gothic", sans-serif;
   --font-serif: var(--font-noto-serif-kr), "Noto Serif KR", "Nanum Myeongjo", serif;
+
+  /* 특산물 사진이 바뀔 때 천천히 떠오르게 (animate-photo-in) */
+  --animate-photo-in: photo-in 0.9s ease-out both;
+  @keyframes photo-in {
+    from {
+      opacity: 0;
+      transform: scale(1.04);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
 }
 
 body {
@@ -66,4 +79,17 @@ html {
 }
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+/* 움직임 줄이기를 켠 사람에게는 애니메이션·부드러운 스크롤을 끕니다. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }

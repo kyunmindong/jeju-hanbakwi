@@ -28,6 +28,7 @@ export type Specialty = {
   id: string;
   name: string;
   category: Category;
+  feel: string[]; // 맛과 느낌을 짧은 낱말로 (사진과 함께 보여 줘요)
   seasonMonths: number[]; // 제철 달 (1~12)
   story: string; // 한 줄 소개
   history: string; // 제주의 역사와의 관련
@@ -39,7 +40,7 @@ export type Specialty = {
 export type Region = {
   id: string;
   name: string;
-  city: "제주시" | "서귀포시";
+  city: "제주시" | "서귀포시" | "서귀포시 성산읍 · 제주시 우도면"; // 성산·우도처럼 두 시에 걸친 구역은 함께 적어요
   summary: string;
   // 지도 위 구역: 섬 가운데(한라산)에서 본 방향을 각도로 적습니다. 0 = 동쪽, 90 = 남쪽.
   // 한라산 구역만 가운데 원이라 각도가 없습니다.
@@ -61,6 +62,7 @@ export const REGIONS: Region[] = [
         id: "omegi",
         name: "오메기떡",
         category: "전통 음식",
+        feel: ["쫀득함", "구수함"],
         seasonMonths: ALL_YEAR,
         story: "차조 가루 반죽을 빚어 삶고 팥고물을 묻힌 떡이에요.",
         history:
@@ -93,6 +95,7 @@ export const REGIONS: Region[] = [
         id: "black-pork",
         name: "흑돼지",
         category: "축산물",
+        feel: ["고소함", "쫄깃함"],
         seasonMonths: ALL_YEAR,
         story: "털이 검은 제주 재래 돼지예요. 지방이 고소하고 살이 쫄깃해요.",
         history:
@@ -132,6 +135,7 @@ export const REGIONS: Region[] = [
         id: "carrot",
         name: "구좌 당근",
         category: "채소",
+        feel: ["아삭함", "단맛", "신선함"],
         seasonMonths: [12, 1, 2, 3],
         story: "화산재가 섞인 검은 흙에서 겨울을 나며 자라 단맛이 진한 당근이에요.",
         history:
@@ -164,6 +168,7 @@ export const REGIONS: Region[] = [
         id: "abalone",
         name: "해녀 전복·소라",
         category: "수산물",
+        feel: ["바다 내음", "쫄깃함", "신선함"],
         seasonMonths: [3, 4, 5, 6, 10, 11],
         story: "해녀가 숨을 참고 바다에 들어가 손으로 따는 해산물이에요.",
         history:
@@ -197,7 +202,7 @@ export const REGIONS: Region[] = [
   {
     id: "seongsan",
     name: "성산·우도",
-    city: "서귀포시",
+    city: "서귀포시 성산읍 · 제주시 우도면",
     summary: "해가 뜨는 동쪽 끝. 소가 누운 모양의 섬 우도가 바로 앞에 있어요.",
     angles: [345, 25],
     specialties: [
@@ -205,6 +210,7 @@ export const REGIONS: Region[] = [
         id: "peanut",
         name: "우도 땅콩",
         category: "채소",
+        feel: ["고소함", "바삭함"],
         seasonMonths: [9, 10, 11],
         story: "알이 작고 껍질이 얇아 고소함이 진한 우도의 땅콩이에요.",
         history:
@@ -235,6 +241,7 @@ export const REGIONS: Region[] = [
         id: "radish",
         name: "월동무",
         category: "채소",
+        feel: ["시원함", "아삭함"],
         seasonMonths: [12, 1, 2, 3],
         story: "따뜻한 제주 겨울에 밭에서 그대로 겨울을 나는 무예요.",
         history:
@@ -254,6 +261,39 @@ export const REGIONS: Region[] = [
         ],
         experiences: [],
       },
+      {
+        id: "agar-seaweed",
+        name: "우뭇가사리",
+        category: "수산물",
+        feel: ["탱글함", "시원함"],
+        seasonMonths: [4, 5, 6],
+        story: "우도 바다에서 해녀가 따는 붉은 바닷말. 끓이면 탱글한 우무가 돼요.",
+        history:
+          "봄이면 우도 해녀들이 물질로 우뭇가사리를 따서 바닷가에 널어 말렸어요. 말린 우뭇가사리는 일본으로 많이 팔려 나가 섬 살림을 꾸리는 큰 벌이가 됐어요.",
+        nutrients: [
+          { name: "식이섬유 (한천)", effect: "물을 머금어 부풀어서 배부르고 장 운동을 도와요." },
+          { name: "칼슘", effect: "뼈와 이를 튼튼하게 하는 데 필요해요." },
+        ],
+        products: [
+          {
+            id: "umu",
+            name: "우무",
+            description: "말린 우뭇가사리를 오래 끓여 걸러 굳힌 묵이에요. 여름에 냉국으로 먹어요.",
+            history: "더운 여름 밭일을 마치고 시원하게 먹던 제주 여름 음식이에요.",
+            nutrients: [{ name: "식이섬유", effect: "열량이 낮아 가볍게 먹기 좋아요." }],
+          },
+          {
+            id: "umu-pudding",
+            name: "우뭇가사리 푸딩",
+            description: "우무로 굳혀 탱글하게 만든 디저트예요. 우도의 카페에서 맛볼 수 있어요.",
+            history: "해녀가 따던 바닷말을 요즘 입맛에 맞게 다시 살려 낸 우도의 새 특산품이에요.",
+            nutrients: [{ name: "한천", effect: "젤라틴 대신 바닷말로 굳혀요." }],
+          },
+        ],
+        experiences: [
+          { name: "우무 만들기", price: 20000, duration: "1시간", description: "말린 우뭇가사리를 끓여 굳혀 우무를 만들어요." },
+        ],
+      },
     ],
   },
   {
@@ -267,6 +307,7 @@ export const REGIONS: Region[] = [
         id: "buckwheat",
         name: "메밀",
         category: "곡물",
+        feel: ["구수함", "담백함"],
         seasonMonths: [10, 11],
         story: "제주는 우리나라에서 메밀을 가장 많이 기르는 곳이에요.",
         history:
@@ -295,6 +336,39 @@ export const REGIONS: Region[] = [
           { name: "빙떡 부치기", price: 20000, duration: "1시간", description: "메밀 반죽을 얇게 부쳐 무채를 말아 먹는 제주 전통 음식을 만들어요." },
         ],
       },
+      {
+        id: "okdom",
+        name: "옥돔",
+        category: "수산물",
+        feel: ["담백함", "부드러움"],
+        seasonMonths: [10, 11, 12, 1, 2, 3],
+        story: "붉은 몸빛에 살이 희고 부드러운, 제주 바다를 대표하는 생선이에요.",
+        history:
+          "제주 사람들은 옥돔을 그냥 '생선'이라고 부를 만큼 귀하게 여겼어요. 제사상과 귀한 손님상에 꼭 올렸고, 조선 시대에는 임금께 올리는 진상품이기도 했어요.",
+        nutrients: [
+          { name: "단백질", effect: "기름기가 적은 흰살이라 담백하게 단백질을 채울 수 있어요." },
+          { name: "칼륨", effect: "몸속 소금기(나트륨)를 내보내는 데 도움을 줘요." },
+        ],
+        products: [
+          {
+            id: "dried-okdom",
+            name: "옥돔 반건조",
+            description: "배를 갈라 소금을 살짝 뿌리고 바닷바람에 꾸덕하게 말린 옥돔이에요.",
+            history: "냉장고가 없던 시절, 잡은 생선을 오래 두고 먹으려고 햇볕과 바람에 말리던 방식이에요.",
+            nutrients: [{ name: "단백질", effect: "물기가 빠져 같은 무게에 단백질이 더 많이 들어 있어요." }],
+          },
+          {
+            id: "okdom-guk",
+            name: "옥돔국",
+            description: "옥돔과 무를 넣고 맑게 끓인 국이에요.",
+            history: "산모와 아픈 사람에게 기운 내라고 끓여 주던 제주 집밥이에요.",
+            nutrients: [{ name: "칼륨 (무)", effect: "무와 함께 끓여 시원하고 부담 없이 먹을 수 있어요." }],
+          },
+        ],
+        experiences: [
+          { name: "옥돔 손질·굽기 배우기", price: 30000, duration: "1시간", description: "반건조 옥돔을 손질해 노릇하게 굽는 법을 배워요." },
+        ],
+      },
     ],
   },
   {
@@ -308,6 +382,7 @@ export const REGIONS: Region[] = [
         id: "tangerine",
         name: "노지 감귤",
         category: "과일",
+        feel: ["새콤달콤", "상큼함"],
         seasonMonths: [10, 11, 12, 1],
         story: "바닷바람과 남쪽 햇볕을 받고 자란 귤. 껍질이 얇고 새콤달콤해요.",
         history:
@@ -356,6 +431,7 @@ export const REGIONS: Region[] = [
         id: "hallabong",
         name: "한라봉·천혜향",
         category: "과일",
+        feel: ["달콤함", "풍부한 과즙"],
         seasonMonths: [1, 2, 3, 4],
         story: "꼭지가 볼록 솟은 한라봉과 향이 진한 천혜향이에요.",
         history:
@@ -386,6 +462,7 @@ export const REGIONS: Region[] = [
         id: "hairtail",
         name: "은갈치",
         category: "수산물",
+        feel: ["부드러움", "고소함"],
         seasonMonths: [7, 8, 9, 10],
         story: "낚시로 한 마리씩 잡아 은빛 비늘이 그대로 살아 있는 갈치예요.",
         history:
@@ -425,6 +502,7 @@ export const REGIONS: Region[] = [
         id: "green-tea",
         name: "녹차",
         category: "차",
+        feel: ["은은한 향", "쌉싸름함"],
         seasonMonths: [4, 5],
         story: "화산 토양과 안개 낀 날씨 덕분에 향이 부드러운 찻잎이에요.",
         history:
@@ -466,6 +544,7 @@ export const REGIONS: Region[] = [
         id: "yellowtail",
         name: "모슬포 방어",
         category: "수산물",
+        feel: ["고소한 기름기", "신선함"],
         seasonMonths: [11, 12, 1, 2],
         story: "거센 물살을 헤엄쳐 살이 단단하게 오른 겨울 방어예요.",
         history:
@@ -496,6 +575,7 @@ export const REGIONS: Region[] = [
         id: "garlic",
         name: "대정 마늘",
         category: "채소",
+        feel: ["알싸함", "깊은 향"],
         seasonMonths: [5, 6],
         story: "바닷바람을 맞고 자라 알이 단단하고 매운맛이 깔끔한 마늘이에요.",
         history:
@@ -521,6 +601,39 @@ export const REGIONS: Region[] = [
         ],
         experiences: [],
       },
+      {
+        id: "barley",
+        name: "청보리",
+        category: "곡물",
+        feel: ["구수함", "싱그러움"],
+        seasonMonths: [4, 5],
+        story: "봄이면 가파도 섬 전체가 초록 보리밭으로 물결쳐요.",
+        history:
+          "논이 거의 없던 제주에서 보리는 쌀을 대신한 주식이었어요. 겨울을 나고 봄에 거두는 보리는 '보릿고개'를 넘게 해 준 곡식이었고, 바람 많은 가파도는 지금도 섬 대부분이 보리밭이에요.",
+        nutrients: [
+          { name: "베타글루칸", effect: "물에 녹는 식이섬유로 혈당이 천천히 오르게 도와요." },
+          { name: "비타민 B1", effect: "먹은 탄수화물을 힘(에너지)으로 바꾸는 데 필요해요." },
+        ],
+        products: [
+          {
+            id: "bori-ppang",
+            name: "보리빵",
+            description: "보리 가루에 막걸리를 넣어 부풀려 찐 빵이에요. 쫀득하고 구수해요.",
+            history: "밀가루가 귀하던 시절 보리로 만들어 먹던 간식이 제주 곳곳의 보리빵집으로 이어졌어요.",
+            nutrients: [{ name: "식이섬유", effect: "밀가루 빵보다 거칠어 천천히 소화돼요." }],
+          },
+          {
+            id: "bori-misu",
+            name: "보리 미숫가루",
+            description: "보리를 볶아 곱게 간 가루예요. 물이나 우유에 타 마셔요.",
+            history: "밭에 나갈 때 들고 가 허기를 달래던 든든한 한 끼였어요.",
+            nutrients: [{ name: "비타민 B1", effect: "볶아도 남아 있어 간편하게 챙길 수 있어요." }],
+          },
+        ],
+        experiences: [
+          { name: "가파도 청보리 축제 걷기", price: 0, duration: "2시간", description: "4~5월 축제 기간에 보리밭 사이 길을 걸어요. (배삯은 따로)" },
+        ],
+      },
     ],
   },
   {
@@ -534,6 +647,7 @@ export const REGIONS: Region[] = [
         id: "broccoli",
         name: "브로콜리·양배추",
         category: "채소",
+        feel: ["아삭함", "싱그러움"],
         seasonMonths: [12, 1, 2, 3],
         story: "눈이 드문 서쪽 들판에서 겨울을 나는 채소예요. 추위를 견디며 단맛이 들어요.",
         history:
@@ -562,6 +676,39 @@ export const REGIONS: Region[] = [
           { name: "밭에서 채소 꾸러미 만들기", price: 18000, duration: "1시간", description: "밭에서 브로콜리와 양배추를 골라 내 꾸러미를 만들어요." },
         ],
       },
+      {
+        id: "cactus",
+        name: "백년초",
+        category: "과일",
+        feel: ["새콤함", "선명한 빛깔"],
+        seasonMonths: [10, 11, 12],
+        story: "한림 월령리 바닷가 선인장에 열리는 보랏빛 열매예요.",
+        history:
+          "아주 먼 바다에서 씨앗이 해류를 타고 월령리 바닷가로 밀려와 자랐다고 전해져요. 마을 사람들은 뱀과 쥐를 막으려고 돌담에 심었고, 이 군락은 천연기념물로 지정되어 있어요.",
+        nutrients: [
+          { name: "베타레인 (붉은 색소)", effect: "몸의 산화를 막는 항산화 성분이에요." },
+          { name: "비타민 C", effect: "면역력과 피부 건강을 도와요." },
+        ],
+        products: [
+          {
+            id: "cactus-juice",
+            name: "백년초 주스",
+            description: "열매의 가시를 다듬고 갈아 만든 진한 보랏빛 음료예요.",
+            history: "마을 담장의 선인장 열매를 버리지 않고 팔 수 있게 만들며 마을 특산품이 됐어요.",
+            nutrients: [{ name: "베타레인", effect: "열매 색 그대로 항산화 성분을 담아요." }],
+          },
+          {
+            id: "cactus-chocolate",
+            name: "백년초 초콜릿",
+            description: "백년초 가루를 넣어 분홍빛을 낸 초콜릿이에요. 제주 대표 기념품이에요.",
+            history: "제주 관광이 늘며 귤 초콜릿과 함께 '제주에서만 사는 선물'로 자리 잡았어요.",
+            nutrients: [{ name: "단맛 주의", effect: "설탕이 많은 간식이라 조금씩 즐겨요." }],
+          },
+        ],
+        experiences: [
+          { name: "월령리 선인장 군락 산책", price: 0, duration: "40분", description: "바닷가 바위틈에 자라는 선인장 군락 사이 길을 걸어요." },
+        ],
+      },
     ],
   },
   {
@@ -575,6 +722,7 @@ export const REGIONS: Region[] = [
         id: "shiitake",
         name: "표고버섯",
         category: "임산물",
+        feel: ["깊은 향", "감칠맛"],
         seasonMonths: [3, 4, 10, 11],
         story: "참나무 원목에 종균을 심어 숲 그늘에서 기른 표고예요.",
         history:
@@ -605,6 +753,7 @@ export const REGIONS: Region[] = [
         id: "bracken",
         name: "고사리",
         category: "임산물",
+        feel: ["쫄깃함", "향긋함"],
         seasonMonths: [4, 5],
         story: "봄비가 내린 뒤 들판에서 돋는 고사리예요.",
         history:

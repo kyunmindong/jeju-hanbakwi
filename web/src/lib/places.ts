@@ -24,7 +24,7 @@ export const PLACES: Place[] = [
     kind: "시장",
     area: "제주시 이도1동",
     description: "제주에서 가장 오래된 상설 시장. 오메기떡, 귤, 은갈치, 말린 고사리·표고까지 한자리에서 볼 수 있어요.",
-    specialtyIds: ["omegi", "tangerine", "hairtail", "bracken", "shiitake"],
+    specialtyIds: ["omegi", "tangerine", "hairtail", "bracken", "shiitake", "okdom"],
     at: [270, 0.9],
   },
   {
@@ -65,11 +65,11 @@ export const PLACES: Place[] = [
   },
   {
     id: "udo-cafes",
-    name: "우도 땅콩 아이스크림 카페",
+    name: "우도 항구 카페들",
     kind: "카페",
-    area: "서귀포시 우도면",
-    description: "우도 항구 주변 카페들이 섬 땅콩을 올린 아이스크림과 땅콩 음료를 내요.",
-    specialtyIds: ["peanut"],
+    area: "제주시 우도면",
+    description: "우도 항구 주변 카페들이 섬 땅콩을 올린 아이스크림과 해녀가 딴 우뭇가사리로 만든 푸딩을 내요.",
+    specialtyIds: ["peanut", "agar-seaweed"],
     at: [352, 1.1],
   },
   {
@@ -96,7 +96,7 @@ export const PLACES: Place[] = [
     kind: "시장",
     area: "서귀포시 서귀동",
     description: "서귀포 시내의 상설 시장. 은갈치, 한라봉, 귤, 오메기떡을 파는 가게가 많아요.",
-    specialtyIds: ["hairtail", "hallabong", "tangerine", "omegi"],
+    specialtyIds: ["hairtail", "hallabong", "tangerine", "omegi", "okdom"],
     at: [93, 0.9],
   },
   {
@@ -113,8 +113,8 @@ export const PLACES: Place[] = [
     name: "모슬포항 식당가",
     kind: "식당",
     area: "서귀포시 대정읍 하모리",
-    description: "겨울이면 대방어회를 내는 식당이 늘어서는 항구. 방어축제가 이곳에서 열려요.",
-    specialtyIds: ["yellowtail"],
+    description: "겨울이면 대방어회를 내는 식당이 늘어서는 항구. 방어축제가 열리고, 가파도 청보리밭에 가는 배도 이 근처(운진항)에서 떠요.",
+    specialtyIds: ["yellowtail", "barley"],
     at: [148, 0.97],
   },
   {
@@ -131,8 +131,8 @@ export const PLACES: Place[] = [
     name: "한림민속오일시장",
     kind: "시장",
     area: "제주시 한림읍 한림리",
-    description: "서쪽 마을들의 오일장. 겨울에는 브로콜리·양배추 같은 월동채소가 나와요.",
-    specialtyIds: ["broccoli"],
+    description: "서쪽 마을들의 오일장. 겨울에는 브로콜리·양배추 같은 월동채소와 가까운 월령리의 백년초 열매·주스가 나와요.",
+    specialtyIds: ["broccoli", "cactus"],
     at: [198, 0.9],
   },
 ];

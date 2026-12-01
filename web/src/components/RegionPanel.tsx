@@ -1,6 +1,7 @@
 // 지도 옆 설명: 고른 지역의 소개와 특산물 목록. 아직 고르지 않았으면 안내를 보여 줍니다.
 import { ArrowRight } from "lucide-react";
 import { SeasonTag } from "./SeasonTag";
+import type { RegionFact } from "@/lib/guide";
 import type { Region } from "@/lib/specialties";
 
 type Props = {
@@ -8,9 +9,10 @@ type Props = {
   selectedSpecialtyId: string | null;
   onSelectSpecialty: (id: string) => void;
   month: number;
+  facts: RegionFact[];
 };
 
-export function RegionPanel({ region, selectedSpecialtyId, onSelectSpecialty, month }: Props) {
+export function RegionPanel({ region, selectedSpecialtyId, onSelectSpecialty, month, facts }: Props) {
   if (!region) {
     return (
       <div className="flex h-full flex-col justify-center gap-3 border-t border-line pt-6 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
@@ -30,6 +32,23 @@ export function RegionPanel({ region, selectedSpecialtyId, onSelectSpecialty, mo
         <h3 className="font-serif text-3xl">{region.name}</h3>
         <p className="text-sm leading-relaxed text-muted">{region.summary}</p>
       </div>
+
+      {/* 공공데이터로 본 숫자. 자료에 없는 지역(한라산 등)은 이 칸을 그리지 않습니다. */}
+      {facts.length > 0 && (
+        <section aria-label="공공데이터로 본 이 지역" className="space-y-2 bg-surface p-4">
+          <p className="text-[11px] uppercase tracking-widest text-muted">공공데이터로 본 이 지역</p>
+          <dl className="grid grid-cols-2 gap-3">
+            {facts.map((f) => (
+              <div key={f.label}>
+                <dt className="text-xs text-muted">{f.label}</dt>
+                <dd className="font-serif text-2xl">{f.value}</dd>
+                {f.note && <dd className="text-[11px] text-muted">{f.note}</dd>}
+              </div>
+            ))}
+          </dl>
+          <p className="text-[11px] text-muted">출처: 공공데이터포털(서귀포시 감귤 생산 정보 · 제주 농산물가공시설 현황)</p>
+        </section>
+      )}
 
       <ul className="divide-y divide-line border-y border-line">
         {region.specialties.map((s) => {

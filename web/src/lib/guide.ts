@@ -80,3 +80,24 @@ export function placesForRegion(places: Place[], region: Region): Place[] {
 export function placesOfKind(places: Place[], kind: PlaceKind | null): Place[] {
   return kind ? places.filter((p) => p.kind === kind) : places;
 }
+
+// ── 공공데이터로 본 지역 ──
+
+export type RegionFact = { label: string; value: string; note?: string };
+
+/** 지역 id 로 공공데이터 숫자를 "라벨 · 값" 줄로 바꿉니다. 자료에 없는 지역은 빈 목록. */
+export function regionFacts(
+  regionId: string,
+  citrus: Record<string, { tons: number; farms: number }>,
+  citrusYear: number,
+  facilities: Record<string, number>,
+): RegionFact[] {
+  const facts: RegionFact[] = [];
+  const c = citrus[regionId];
+  if (c) {
+    facts.push({ label: `${citrusYear}년 감귤 생산량`, value: `${c.tons.toLocaleString("ko-KR")}톤`, note: "온주밀감·만감류 등 모두 더한 값" });
+  }
+  const f = facilities[regionId];
+  if (f) facts.push({ label: "농산물 가공시설", value: `${f}곳`, note: "특산물을 특산품으로 만드는 곳" });
+  return facts;
+}
