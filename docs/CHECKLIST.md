@@ -44,6 +44,7 @@ step-2 의 백엔드(`api/`, `dev/`, `supabase/`)를 my-jeju 에 가져온 뒤, 
 서버 테스트 **11건 통과**(step-2 의 5건 + 제주 곳간 6건).
 web 화면은 `lib/api.ts` 로 `/regions`·`/places` 를 불러옵니다(위 표).
 ⏳ 진짜 Supabase 프로젝트에서는 003 · seed_gotgan 을 실행해 보지 않았습니다(로컬 DB 만).
+배포용 Supabase 프로젝트가 싱가포르(ap-southeast-1)에 있어, 서버가 도는 지역(`api/vercel.json`)을 `icn1` → `sin1` 로 맞췄습니다(DB 와 서버가 가까워야 빠름).
 
 ## 일하는 순서 (기능 하나마다)
 
