@@ -96,3 +96,9 @@
 | `cactus.jpg` | 백년초 | Jebulon | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Opuntia_ficus_indica_Spain.jpg) |
 | `shiitake.jpg` | 표고버섯 | Batholith | 퍼블릭 도메인 | [보기](https://commons.wikimedia.org/wiki/File:Lentinula_edodes_20101113_a.jpg) |
 | `bracken.jpg` | 고사리 | Fumikas Sagisavas | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Mild_bracken.jpg) |
+
+## 제주 곳간 첫 화면 영상 (2026-12-01)
+
+| 파일 | 내용 | 출처 | 이용 조건 |
+|---|---|---|---|
+| `web/public/videos/jeju-hero.mp4` | 귤나무에 달린 귤 (1920×1080, 10초, 소리 없음으로 재생) | 저장소 주인이 직접 준 파일 | ⏳ 원본 출처·이용 조건을 아직 적지 못했습니다. 확인하면 이 칸을 채우세요 |

@@ -11,7 +11,8 @@ export const metadata: Metadata = {
   description: BRAND.description,
 };
 
-export const viewport: Viewport = { themeColor: "#F5F2EC" };
+// 휴대폰 브라우저 주소창 색을 머리말(basalt)과 맞춥니다. 값은 globals.css 의 --color-basalt 와 같게 둡니다.
+export const viewport: Viewport = { themeColor: "#34302C" };
 
 const NAV = [
   { href: "#map", label: "지도" },
@@ -31,12 +32,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body className="min-h-screen antialiased">
-        {/* 왼쪽 메뉴 · 가운데 이름 · 오른쪽 안내. 좁은 화면에서는 이름과 메뉴만 남깁니다. */}
-        <header className="sticky top-0 z-20 border-b border-line bg-sand/90 backdrop-blur">
+        {/* 왼쪽 메뉴 · 가운데 이름 · 오른쪽 안내. 좁은 화면에서는 이름과 메뉴만 남깁니다.
+            현무암색(basalt) 바탕에 밝은 글자: 미색 본문과 확실히 구분돼 "맨 위"임이 보이고, 아래 영상과도 이어집니다. */}
+        <header className="sticky top-0 z-20 bg-basalt/95 text-sand backdrop-blur">
           <div className="mx-auto grid h-14 max-w-6xl grid-cols-[1fr_auto] items-center gap-4 px-4 md:grid-cols-3">
             <nav aria-label="주요 메뉴" className="order-2 flex justify-end gap-4 text-sm md:order-1 md:justify-start">
               {NAV.map((item) => (
-                <a key={item.href} href={item.href} className="hover:text-primary">
+                <a key={item.href} href={item.href} className="text-sand/85 hover:text-cat-fruit">
                   {item.label}
                 </a>
               ))}
@@ -44,10 +46,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <a href="#" className="order-1 font-serif text-lg font-semibold tracking-wide md:order-2 md:text-center">
               {BRAND.name}
             </a>
-            <p className="order-3 hidden text-right text-xs text-muted md:block">학습용 샘플</p>
+            <p className="order-3 hidden text-right text-xs text-sand/60 md:block">학습용 샘플</p>
           </div>
         </header>
-        <main className="mx-auto w-full max-w-6xl px-4 pb-32 pt-10">{children}</main>
+        {/* 폭·여백은 각 화면이 정합니다(첫 화면의 영상은 화면 끝까지 채우려고). */}
+        <main className="pb-32">{children}</main>
         <footer className="border-t border-line">
           <div className="mx-auto max-w-6xl px-4 py-8 text-xs text-muted">
             <p className="font-serif text-sm text-ink">{BRAND.name}</p>
