@@ -87,7 +87,7 @@ export function SpecialtyExplorer() {
                   type="button"
                   onClick={() => guide.selectRegion(r.id)}
                   aria-pressed={r.id === guide.region?.id}
-                  className={chip(r.id === guide.region?.id)}
+                  className={chip(r.id === guide.region?.id, r.id)}
                 >
                   {r.name}
                 </button>

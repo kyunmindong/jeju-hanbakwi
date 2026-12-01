@@ -4,6 +4,7 @@
 // 모양 계산은 lib/jejuMap.ts 에 있고, 여기서는 그리기와 누르기만 합니다.
 import type { KeyboardEvent } from "react";
 import { PIN } from "./placeStyle";
+import { regionStyle } from "./regionStyle";
 import { HALLA, MAP, UDO, islandPath, labelPoint, mapLabelLines, mapPoint, mapSubLabel, wedgePath } from "@/lib/jejuMap";
 import type { Place, PlaceKind } from "@/lib/places";
 import { shortName } from "@/lib/i18n";
@@ -64,8 +65,9 @@ export function JejuMap({ regions, selectedId, onSelect, places, highlightedPlac
 
       {ordered.map((region) => {
         const selected = region.id === selectedId;
+        // 고른 구역은 그 지역의 색으로 (지도 아래 이름 버튼과 같은 색)
         const fill = selected
-          ? "fill-primary"
+          ? regionStyle(region.id).fill
           : region.angles
             ? "fill-land group-hover:fill-land-hover"
             : "fill-forest group-hover:fill-land-hover";
