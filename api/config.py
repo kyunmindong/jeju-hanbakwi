@@ -17,10 +17,19 @@ def _env(name: str, default: str = "") -> str:
     return os.getenv(name, default).strip()
 
 
+def _key(name: str) -> str:
+    """키에는 빈칸·줄바꿈이 없습니다. 복사하다 끼어든 줄바꿈을 모두 지웁니다.
+
+    대시보드에서 긴 키를 복사하면 중간에 줄바꿈이 들어가기도 합니다. 그대로 요청 머리글에 넣으면
+    Supabase 가 HTTP/2 연결을 끊어(StreamReset) 모든 DB 주소가 500 이 됩니다(2026-12-01 배포에서 겪음).
+    """
+    return "".join(_env(name).split())
+
+
 class Settings:
     # Supabase (DB)
     supabase_url = _env("SUPABASE_URL").rstrip("/")
-    supabase_service_role_key = _env("SUPABASE_SERVICE_ROLE_KEY")
+    supabase_service_role_key = _key("SUPABASE_SERVICE_ROLE_KEY")
 
     # 이 서버를 불러도 되는 화면 주소들(쉼표로 구분). 배포한 웹·앱 주소를 여기에 추가합니다.
     allowed_origins = [o.strip() for o in _env("ALLOWED_ORIGINS", "http://localhost:3000").split(",") if o.strip()]
