@@ -51,10 +51,13 @@ web 화면은 `lib/api.ts` 로 `/regions`·`/places` 를 불러옵니다(위 표
 | 무엇 | 어디 | 상태 |
 |---|---|---|
 | DB | Supabase (ap-southeast-1) — 001·002·003 + seed_step2·seed_gotgan 실행 | ✅ 관광지 12 · 지역 10 · 특산물 20 · 만나는 곳 13 |
-| 서버 | Vercel `jeju-gotgan-api` (Root `api`, 지역 sin1, Production Branch `my-jeju`) — https://jeju-gotgan-api.vercel.app | ⏳ 배포 확인 중 |
-| 웹 | Vercel `jeju-gotgan-web` (Root `web`, Production Branch `my-jeju`) — https://jeju-gotgan-web.vercel.app | ⏳ 배포 확인 중 |
+| 서버 | Vercel `jeju-gotgan-api` (Root `api`, 지역 sin1, Production Branch `my-jeju`) — https://jeju-gotgan-api.vercel.app | ✅ `/health` · `/regions`(10곳·특산물 20, 남원 127,474톤·14곳) · `/places`(13) · `/specialties?month=12` · `/specialties/omegi` · `/spots` 모두 200, 0.3~0.7초 |
+| 웹 | Vercel `jeju-gotgan-web` (Root `web`, Production Branch `my-jeju`) — https://jeju-gotgan-web.vercel.app | ✅ 화면이 배포 서버의 `/regions`·`/places` 를 부름, 남원 → 127,474톤, 노지 감귤 상세 사진·출처 줄, 콘솔 오류 없음, 375px 넘침 없음 |
+| CORS | 서버 `ALLOWED_ORIGINS` | ✅ 배포 웹 주소는 허용 헤더가 옴, 다른 주소는 오지 않음 |
 
 환경변수: 서버 `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`(비밀, 사용자가 직접 넣음), `ALLOWED_ORIGINS` / 웹 `NEXT_PUBLIC_API_URL`.
+처음 배포에서 DB 주소가 모두 500 이었음: 붙여 넣은 비밀 키 안의 줄바꿈 때문에 Supabase 가 HTTP/2 연결을 끊음(가짜 키로 재현). `config.py` 에서 키의 공백 문자를 지워 해결.
+⏳ 구글 로그인(Supabase Auth 설정)은 이번 화면에서 쓰지 않아 설정·확인하지 않았습니다.
 
 ## 일하는 순서 (기능 하나마다)
 
