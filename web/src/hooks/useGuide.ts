@@ -3,8 +3,9 @@
 // 특산물 안내 화면의 상태: 고른 지역 · 고른 특산물 · 고른 장소 · 장소 종류 거르기.
 // 지도·목록·상세가 같은 선택을 함께 보도록 한 곳에 모읍니다.
 import { useState } from "react";
-import { findPlace, findRegion, findSpecialty, placesFor, placesForRegion } from "@/lib/guide";
+import { findPlace, findRegion, findSpecialty, placesFor, placesForRegion, regionFacts } from "@/lib/guide";
 import { PLACES, type PlaceKind } from "@/lib/places";
+import { CITRUS_BY_REGION, CITRUS_YEAR, FACILITIES_BY_REGION } from "@/lib/publicData";
 import { REGIONS } from "@/lib/specialties";
 
 export function useGuide() {
@@ -26,6 +27,8 @@ export function useGuide() {
     specialty,
     place: findPlace(PLACES, placeId),
     highlightedPlaceIds: highlighted.map((p) => p.id),
+    /** 고른 지역을 공공데이터 숫자로 (감귤 생산량 · 가공시설 수) */
+    regionFacts: region ? regionFacts(region.id, CITRUS_BY_REGION, CITRUS_YEAR, FACILITIES_BY_REGION) : [],
     kind,
 
     /** 지역을 고르면 앞서 고른 특산물은 닫습니다(다른 지역 것이 남아 있지 않게). 같은 지역을 다시 누르면 선택 해제. */

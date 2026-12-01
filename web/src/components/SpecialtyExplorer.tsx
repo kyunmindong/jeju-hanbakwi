@@ -44,7 +44,9 @@ export function SpecialtyExplorer() {
         </div>
 
         <div className="grid gap-8 lg:grid-cols-12">
-          <div ref={mapRef} className="scroll-mt-20 space-y-4 lg:col-span-7">
+          {/* min-w-0: 그리드 칸은 기본으로 안의 가장 넓은 것(옆으로 미는 지역 이름 줄)만큼 넓어져
+              휴대폰에서 화면 밖으로 넘칩니다. 칸이 화면 폭까지 줄고, 이름 줄은 그 안에서 밀리게 합니다. */}
+          <div ref={mapRef} className="min-w-0 scroll-mt-20 space-y-4 lg:col-span-7">
             <JejuMap
               regions={guide.regions}
               selectedId={guide.region?.id ?? null}
@@ -80,6 +82,7 @@ export function SpecialtyExplorer() {
               selectedSpecialtyId={guide.specialty?.id ?? null}
               onSelectSpecialty={openSpecialty}
               month={month}
+              facts={guide.regionFacts}
             />
           </div>
         </div>

@@ -11,9 +11,11 @@ import {
   placesFor,
   placesForRegion,
   placesOfKind,
+  regionFacts,
 } from "./guide";
 import { MAP, mapPoint } from "./jejuMap";
 import { PLACES, PLACE_KINDS } from "./places";
+import { CITRUS_BY_REGION, FACILITIES_BY_REGION } from "./publicData";
 import { REGIONS } from "./specialties";
 
 const SPECIALTIES = REGIONS.flatMap((r) => r.specialties);
@@ -141,5 +143,31 @@ describe("장소 거르기", () => {
   it("id 로 찾기", () => {
     expect(findPlace(PLACES, "osulloc")?.name).toBe("오설록 티뮤지엄");
     expect(findPlace(PLACES, null)).toBeNull();
+  });
+});
+
+describe("regionFacts (공공데이터)", () => {
+  const citrus = { namwon: { tons: 127474, farms: 6010 } };
+  it("감귤 생산량과 가공시설 수를 읽기 좋게 바꾼다", () => {
+    const facts = regionFacts("namwon", citrus, 2022, { namwon: 14 });
+    expect(facts.map((f) => f.value)).toEqual(["127,474톤", "14곳"]);
+    expect(facts[0].label).toBe("2022년 감귤 생산량");
+  });
+  it("자료에 없는 지역은 빈 목록", () => {
+    expect(regionFacts("halla", citrus, 2022, {})).toEqual([]);
+  });
+  it("실제 공공데이터의 가공시설은 모두 지도의 지역에 들어간다", () => {
+    const total = Object.values(FACILITIES_BY_REGION).reduce((a, b) => a + b, 0);
+    expect(total).toBe(241);
+    for (const id of Object.keys(FACILITIES_BY_REGION)) expect(REGIONS.some((r) => r.id === id)).toBe(true);
+    for (const id of Object.keys(CITRUS_BY_REGION)) expect(REGIONS.some((r) => r.id === id)).toBe(true);
+  });
+});
+
+describe("특산물 20개", () => {
+  it("약 20개의 특산물이 있고 모두 맛·느낌 낱말을 가진다", () => {
+    const all = REGIONS.flatMap((r) => r.specialties);
+    expect(all.length).toBe(20);
+    for (const s of all) expect(s.feel.length).toBeGreaterThan(0);
   });
 });
