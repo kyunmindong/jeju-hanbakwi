@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { SPECIALTY_PHOTOS } from "./photos";
+import { HERO_PHOTO, SPECIALTY_PHOTOS } from "./photos";
 import { REGIONS } from "./specialties";
 
 const specialtyIds = new Set(REGIONS.flatMap((r) => r.specialties).map((s) => s.id));
@@ -26,5 +26,11 @@ describe("특산물 사진", () => {
       expect(photo.alt.trim(), id).not.toBe("");
       expect(photo.page.startsWith("https://commons.wikimedia.org/wiki/File:"), id).toBe(true);
     }
+  });
+
+  it("첫 화면 배경 사진도 파일이 있고 저작권 걱정이 없다", () => {
+    expect(existsSync(path.join(process.cwd(), "public", HERO_PHOTO.src))).toBe(true);
+    expect(["CC0", "퍼블릭 도메인"]).toContain(HERO_PHOTO.license);
+    expect(HERO_PHOTO.page.startsWith("https://commons.wikimedia.org/wiki/File:")).toBe(true);
   });
 });

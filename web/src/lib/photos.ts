@@ -43,3 +43,12 @@ export const SPECIALTY_PHOTOS: Record<string, Photo> = {
   shiitake: photo("shiitake", "갓 겉면에 흰 무늬가 있는 표고버섯 두 개", "Batholith", "퍼블릭 도메인", "Lentinula_edodes_20101113_a.jpg"),
   bracken: photo("bracken", "삶아서 보랏빛이 도는 고사리 줄기를 한데 모은 모습", "Fumikas Sagisavas", "CC0", "Mild_bracken.jpg"),
 };
+
+/** 첫 화면 배경 사진(귤나무에 달린 온주밀감). 상세 화면의 감귤 사진과 같은 사람이 같은 날 찍은 다른 장면입니다. */
+export const HERO_PHOTO: Photo = {
+  src: "/photos/hero/tangerine-tree.jpg",
+  alt: "", // 꾸밈용 배경이라 화면 읽기 프로그램에는 읽히지 않게 비웁니다
+  author: "Batholith",
+  license: "퍼블릭 도메인",
+  page: COMMONS + "Citrus_unshiu_20101127_b.jpg",
+};

@@ -97,10 +97,12 @@
 | `shiitake.jpg` | 표고버섯 | Batholith | 퍼블릭 도메인 | [보기](https://commons.wikimedia.org/wiki/File:Lentinula_edodes_20101113_a.jpg) |
 | `bracken.jpg` | 고사리 | Fumikas Sagisavas | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Mild_bracken.jpg) |
 
-## 제주 곳간 첫 화면 영상 (2026-12-01)
+## 제주 곳간 첫 화면 배경 (2026-12-01)
 
-| 파일 | 내용 | 출처 | 이용 조건 |
-|---|---|---|---|
-| `web/public/videos/jeju-hero.mp4` | 귤나무에 달린 귤 (1920×1080, 10초, 소리 없음으로 재생) | 원본: 묘목 판매 사이트 "나무생각"의 귤나무 상품 사진 (https://treethink.kr/prod/view.php?prod_id=20200415260003) → 저장소 주인이 AI 도구로 움직이는 영상으로 만듦 (2026-12-01 확인) | ⚠️ 2026-12-01 에 페이지와 이용약관을 보았으나 무료 이용·변형 허락 안내를 찾지 못했고, 사이트 아래에 "Copyright 나무생각. All Rights Reserved." 표기가 있음. ⏳ 이용 허락을 받거나 다른 영상으로 바꿔야 함 |
+| 파일 | 내용 | 저작자 | 라이선스 | 원본 |
+|---|---|---|---|---|
+| `web/public/photos/hero/tangerine-tree.jpg` | 귤나무에 달린 온주밀감 (가로 1920px 로 줄임, 화면에서 천천히 당기고 옮기는 움직임만 더함) | Batholith | 퍼블릭 도메인 | [보기](https://commons.wikimedia.org/wiki/File:Citrus_unshiu_20101127_b.jpg) |
 
-AI 로 만든 영상은 원본 사진의 이용 조건을 그대로 따릅니다. 원본 사진 페이지 주소와 라이선스를 알게 되면 위 표에 적어 두세요. 사진 사이트에 따라 "AI 로 바꾼 결과물"을 따로 제한하는 곳도 있어, 그 조건도 함께 확인합니다.
+처음에는 저장소 주인이 묘목 판매 사이트 "나무생각"의 귤나무 상품 사진을 AI 로 움직이게 만든 영상(`web/public/videos/jeju-hero.mp4`)을 썼습니다.
+그 사이트에서 무료 이용·변형 허락 안내를 찾지 못하고 "All Rights Reserved" 표기가 있어, 같은 날 위의 퍼블릭 도메인 사진으로 바꾸고 영상 파일을 저장소에서 지웠습니다.
+위키미디어 공용에서 CC0·퍼블릭 도메인 귤 영상은 찾지 못해, 사진 한 장에 CSS 움직임을 더하는 방식으로 했습니다.
