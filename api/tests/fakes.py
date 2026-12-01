@@ -43,7 +43,8 @@ SPOTS = [
 
 REGIONS = [
     {"id": "jeju-city", "sort_order": 1, "name": "제주시내", "city": "제주시", "summary": "섬의 관문.",
-     "angles": [240, 290], "citrus_tons": None, "citrus_farms": None, "facilities": 64},
+     "angles": [240, 290], "citrus_tons": None, "citrus_farms": None, "facilities": 64,
+     "translations": {"en": {"name": "Jeju City", "city": "Jeju City", "summary": "Gateway to the island."}}},
     {"id": "halla", "sort_order": 2, "name": "한라산", "city": "제주시", "summary": "섬 가운데.",
      "angles": None, "citrus_tons": None, "citrus_farms": None, "facilities": None},
 ]
@@ -60,14 +61,29 @@ def make_specialty(specialty_id, region_id, order, name, category, months):
 
 
 SPECIALTIES = [
-    make_specialty("omegi", "jeju-city", 1, "오메기떡", "전통 음식", list(range(1, 13))),
+    {
+        **make_specialty("omegi", "jeju-city", 1, "오메기떡", "전통 음식", list(range(1, 13))),
+        "experiences": [{"name": "오메기떡 빚기", "price": 25000, "duration": "1시간 30분", "description": "직접 빚어요."}],
+        # 영어 번역: 성분은 차례대로, 특산품은 id 로 짝짓습니다. 일본어는 성분 개수가 달라 성분만 한국어로 남아야 합니다.
+        "translations": {
+            "en": {
+                "name": "Omegi-tteok", "feel": ["chewy"], "story": "Millet rice cake.", "history": "Jeju history.",
+                "nutrients": [{"name": "Protein", "effect": "Builds the body."}],
+                "products": {"omegi-1": {"name": "Omegi product", "description": "Made from omegi.", "history": "Old.",
+                                         "nutrients": []}},
+                "experiences": [{"name": "Make omegi-tteok", "duration": "1 hr 30 min", "description": "Make it yourself."}],
+            },
+            "ja": {"name": "オメギトック", "nutrients": [{"name": "a", "effect": "b"}, {"name": "c", "effect": "d"}]},
+        },
+    },
     make_specialty("black-pork", "jeju-city", 2, "흑돼지", "축산물", list(range(1, 13))),
     make_specialty("bracken", "halla", 3, "고사리", "임산물", [4, 5]),
 ]
 
 PLACES = [
     {"id": "dongmun-market", "sort_order": 1, "name": "동문재래시장", "kind": "시장", "area": "제주시 이도1동",
-     "description": "오래된 시장.", "specialty_ids": ["omegi", "bracken"], "map_angle": 270, "map_distance": 0.9},
+     "description": "오래된 시장.", "specialty_ids": ["omegi", "bracken"], "map_angle": 270, "map_distance": 0.9,
+     "translations": {"zh": {"name": "东门传统市场", "area": "济州市 二徒1洞", "description": "历史悠久的市场。"}}},
     {"id": "black-pork-street", "sort_order": 2, "name": "흑돼지 거리", "kind": "식당", "area": "제주시 건입동",
      "description": "흑돼지 식당가.", "specialty_ids": ["black-pork"], "map_angle": 281, "map_distance": 0.92},
 ]
