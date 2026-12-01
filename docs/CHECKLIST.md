@@ -46,6 +46,16 @@ web 화면은 `lib/api.ts` 로 `/regions`·`/places` 를 불러옵니다(위 표
 ⏳ 진짜 Supabase 프로젝트에서는 003 · seed_gotgan 을 실행해 보지 않았습니다(로컬 DB 만).
 배포용 Supabase 프로젝트가 싱가포르(ap-southeast-1)에 있어, 서버가 도는 지역(`api/vercel.json`)을 `icn1` → `sin1` 로 맞췄습니다(DB 와 서버가 가까워야 빠름).
 
+### 제주 곳간 — 배포 (2026-12-01)
+
+| 무엇 | 어디 | 상태 |
+|---|---|---|
+| DB | Supabase (ap-southeast-1) — 001·002·003 + seed_step2·seed_gotgan 실행 | ✅ 관광지 12 · 지역 10 · 특산물 20 · 만나는 곳 13 |
+| 서버 | Vercel `jeju-gotgan-api` (Root `api`, 지역 sin1, Production Branch `my-jeju`) — https://jeju-gotgan-api.vercel.app | ⏳ 배포 확인 중 |
+| 웹 | Vercel `jeju-gotgan-web` (Root `web`, Production Branch `my-jeju`) — https://jeju-gotgan-web.vercel.app | ⏳ 배포 확인 중 |
+
+환경변수: 서버 `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`(비밀, 사용자가 직접 넣음), `ALLOWED_ORIGINS` / 웹 `NEXT_PUBLIC_API_URL`.
+
 ## 일하는 순서 (기능 하나마다)
 
 1. **기능 단위로 나눈다** — 서버 기능과 화면(웹·앱)은 따로 작업한다.
