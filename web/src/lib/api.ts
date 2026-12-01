@@ -1,6 +1,7 @@
 // 서버(api)를 부르는 곳은 이 파일 하나입니다. 화면·훅은 fetch 를 직접 쓰지 않고 여기 함수만 부릅니다.
 // 서버는 DB 에서 꺼낸 그대로 snake_case(season_months)로 주고, 화면은 camelCase(seasonMonths)를 씁니다.
 // 그 이름 바꾸기를 아래 순수 함수(toRegion, toPlace)로 떼어 두어 서버 없이 테스트합니다.
+import type { Lang } from "./i18n";
 import type { Place, PlaceKind } from "./places";
 import type { Category, Region, Specialty } from "./specialties";
 
@@ -112,11 +113,13 @@ async function getJson<T>(path: string): Promise<T> {
   return res.json() as Promise<T>;
 }
 
-/** 특산물 안내 화면에 필요한 것을 한 번에: 지역(+특산물·공공데이터)과 만나는 곳. 둘을 함께 부릅니다. */
-export async function fetchGuideData(): Promise<GuideData> {
+/** 특산물 안내 화면에 필요한 것을 한 번에: 지역(+특산물·공공데이터)과 만나는 곳. 둘을 함께 부릅니다.
+ *  lang 을 주면 서버가 그 언어로 번역한 글을 줍니다(docs/api.md "언어"). id·분류·숫자는 언어와 상관없이 같습니다. */
+export async function fetchGuideData(lang: Lang = "ko"): Promise<GuideData> {
+  const query = `?lang=${lang}`;
   const [regions, places] = await Promise.all([
-    getJson<{ items: ApiRegion[] }>("/regions"),
-    getJson<{ items: ApiPlace[] }>("/places"),
+    getJson<{ items: ApiRegion[] }>(`/regions${query}`),
+    getJson<{ items: ApiPlace[] }>(`/places${query}`),
   ]);
   return {
     regions: regions.items.map(toRegion),

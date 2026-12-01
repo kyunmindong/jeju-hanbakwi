@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MAP, islandPath, labelPoint, mapPoint, wedgePath } from "./jejuMap";
+import { MAP, islandPath, labelPoint, mapPoint, wedgePath, mapLabelLines, mapSubLabel } from "./jejuMap";
 import { REGIONS } from "./specialties";
 
 describe("mapPoint", () => {
@@ -48,5 +48,24 @@ describe("지역 구역", () => {
       expect(y).toBeGreaterThan(MAP.cy - MAP.ry - 30);
       expect(y).toBeLessThan(MAP.cy + MAP.ry + 30);
     }
+  });
+});
+
+describe("그림 지도 지역 이름 줄 나누기", () => {
+  it("짧은 이름은 한 줄, 보통 글씨", () => {
+    expect(mapLabelLines("안덕")).toEqual({ lines: ["안덕"], size: "md" });
+    expect(mapLabelLines("서귀포 시내·중문")).toEqual({ lines: ["서귀포 시내·중문"], size: "md" });
+  });
+
+  it("긴 이름은 · 에서, 그래도 길면 띄어쓰기에서 끊고, 세 줄이면 작은 글씨", () => {
+    expect(mapLabelLines("Seogwipo Downtown·Jungmun")).toEqual({ lines: ["Seogwipo", "Downtown", "Jungmun"], size: "sm" });
+    expect(mapLabelLines("Gujwa·Jocheon")).toEqual({ lines: ["Gujwa", "Jocheon"], size: "md" });
+  });
+});
+
+describe("그림 지도 특산물 줄", () => {
+  it("짧으면 · 로 잇고, 길면 그리지 않는다", () => {
+    expect(mapSubLabel(["모슬포 방어", "대정 마늘", "청보리"])).toBe("모슬포 방어 · 대정 마늘 · 청보리");
+    expect(mapSubLabel(["Hallabong·Cheonhyehyang", "Silver Hairtail"])).toBeNull();
   });
 });

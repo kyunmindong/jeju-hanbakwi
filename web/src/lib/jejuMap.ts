@@ -61,3 +61,21 @@ export const UDO = { at: mapPoint(352, 1.1), r: 13 };
 
 /** 한라산 구역 (가운데 타원) */
 export const HALLA = { rx: 78, ry: 46 };
+
+/** 그림 지도 위 지역 이름을 줄로 나눕니다. 짧으면 한 줄, 길면 "·" 에서, 그래도 길면 띄어쓰기에서 끊습니다.
+ *  영어처럼 이름이 길어지면 옆 구역 이름과 겹쳐서(예: "Seogwipo Downtown·Jungmun") 끊고, 세 줄 이상이거나 긴 줄이 남으면 글자도 줄입니다. */
+export function mapLabelLines(name: string): { lines: string[]; size: "md" | "sm" } {
+  if (name.length <= 10) return { lines: [name], size: "md" };
+  const lines = name
+    .split(/\s*·\s*/)
+    .filter(Boolean)
+    .flatMap((part) => (part.length > 12 ? part.split(/\s+/) : [part]));
+  const longest = Math.max(...lines.map((l) => l.length));
+  return { lines, size: lines.length > 2 || longest > 12 ? "sm" : "md" };
+}
+
+/** 지역 이름 아래 작은 특산물 줄. 너무 길면 옆 구역과 겹치므로 그리지 않습니다(null). 특산물은 옆 목록과 상세에도 나옵니다. */
+export function mapSubLabel(names: string[], max = 24): string | null {
+  const text = names.join(" · ");
+  return text.length <= max ? text : null;
+}

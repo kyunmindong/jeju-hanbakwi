@@ -2,26 +2,28 @@
 import { SeasonTag } from "./SeasonTag";
 import { countByCategory } from "@/lib/guide";
 import type { Region } from "@/lib/specialties";
+import { useLang } from "@/hooks/useLang";
 
 type Props = { regions: Region[]; month: number; onSelectSpecialty: (id: string) => void };
 
 export function AllSpecialties({ regions, month, onSelectSpecialty }: Props) {
   const all = regions.flatMap((region) => region.specialties.map((specialty) => ({ region, specialty })));
   const total = all.length;
+  const { t } = useLang();
 
   return (
-    <section id="all" className="scroll-mt-16 space-y-8" aria-labelledby="all-title">
+    <section id="all" className="scroll-mt-28 md:scroll-mt-16 space-y-8" aria-labelledby="all-title">
       <div className="flex items-baseline justify-between border-b border-ink pb-3">
         <h2 id="all-title" className="font-serif text-3xl">
-          모든 특산물
+          {t.all.title}
         </h2>
-        <span className="text-sm text-muted">{total}가지</span>
+        <span className="text-sm text-muted">{t.all.count(total)}</span>
       </div>
       <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-3">
         {countByCategory(regions).map(({ category, count }) => (
           <div key={category}>
             <h3 className="flex items-baseline justify-between border-b border-line pb-2 text-sm font-semibold">
-              {category}
+              {t.categories[category]}
               <span className="font-normal text-muted">{count}</span>
             </h3>
             <ul>

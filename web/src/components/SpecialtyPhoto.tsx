@@ -7,9 +7,11 @@ import { useState } from "react";
 import { ProductArt } from "./ProductArt";
 import { SPECIALTY_PHOTOS } from "@/lib/photos";
 import type { Specialty } from "@/lib/specialties";
+import { useLang } from "@/hooks/useLang";
 
 export function SpecialtyPhoto({ specialty }: { specialty: Specialty }) {
   const photo = SPECIALTY_PHOTOS[specialty.id];
+  const { t } = useLang();
   const [failed, setFailed] = useState(false);
 
   return (
@@ -30,7 +32,7 @@ export function SpecialtyPhoto({ specialty }: { specialty: Specialty }) {
         )}
         {/* 아래쪽을 어둡게 해 흰 글씨가 어떤 사진 위에서도 읽히게 합니다 */}
         <div className="absolute inset-0 bg-gradient-to-t from-basalt/75 via-basalt/10 to-transparent" aria-hidden="true" />
-        <ul className="absolute bottom-4 left-4 right-4 flex flex-wrap gap-x-5 gap-y-1 md:bottom-6 md:left-8" aria-label="맛과 느낌">
+        <ul className="absolute bottom-4 left-4 right-4 flex flex-wrap gap-x-5 gap-y-1 md:bottom-6 md:left-8" aria-label={t.detail.feelAria}>
           {specialty.feel.map((word) => (
             <li key={word} className="font-serif text-2xl text-surface md:text-4xl">
               {word}
@@ -40,11 +42,11 @@ export function SpecialtyPhoto({ specialty }: { specialty: Specialty }) {
       </div>
       {photo && !failed && (
         <figcaption className="text-[11px] text-muted">
-          사진: {photo.author} ·{" "}
+          {t.photo.by}: {photo.author} ·{" "}
           <a href={photo.page} target="_blank" rel="noreferrer" className="underline hover:text-primary">
             {photo.license}
           </a>{" "}
-          · 위키미디어 공용
+          · {t.photo.commons}
         </figcaption>
       )}
     </figure>

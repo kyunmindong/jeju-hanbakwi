@@ -7,9 +7,11 @@ import { useState } from "react";
 import { ProductArt } from "./ProductArt";
 import { PRODUCT_PHOTOS } from "@/lib/photos";
 import type { Category } from "@/lib/specialties";
+import { useLang } from "@/hooks/useLang";
 
 export function ProductPhoto({ productId, category }: { productId: string; category: Category }) {
   const photo = PRODUCT_PHOTOS[productId];
+  const { t } = useLang();
   const [failed, setFailed] = useState(false);
 
   if (!photo || failed) return <ProductArt category={category} className="aspect-[4/3]" />;
@@ -27,11 +29,11 @@ export function ProductPhoto({ productId, category }: { productId: string; categ
         />
       </div>
       <figcaption className="text-[11px] text-muted">
-        사진: {photo.author} ·{" "}
+        {t.photo.by}: {photo.author} ·{" "}
         <a href={photo.page} target="_blank" rel="noreferrer" className="underline hover:text-primary">
           {photo.license}
         </a>{" "}
-        · 위키미디어 공용
+        · {t.photo.commons}
       </figcaption>
     </figure>
   );
