@@ -2,22 +2,24 @@
 import { SeasonTag } from "./SeasonTag";
 import { inSeason } from "@/lib/guide";
 import type { Region } from "@/lib/specialties";
+import { useLang } from "@/hooks/useLang";
 
 type Props = { regions: Region[]; month: number; onSelectSpecialty: (id: string) => void };
 
 export function SeasonBand({ regions, month, onSelectSpecialty }: Props) {
   const items = inSeason(regions, month);
+  const { t } = useLang();
 
   return (
-    <section id="season" className="-mx-4 scroll-mt-16 bg-basalt px-4 py-14 text-sand md:rounded-card md:px-10">
+    <section id="season" className="-mx-4 scroll-mt-28 md:scroll-mt-16 bg-basalt px-4 py-14 text-sand md:rounded-card md:px-10">
       <div className="grid gap-8 lg:grid-cols-12">
         <div className="space-y-3 lg:col-span-4">
-          <p className="text-xs uppercase tracking-widest text-sand/60">{month}월의 제주</p>
-          <h2 className="font-serif text-3xl">지금이 제철</h2>
-          <p className="text-sm text-sand/70">가장 맛있을 때 밭과 바다에서 바로 보내 드려요.</p>
+          <p className="text-xs uppercase tracking-widest text-sand/60">{t.season.monthOf(month)}</p>
+          <h2 className="font-serif text-3xl">{t.season.title}</h2>
+          <p className="text-sm text-sand/70">{t.season.body}</p>
         </div>
         {items.length === 0 ? (
-          <p className="text-sm text-sand/70 lg:col-span-8">이번 달에 제철인 특산물이 아직 없어요.</p>
+          <p className="text-sm text-sand/70 lg:col-span-8">{t.season.none}</p>
         ) : (
           <ul className="grid gap-x-8 sm:grid-cols-2 lg:col-span-8">
             {items.map(({ region, specialty }) => (

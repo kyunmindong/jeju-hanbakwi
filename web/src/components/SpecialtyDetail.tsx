@@ -5,9 +5,10 @@ import { ProductPhoto } from "./ProductPhoto";
 import { PIN } from "./placeStyle";
 import { SeasonBar, SeasonTag } from "./SeasonTag";
 import { SpecialtyPhoto } from "./SpecialtyPhoto";
-import { formatPrice } from "@/lib/guide";
+import { formatWon, shortName } from "@/lib/i18n";
 import type { Place } from "@/lib/places";
 import type { Nutrient, Region, Specialty } from "@/lib/specialties";
+import { useLang } from "@/hooks/useLang";
 
 type Props = {
   region: Region;
@@ -32,6 +33,7 @@ function NutrientList({ items, compact = false }: { items: Nutrient[]; compact?:
 }
 
 export function SpecialtyDetail({ region, specialty, places, month, onSelectPlace, onClose }: Props) {
+  const { lang, t } = useLang();
   return (
     <article className="space-y-12 border-t border-line pt-10" aria-labelledby="specialty-title">
       <SpecialtyPhoto specialty={specialty} />
@@ -41,9 +43,9 @@ export function SpecialtyDetail({ region, specialty, places, month, onSelectPlac
         <div className="space-y-4 lg:col-span-4">
           <div className="flex items-start justify-between gap-4">
             <p className="text-xs uppercase tracking-widest text-muted">
-              {region.name} · {specialty.category}
+              {region.name} · {t.categories[specialty.category]}
             </p>
-            <button type="button" onClick={onClose} className="text-muted hover:text-ink" aria-label="상세 닫기">
+            <button type="button" onClick={onClose} className="text-muted hover:text-ink" aria-label={t.detail.close}>
               <X size={18} />
             </button>
           </div>
@@ -53,7 +55,7 @@ export function SpecialtyDetail({ region, specialty, places, month, onSelectPlac
           </h3>
           <p className="leading-relaxed">{specialty.story}</p>
           <div className="space-y-2 pt-2">
-            <p className="text-xs text-muted">한 해 중 제철 (테두리: 이번 달)</p>
+            <p className="text-xs text-muted">{t.detail.seasonLegend}</p>
             <SeasonBar months={specialty.seasonMonths} month={month} />
           </div>
         </div>
@@ -62,17 +64,17 @@ export function SpecialtyDetail({ region, specialty, places, month, onSelectPlac
           <section className="space-y-3" aria-labelledby="history-title">
             <h4 id="history-title" className="flex items-center gap-2 text-sm font-semibold">
               <Landmark size={16} aria-hidden="true" />
-              제주의 역사와 함께
+              {t.detail.history}
             </h4>
             <p className="font-serif text-lg leading-relaxed">{specialty.history}</p>
           </section>
           <section className="space-y-3" aria-labelledby="nutrient-title">
             <h4 id="nutrient-title" className="flex items-center gap-2 text-sm font-semibold">
               <Sparkles size={16} aria-hidden="true" />
-              몸에 좋은 성분
+              {t.detail.nutrients}
             </h4>
             <NutrientList items={specialty.nutrients} />
-            <p className="text-[11px] text-muted">일반적인 영양 정보이며 치료 효과를 뜻하지 않아요.</p>
+            <p className="text-[11px] text-muted">{t.detail.nutrientNote}</p>
           </section>
         </div>
       </div>
@@ -81,9 +83,9 @@ export function SpecialtyDetail({ region, specialty, places, month, onSelectPlac
       <section className="space-y-5" aria-labelledby="products-title">
         <div className="flex items-baseline justify-between border-b border-line pb-2">
           <h4 id="products-title" className="font-serif text-2xl">
-            {specialty.name}(으)로 만든 특산품
+            {t.detail.productsTitle(shortName(specialty.name))}
           </h4>
-          <span className="text-sm text-muted">{specialty.products.length}가지</span>
+          <span className="text-sm text-muted">{t.detail.count(specialty.products.length)}</span>
         </div>
         <ul className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
           {specialty.products.map((p) => (
@@ -102,10 +104,10 @@ export function SpecialtyDetail({ region, specialty, places, month, onSelectPlac
         {/* 체험 */}
         <section className="space-y-4" aria-labelledby="exp-title">
           <h4 id="exp-title" className="border-b border-line pb-2 font-serif text-2xl">
-            체험
+            {t.detail.experience}
           </h4>
           {specialty.experiences.length === 0 ? (
-            <p className="text-sm text-muted">이 특산물은 아직 소개할 체험 프로그램이 없어요.</p>
+            <p className="text-sm text-muted">{t.detail.noExperience}</p>
           ) : (
             <ul className="divide-y divide-line">
               {specialty.experiences.map((e) => (
@@ -115,7 +117,7 @@ export function SpecialtyDetail({ region, specialty, places, month, onSelectPlac
                     <p className="text-sm text-muted">{e.description}</p>
                   </div>
                   <div className="text-sm text-muted sm:text-right">
-                    <p>참고 비용 1인 {formatPrice(e.price)}</p>
+                    <p>{t.detail.price(formatWon(e.price, lang))}</p>
                     <p className="flex items-center gap-1 sm:justify-end">
                       <Clock size={14} aria-hidden="true" />
                       {e.duration}
@@ -130,10 +132,10 @@ export function SpecialtyDetail({ region, specialty, places, month, onSelectPlac
         {/* 만날 수 있는 곳 */}
         <section className="space-y-4" aria-labelledby="where-title">
           <h4 id="where-title" className="border-b border-line pb-2 font-serif text-2xl">
-            만날 수 있는 곳
+            {t.detail.places}
           </h4>
           {places.length === 0 ? (
-            <p className="text-sm text-muted">아직 소개할 곳이 없어요.</p>
+            <p className="text-sm text-muted">{t.detail.noPlaces}</p>
           ) : (
             <ul className="divide-y divide-line">
               {places.map((pl) => (
@@ -147,16 +149,16 @@ export function SpecialtyDetail({ region, specialty, places, month, onSelectPlac
                     <span className="flex-1">
                       <span className="block font-serif text-lg">{pl.name}</span>
                       <span className="block text-xs text-muted">
-                        {pl.kind} · {pl.area}
+                        {t.kinds[pl.kind]} · {pl.area}
                       </span>
                     </span>
-                    <MapPin size={16} className="mt-1 text-muted" aria-label="지도에서 보기" />
+                    <MapPin size={16} className="mt-1 text-muted" aria-label={t.detail.viewOnMap} />
                   </button>
                 </li>
               ))}
             </ul>
           )}
-          <p className="text-[11px] text-muted">핀 위치는 그림 지도 위 대략적인 자리예요. 영업 여부는 방문 전에 확인하세요.</p>
+          <p className="text-[11px] text-muted">{t.detail.pinNote}</p>
         </section>
       </div>
     </article>

@@ -5,6 +5,7 @@
 import { useEffect, useState } from "react";
 import { fetchGuideData, type GuideData } from "@/lib/api";
 import { findPlace, findRegion, findSpecialty, placesFor, placesForRegion, regionFacts } from "@/lib/guide";
+import { MESSAGES, type Lang } from "@/lib/i18n";
 import type { PlaceKind } from "@/lib/places";
 import { CITRUS_YEAR } from "@/lib/publicData";
 
@@ -12,7 +13,8 @@ export type LoadStatus = "loading" | "error" | "ready";
 
 const EMPTY: GuideData = { regions: [], places: [], citrus: {}, facilities: {} };
 
-export function useGuide() {
+/** lang 이 바뀌면 그 언어로 다시 불러옵니다. 고른 지역·특산물은 id 로 기억하므로 언어를 바꿔도 그대로 남습니다. */
+export function useGuide(lang: Lang = "ko") {
   const [data, setData] = useState<GuideData>(EMPTY);
   const [status, setStatus] = useState<LoadStatus>("loading");
   // "다시 시도"를 누를 때마다 1 씩 올려, 아래 불러오기를 다시 돌립니다.
@@ -21,7 +23,7 @@ export function useGuide() {
   useEffect(() => {
     // 화면을 떠난 뒤 늦게 온 응답으로 상태를 바꾸지 않게 막습니다.
     let alive = true;
-    fetchGuideData()
+    fetchGuideData(lang)
       .then((d) => {
         if (!alive) return;
         setData(d);
@@ -34,7 +36,7 @@ export function useGuide() {
     return () => {
       alive = false;
     };
-  }, [attempt]);
+  }, [attempt, lang]);
 
   const { regions, places } = data;
   const [regionId, setRegionId] = useState<string | null>(null);
@@ -62,7 +64,7 @@ export function useGuide() {
     place: findPlace(places, placeId),
     highlightedPlaceIds: highlighted.map((p) => p.id),
     /** 고른 지역을 공공데이터 숫자로 (감귤 생산량 · 가공시설 수) */
-    regionFacts: region ? regionFacts(region.id, data.citrus, CITRUS_YEAR, data.facilities) : [],
+    regionFacts: region ? regionFacts(region.id, data.citrus, CITRUS_YEAR, data.facilities, MESSAGES[lang].facts) : [],
     kind,
 
     /** 지역을 고르면 앞서 고른 특산물은 닫습니다(다른 지역 것이 남아 있지 않게). 같은 지역을 다시 누르면 선택 해제. */

@@ -8,9 +8,11 @@
 import { Pause, Play } from "lucide-react";
 import { useState } from "react";
 import { HERO_PHOTO } from "@/lib/photos";
+import { useLang } from "@/hooks/useLang";
 
 export function HeroBackdrop() {
   const [moving, setMoving] = useState(true);
+  const { t } = useLang();
 
   return (
     <>
@@ -28,12 +30,12 @@ export function HeroBackdrop() {
           rel="noreferrer"
           className="hidden text-[11px] text-sand/60 hover:text-sand sm:inline"
         >
-          사진: {HERO_PHOTO.author} · {HERO_PHOTO.license} · 위키미디어 공용
+          {t.photo.by}: {HERO_PHOTO.author} · {HERO_PHOTO.license} · {t.photo.commons}
         </a>
         <button
           type="button"
           onClick={() => setMoving((m) => !m)}
-          aria-label={moving ? "배경 움직임 멈추기" : "배경 움직임 다시 켜기"}
+          aria-label={moving ? t.hero.pause : t.hero.resume}
           className="inline-flex h-9 w-9 items-center justify-center rounded-pill border border-sand/40 bg-basalt/40 text-sand backdrop-blur hover:bg-basalt/70 motion-reduce:hidden"
         >
           {moving ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}

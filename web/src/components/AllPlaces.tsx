@@ -4,6 +4,7 @@ import { PIN } from "./placeStyle";
 import { placesOfKind } from "@/lib/guide";
 import type { Place, PlaceKind } from "@/lib/places";
 import type { Region } from "@/lib/specialties";
+import { useLang } from "@/hooks/useLang";
 
 type Props = {
   places: Place[];
@@ -14,16 +15,17 @@ type Props = {
 };
 
 export function AllPlaces({ places, regions, kind, onChangeKind, onSelectPlace }: Props) {
+  const { t } = useLang();
   const shown = placesOfKind(places, kind);
   const nameOf = (id: string) => regions.flatMap((r) => r.specialties).find((s) => s.id === id)?.name ?? id;
 
   return (
-    <section id="places" className="scroll-mt-16 space-y-6" aria-labelledby="places-title">
+    <section id="places" className="scroll-mt-28 md:scroll-mt-16 space-y-6" aria-labelledby="places-title">
       <div className="flex items-baseline justify-between border-b border-ink pb-3">
         <h2 id="places-title" className="font-serif text-3xl">
-          만날 수 있는 곳
+          {t.places.title}
         </h2>
-        <span className="text-sm text-muted">{shown.length}곳</span>
+        <span className="text-sm text-muted">{t.places.count(shown.length)}</span>
       </div>
       <MapLegend kind={kind} onChange={onChangeKind} />
       <ul className="grid gap-x-10 md:grid-cols-2">
@@ -34,7 +36,7 @@ export function AllPlaces({ places, regions, kind, onChangeKind, onSelectPlace }
                 <span className={`h-2.5 w-2.5 rounded-pill ${PIN[p.kind].bg}`} aria-hidden="true" />
                 <span className="font-serif text-lg">{p.name}</span>
                 <span className="text-xs text-muted">
-                  {p.kind} · {p.area}
+                  {t.kinds[p.kind]} · {p.area}
                 </span>
               </span>
               <span className="block text-sm text-muted">{p.description}</span>
@@ -43,7 +45,7 @@ export function AllPlaces({ places, regions, kind, onChangeKind, onSelectPlace }
           </li>
         ))}
       </ul>
-      <p className="text-xs text-muted">이름난 시장·식당가·카페·박물관만 골랐어요. 영업 시간과 휴무는 방문 전에 확인하세요.</p>
+      <p className="text-xs text-muted">{t.places.note}</p>
     </section>
   );
 }

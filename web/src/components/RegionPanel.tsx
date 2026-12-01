@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { SeasonTag } from "./SeasonTag";
 import type { RegionFact } from "@/lib/guide";
 import type { Region } from "@/lib/specialties";
+import { useLang } from "@/hooks/useLang";
 
 type Props = {
   region: Region | null;
@@ -13,14 +14,13 @@ type Props = {
 };
 
 export function RegionPanel({ region, selectedSpecialtyId, onSelectSpecialty, month, facts }: Props) {
+  const { t } = useLang();
   if (!region) {
     return (
       <div className="flex h-full flex-col justify-center gap-3 border-t border-line pt-6 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
-        <p className="text-xs uppercase tracking-widest text-muted">안내</p>
-        <p className="font-serif text-2xl leading-snug">지도에서 지역을 눌러 보세요.</p>
-        <p className="text-sm text-muted">
-          그 지역의 특산물과 그것으로 만든 특산품, 제주의 역사 이야기와 몸에 좋은 성분을 알려 드려요. 색깔 핀은 직접 맛보고 살 수 있는 시장·식당·카페예요.
-        </p>
+        <p className="text-xs uppercase tracking-widest text-muted">{t.region.guide}</p>
+        <p className="font-serif text-2xl leading-snug">{t.region.pickPrompt}</p>
+        <p className="text-sm text-muted">{t.region.pickBody}</p>
       </div>
     );
   }
@@ -35,8 +35,8 @@ export function RegionPanel({ region, selectedSpecialtyId, onSelectSpecialty, mo
 
       {/* 공공데이터로 본 숫자. 자료에 없는 지역(한라산 등)은 이 칸을 그리지 않습니다. */}
       {facts.length > 0 && (
-        <section aria-label="공공데이터로 본 이 지역" className="space-y-2 bg-surface p-4">
-          <p className="text-[11px] uppercase tracking-widest text-muted">공공데이터로 본 이 지역</p>
+        <section aria-label={t.region.publicData} className="space-y-2 bg-surface p-4">
+          <p className="text-[11px] uppercase tracking-widest text-muted">{t.region.publicData}</p>
           <dl className="grid grid-cols-2 gap-3">
             {facts.map((f) => (
               <div key={f.label}>
@@ -46,7 +46,7 @@ export function RegionPanel({ region, selectedSpecialtyId, onSelectSpecialty, mo
               </div>
             ))}
           </dl>
-          <p className="text-[11px] text-muted">출처: 공공데이터포털(서귀포시 감귤 생산 정보 · 제주 농산물가공시설 현황)</p>
+          <p className="text-[11px] text-muted">{t.region.source}</p>
         </section>
       )}
 
@@ -67,8 +67,7 @@ export function RegionPanel({ region, selectedSpecialtyId, onSelectSpecialty, mo
                     <SeasonTag months={s.seasonMonths} month={month} />
                   </span>
                   <span className="block text-xs text-muted">
-                    {s.category} · 특산품 {s.products.length}가지
-                    {s.experiences.length > 0 && " · 체험 있음"}
+                    {t.region.summary(t.categories[s.category], s.products.length, s.experiences.length > 0)}
                   </span>
                 </span>
                 <ArrowRight size={16} aria-hidden="true" />

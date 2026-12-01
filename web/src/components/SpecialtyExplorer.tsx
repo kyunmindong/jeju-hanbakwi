@@ -14,10 +14,12 @@ import { SeasonBand } from "./SeasonBand";
 import { SpecialtyDetail } from "./SpecialtyDetail";
 import { chip } from "./ui";
 import { useGuide } from "@/hooks/useGuide";
+import { useLang } from "@/hooks/useLang";
 import { placesFor } from "@/lib/guide";
 
 export function SpecialtyExplorer() {
-  const guide = useGuide();
+  const { lang, t } = useLang();
+  const guide = useGuide(lang);
   const mapRef = useRef<HTMLDivElement>(null);
   const detailRef = useRef<HTMLDivElement>(null);
   const month = new Date().getMonth() + 1;
@@ -35,7 +37,7 @@ export function SpecialtyExplorer() {
   // 서버에서 데이터를 받기 전·실패·빈 결과일 때는 지도 자리에 안내만 보여 줍니다.
   if (guide.status !== "ready" || guide.regions.length === 0) {
     return (
-      <section id="map" className="scroll-mt-16" aria-label="지도로 보는 특산물">
+      <section id="map" className="scroll-mt-28 md:scroll-mt-16" aria-label={t.map.title}>
         <LoadState status={guide.status} empty={guide.regions.length === 0} onRetry={guide.retry} />
       </section>
     );
@@ -43,20 +45,20 @@ export function SpecialtyExplorer() {
 
   return (
     <div className="space-y-20">
-      <section id="map" className="scroll-mt-16 space-y-6" aria-labelledby="map-title">
+      <section id="map" className="scroll-mt-28 md:scroll-mt-16 space-y-6" aria-labelledby="map-title">
         <div className="flex items-baseline justify-between border-b border-ink pb-3">
           <h2 id="map-title" className="font-serif text-3xl">
-            지도로 보는 특산물
+            {t.map.title}
           </h2>
           <span className="text-sm text-muted">
-            {guide.regions.length}개 지역 · {guide.places.length}곳
+            {t.map.counts(guide.regions.length, guide.places.length)}
           </span>
         </div>
 
         <div className="grid gap-8 lg:grid-cols-12">
           {/* min-w-0: 그리드 칸은 기본으로 안의 가장 넓은 것(옆으로 미는 지역 이름 줄)만큼 넓어져
               휴대폰에서 화면 밖으로 넘칩니다. 칸이 화면 폭까지 줄고, 이름 줄은 그 안에서 밀리게 합니다. */}
-          <div ref={mapRef} className="min-w-0 scroll-mt-20 space-y-4 lg:col-span-7">
+          <div ref={mapRef} className="min-w-0 scroll-mt-28 md:scroll-mt-20 space-y-4 lg:col-span-7">
             <JejuMap
               regions={guide.regions}
               selectedId={guide.region?.id ?? null}
@@ -77,7 +79,7 @@ export function SpecialtyExplorer() {
             <div
               className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 py-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
               role="group"
-              aria-label="지역 고르기"
+              aria-label={t.map.pickRegion}
             >
               {guide.regions.map((r) => (
                 <button
@@ -103,7 +105,7 @@ export function SpecialtyExplorer() {
           </div>
         </div>
 
-        <div ref={detailRef} className="scroll-mt-20">
+        <div ref={detailRef} className="scroll-mt-28 md:scroll-mt-20">
           {guide.region && guide.specialty && (
             <SpecialtyDetail
               region={guide.region}

@@ -1,4 +1,5 @@
 // 특산물 안내 화면에서 쓰는 계산. 화면과 떼어 두어야 화면 없이 테스트할 수 있습니다.
+import { MESSAGES, type Messages } from "./i18n";
 import type { Place, PlaceKind } from "./places";
 import type { Category, Region, Specialty } from "./specialties";
 
@@ -91,13 +92,14 @@ export function regionFacts(
   citrus: Record<string, { tons: number; farms: number }>,
   citrusYear: number,
   facilities: Record<string, number>,
+  t: Messages["facts"] = MESSAGES.ko.facts, // 라벨·단위를 그 언어로 (기본 한국어)
 ): RegionFact[] {
   const facts: RegionFact[] = [];
   const c = citrus[regionId];
   if (c) {
-    facts.push({ label: `${citrusYear}년 감귤 생산량`, value: `${c.tons.toLocaleString("ko-KR")}톤`, note: "온주밀감·만감류 등 모두 더한 값" });
+    facts.push({ label: t.citrusLabel(citrusYear), value: t.tons(c.tons), note: t.citrusNote });
   }
   const f = facilities[regionId];
-  if (f) facts.push({ label: "농산물 가공시설", value: `${f}곳`, note: "특산물을 특산품으로 만드는 곳" });
+  if (f) facts.push({ label: t.facilitiesLabel, value: t.facilitiesValue(f), note: t.facilitiesNote });
   return facts;
 }

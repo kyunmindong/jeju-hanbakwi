@@ -4,9 +4,11 @@
 // 모양 계산은 lib/jejuMap.ts 에 있고, 여기서는 그리기와 누르기만 합니다.
 import type { KeyboardEvent } from "react";
 import { PIN } from "./placeStyle";
-import { HALLA, MAP, UDO, islandPath, labelPoint, mapPoint, wedgePath } from "@/lib/jejuMap";
+import { HALLA, MAP, UDO, islandPath, labelPoint, mapLabelLines, mapPoint, mapSubLabel, wedgePath } from "@/lib/jejuMap";
 import type { Place, PlaceKind } from "@/lib/places";
+import { shortName } from "@/lib/i18n";
 import type { Region } from "@/lib/specialties";
+import { useLang } from "@/hooks/useLang";
 
 type Props = {
   regions: Region[];
@@ -32,6 +34,7 @@ function pressKeys(action: () => void) {
 }
 
 export function JejuMap({ regions, selectedId, onSelect, places, highlightedPlaceIds, selectedPlaceId, kind, onSelectPlace }: Props) {
+  const { t } = useLang();
   // 한라산은 가운데 위에 겹쳐 그려야 하므로 맨 마지막에 그립니다.
   const ordered = [...regions].sort((a, b) => Number(a.angles === null) - Number(b.angles === null));
   const anyHighlighted = highlightedPlaceIds.length > 0;
@@ -45,7 +48,7 @@ export function JejuMap({ regions, selectedId, onSelect, places, highlightedPlac
       viewBox={`0 0 ${MAP.width} ${MAP.height}`}
       className="h-auto w-full rounded-card bg-sea"
       role="group"
-      aria-label="제주 지역 지도. 지역을 누르면 특산물을, 핀을 누르면 만날 수 있는 곳을 볼 수 있어요."
+      aria-label={t.map.aria}
     >
       <defs>
         <clipPath id="island">
@@ -105,19 +108,35 @@ export function JejuMap({ regions, selectedId, onSelect, places, highlightedPlac
       {ordered.map((region) => {
         const selected = region.id === selectedId;
         const [lx, ly] = labelPoint(region.angles);
+        const label = mapLabelLines(shortName(region.name));
+        const sub = mapSubLabel(region.specialties.map((sp) => shortName(sp.name)));
+        const lineHeight = label.size === "sm" ? 13 : 16;
+        // 여러 줄이면 위로 올려 가운데를 맞추고, 특산물 줄은 마지막 이름 줄 아래에 붙입니다.
+        const top = ly - 4 - ((label.lines.length - 1) * lineHeight) / 2;
         return (
           <g key={`label-${region.id}`} className="pointer-events-none" aria-hidden="true">
             <text
               x={lx}
-              y={ly - 4}
+              y={top}
               textAnchor="middle"
-              className={`font-serif text-[15px] font-semibold ${selected ? "fill-white" : "fill-ink"}`}
+              className={`font-serif ${label.size === "sm" ? "text-[12px]" : "text-[15px]"} font-semibold ${selected ? "fill-white" : "fill-ink"}`}
             >
-              {region.name}
+              {label.lines.map((line, i) => (
+                <tspan key={line} x={lx} dy={i === 0 ? 0 : lineHeight}>
+                  {line}
+                </tspan>
+              ))}
             </text>
-            <text x={lx} y={ly + 14} textAnchor="middle" className={`text-[11px] ${selected ? "fill-white" : "fill-muted"}`}>
-              {region.specialties.map((s) => s.name).join(" · ")}
-            </text>
+            {sub && (
+              <text
+                x={lx}
+                y={top + (label.lines.length - 1) * lineHeight + (label.size === "sm" ? 13 : 18)}
+                textAnchor="middle"
+                className={`${label.size === "sm" ? "text-[9px]" : "text-[11px]"} ${selected ? "fill-white" : "fill-muted"}`}
+              >
+                {sub}
+              </text>
+            )}
           </g>
         );
       })}
@@ -137,7 +156,7 @@ export function JejuMap({ regions, selectedId, onSelect, places, highlightedPlac
             key={place.id}
             role="button"
             tabIndex={0}
-            aria-label={`${place.kind} ${place.name}`}
+            aria-label={`${t.kinds[place.kind]} ${place.name}`}
             aria-pressed={selected}
             className={`cursor-pointer outline-none transition-opacity ${anyHighlighted && !big ? "opacity-40" : ""}`}
             onClick={() => onSelectPlace(place.id)}

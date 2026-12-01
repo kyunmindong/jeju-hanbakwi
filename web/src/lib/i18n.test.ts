@@ -1,0 +1,84 @@
+import { describe, expect, it } from "vitest";
+import en from "./content/en.json";
+import ja from "./content/ja.json";
+import ko from "./content/ko.json";
+import zh from "./content/zh.json";
+import { LANGS, MESSAGES, detectLang, formatSeasonIn, formatWon, isLang, shortName } from "./i18n";
+import { PLACES } from "./places";
+import { REGIONS } from "./specialties";
+
+describe("언어 고르기", () => {
+  it("브라우저 언어에서 한·영·일·중을 찾고, 없으면 영어", () => {
+    expect(detectLang(["ja-JP", "en"])).toBe("ja");
+    expect(detectLang(["zh-CN"])).toBe("zh");
+    expect(detectLang(["ko"])).toBe("ko");
+    expect(detectLang(["fr-FR", "de"])).toBe("en");
+    expect(detectLang([])).toBe("ko");
+  });
+
+  it("목록에 있는 코드만 언어로 인정한다 (저장된 값이 망가져도 안전)", () => {
+    expect(isLang("en")).toBe(true);
+    expect(isLang("fr")).toBe(false);
+    expect(isLang(null)).toBe(false);
+  });
+});
+
+describe("언어별 표기", () => {
+  it("제철 달", () => {
+    expect(formatSeasonIn([12, 1, 2], "ko")).toBe("12월~2월");
+    expect(formatSeasonIn([12, 1, 2], "en")).toBe("Dec–Feb");
+    expect(formatSeasonIn([12, 1, 2], "ja")).toBe("12月〜2月");
+    expect(formatSeasonIn([3, 4, 10, 11], "zh")).toBe("3月~4月 · 10月~11月");
+    expect(formatSeasonIn(Array.from({ length: 12 }, (_, i) => i + 1), "en")).toBe("all year");
+  });
+
+  it("원화 금액", () => {
+    expect(formatWon(25000, "ko")).toBe("25,000원");
+    expect(formatWon(25000, "ja")).toBe("₩25,000");
+  });
+
+  it("괄호 속 풀이를 뺀 짧은 이름 (그림 지도용)", () => {
+    expect(shortName("Omegi-tteok (millet rice cake)")).toBe("Omegi-tteok");
+    expect(shortName("オメギトック（粟の餅）")).toBe("オメギトック");
+    expect(shortName("오메기떡")).toBe("오메기떡");
+  });
+
+  it("네 언어 모두 모든 분류·장소 종류의 이름이 있다", () => {
+    for (const { code } of LANGS) {
+      for (const label of [...Object.values(MESSAGES[code].categories), ...Object.values(MESSAGES[code].kinds)]) {
+        expect(label.trim(), code).not.toBe("");
+      }
+    }
+  });
+});
+
+// 번역 파일은 ko.json 과 똑같은 모양이어야 서버가 글을 제자리에 덮어쓸 수 있습니다.
+function shape(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(shape);
+  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, shape(v)]));
+  return typeof value;
+}
+
+describe("내용 번역 파일", () => {
+  it.each([
+    ["en", en],
+    ["ja", ja],
+    ["zh", zh],
+  ])("%s 는 ko.json 과 같은 id·칸·목록 길이이고, 빈 글이나 한글이 없다", (_, tr) => {
+    expect(shape(tr)).toEqual(shape(ko));
+    const strings = JSON.stringify(tr).match(/"(?:[^"\\]|\\.)*"/g) ?? [];
+    expect(strings.some((s) => /[가-힣]/.test(s))).toBe(false);
+    expect(strings).not.toContain('""');
+  });
+
+  it("ko.json 이 원본(specialties.ts · places.ts)과 맞는다 (원본을 고치고 다시 뽑지 않은 경우를 잡음)", () => {
+    expect(Object.keys(ko.regions)).toEqual(REGIONS.map((r) => r.id));
+    expect(Object.keys(ko.places)).toEqual(PLACES.map((p) => p.id));
+    for (const s of REGIONS.flatMap((r) => r.specialties)) {
+      const k = ko.specialties[s.id as keyof typeof ko.specialties];
+      expect(k.name, s.id).toBe(s.name);
+      expect(k.story, s.id).toBe(s.story);
+      expect(Object.keys(k.products), s.id).toEqual(s.products.map((p) => p.id));
+    }
+  });
+});

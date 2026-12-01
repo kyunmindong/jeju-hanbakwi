@@ -1,0 +1,97 @@
+"use client";
+
+// 머리말: 메뉴 · 서비스 이름 · 언어 고르기. 현무암색(basalt) 바탕에 밝은 글자라 본문과 확실히 구분됩니다.
+// 넓은 화면: [메뉴 | 이름 | 학습용 표시 · 언어]  /  휴대폰: [이름 · 언어] 아래에 옆으로 미는 메뉴 한 줄
+// (영어 등은 메뉴 글이 길어 휴대폰 한 줄에 다 들어가지 않으므로 메뉴를 둘째 줄로 내렸습니다)
+import { Globe } from "lucide-react";
+import { useEffect } from "react";
+import { useLang } from "@/hooks/useLang";
+import { LANGS, isLang } from "@/lib/i18n";
+
+export function SiteHeader() {
+  const { lang, t, setLang } = useLang();
+  const nav = [
+    { href: "#map", label: t.nav.map },
+    { href: "#season", label: t.nav.season },
+    { href: "#all", label: t.nav.all },
+    { href: "#places", label: t.nav.places },
+  ];
+
+  // 화면 읽기 프로그램·번역기·글꼴이 언어를 알 수 있게 <html lang> 을 바꿉니다.
+  useEffect(() => {
+    document.documentElement.lang = t.htmlLang;
+  }, [t]);
+
+  const menu = nav.map((item) => (
+    <a key={item.href} href={item.href} className="shrink-0 text-sand/85 hover:text-cat-fruit">
+      {item.label}
+    </a>
+  ));
+
+  return (
+    <>
+      {/* 탭 제목. React 가 <head> 로 옮겨 주므로, 언어를 바꾸면 제목도 함께 바뀝니다(layout 의 metadata 에는 title 을 두지 않음). */}
+      <title>{`${t.brand.name} - ${t.brand.tagline}`}</title>
+      <header className="sticky top-0 z-20 bg-basalt/95 text-sand backdrop-blur">
+        <div className="mx-auto grid h-14 max-w-6xl grid-cols-[1fr_auto] items-center gap-4 px-4 md:grid-cols-3">
+          <nav aria-label={t.nav.aria} className="hidden gap-4 text-sm md:flex">
+            {menu}
+          </nav>
+          <a href="#" className="font-serif text-lg font-semibold tracking-wide md:text-center">
+            {t.brand.name}
+          </a>
+          <div className="flex items-center justify-end gap-3">
+            <p className="hidden text-xs text-sand/60 lg:block">{t.brand.sampleBadge}</p>
+            <label className="flex items-center gap-1.5 text-sm">
+              <Globe size={16} aria-hidden="true" className="text-sand/70" />
+              <select
+                aria-label={t.nav.language}
+                value={lang}
+                onChange={(e) => {
+                  if (isLang(e.target.value)) setLang(e.target.value);
+                }}
+                className="rounded-pill border border-sand/30 bg-basalt px-2 py-1 text-sm text-sand hover:border-cat-fruit"
+              >
+                {LANGS.map((l) => (
+                  <option key={l.code} value={l.code} lang={l.code}>
+                    {l.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        </div>
+        <nav aria-label={t.nav.aria} className="no-scrollbar flex gap-5 overflow-x-auto border-t border-sand/10 px-4 py-2 text-sm md:hidden">
+          {menu}
+        </nav>
+      </header>
+    </>
+  );
+}
+
+export function SiteFooter() {
+  const { t } = useLang();
+  return (
+    <footer className="border-t border-line">
+      <div className="mx-auto max-w-6xl px-4 py-8 text-xs text-muted">
+        <p className="font-serif text-sm text-ink">{t.brand.name}</p>
+        <p className="mt-1">{t.brand.sampleNotice}</p>
+      </div>
+    </footer>
+  );
+}
+
+/** 첫 화면 인사말 글. 배경(사진·그라데이션)은 page.tsx 가 그립니다. */
+export function HeroText() {
+  const { t } = useLang();
+  return (
+    <div className="mx-auto w-full max-w-6xl space-y-6 px-4 pb-16 pt-24 md:pb-20">
+      <p className="text-xs uppercase tracking-widest text-cat-fruit">{t.brand.eyebrow}</p>
+      <h1 className="max-w-4xl font-serif text-4xl leading-snug drop-shadow-sm md:text-6xl md:leading-tight">{t.brand.greeting}</h1>
+      <p className="max-w-2xl text-lg leading-relaxed text-sand/85">{t.brand.lead}</p>
+      <a href="#map" className="inline-block border-b border-sand pb-0.5 text-sm hover:border-cat-fruit hover:text-cat-fruit">
+        {t.hero.viewMap}
+      </a>
+    </div>
+  );
+}

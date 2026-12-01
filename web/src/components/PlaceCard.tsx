@@ -3,6 +3,7 @@ import { MapPin, X } from "lucide-react";
 import { PIN } from "./placeStyle";
 import type { Place } from "@/lib/places";
 import type { Region } from "@/lib/specialties";
+import { useLang } from "@/hooks/useLang";
 
 type Props = {
   place: Place;
@@ -12,6 +13,7 @@ type Props = {
 };
 
 export function PlaceCard({ place, regions, onSelectSpecialty, onClose }: Props) {
+  const { t } = useLang();
   const specialties = regions.flatMap((r) => r.specialties).filter((s) => place.specialtyIds.includes(s.id));
 
   return (
@@ -19,20 +21,20 @@ export function PlaceCard({ place, regions, onSelectSpecialty, onClose }: Props)
       <div className="flex items-start gap-3">
         <span className={`mt-1 h-3 w-3 shrink-0 rounded-pill ${PIN[place.kind].bg}`} aria-hidden="true" />
         <div className="flex-1">
-          <p className={`text-xs font-semibold ${PIN[place.kind].text}`}>{place.kind}</p>
+          <p className={`text-xs font-semibold ${PIN[place.kind].text}`}>{t.kinds[place.kind]}</p>
           <p className="font-serif text-xl">{place.name}</p>
           <p className="flex items-center gap-1 text-xs text-muted">
             <MapPin size={12} aria-hidden="true" />
             {place.area}
           </p>
         </div>
-        <button type="button" onClick={onClose} className="text-muted hover:text-ink" aria-label="장소 안내 닫기">
+        <button type="button" onClick={onClose} className="text-muted hover:text-ink" aria-label={t.place.close}>
           <X size={18} />
         </button>
       </div>
       <p className="text-sm leading-relaxed">{place.description}</p>
       <div className="flex flex-wrap items-center gap-2 text-sm">
-        <span className="text-xs text-muted">만날 수 있는 특산물</span>
+        <span className="text-xs text-muted">{t.place.specialties}</span>
         {specialties.map((s) => (
           <button
             key={s.id}
