@@ -1,0 +1,101 @@
+"""테스트용 가짜 DB. repo.SupabaseRepo 와 같은 함수를 메모리 안에서 흉내 냅니다."""
+
+
+def make_spot(spot_id: int, title: str, category: str, area: str, theme_tags: list[str], indoor: bool) -> dict:
+    """필드는 schemas.Spot 과 같습니다."""
+    return {
+        "id": spot_id,
+        "title": title,
+        "category": category,
+        "area": area,
+        "address": f"제주특별자치도 {title}",
+        "lat": 33.4,
+        "lng": 126.5,
+        "image_url": None,
+        "image_credit": None,
+        "image_source_url": None,
+        "overview": f"{title} 소개 글입니다.",
+        "one_liner": f"{title} 한 줄 소개입니다.",
+        "theme_tags": theme_tags,
+        "indoor": indoor,
+    }
+
+
+# 테스트 안에 직접 적은 관광지 12건
+SPOTS = [
+    make_spot(1, "성산일출봉", "관광지", "동부", ["바다", "오름", "사진"], False),
+    make_spot(2, "만장굴", "관광지", "동부", [], True),
+    make_spot(3, "협재해수욕장", "관광지", "서부", ["바다", "아이와"], False),
+    make_spot(4, "천지연폭포", "관광지", "서귀포시", ["숲", "폭포"], False),
+    make_spot(5, "오설록 티뮤지엄", "문화시설", "서부", ["박물관", "카페"], True),
+    make_spot(6, "아쿠아플라넷 제주", "문화시설", "동부", ["아이와"], True),
+    make_spot(7, "국립제주박물관", "문화시설", "제주시", ["박물관", "체험", "역사", "아이와"], True),
+    make_spot(8, "사려니숲길", "관광지", "동부", ["숲"], False),
+    make_spot(9, "새별오름", "관광지", "서부", ["오름"], False),
+    make_spot(10, "카멜리아힐", "관광지", "서부", ["사진"], False),
+    make_spot(11, "동문재래시장", "쇼핑", "제주시", ["시장"], False),
+    make_spot(12, "흑돼지거리", "음식점", "제주시", [], False),
+]
+
+
+# ---------- 제주 곳간 (지역 2곳, 특산물 3가지, 만나는 곳 2곳) ----------
+# 필드는 DB 테이블(supabase/migrations/003_gotgan.sql)과 같습니다.
+
+REGIONS = [
+    {"id": "jeju-city", "sort_order": 1, "name": "제주시내", "city": "제주시", "summary": "섬의 관문.",
+     "angles": [240, 290], "citrus_tons": None, "citrus_farms": None, "facilities": 64},
+    {"id": "halla", "sort_order": 2, "name": "한라산", "city": "제주시", "summary": "섬 가운데.",
+     "angles": None, "citrus_tons": None, "citrus_farms": None, "facilities": None},
+]
+
+
+def make_specialty(specialty_id, region_id, order, name, category, months):
+    return {
+        "id": specialty_id, "region_id": region_id, "sort_order": order, "name": name, "category": category,
+        "feel": ["고소함"], "season_months": months, "story": f"{name} 소개", "history": f"{name} 역사",
+        "nutrients": [{"name": "단백질", "effect": "몸을 만들어요."}],
+        "products": [{"id": f"{specialty_id}-1", "name": f"{name} 가공품", "description": "", "history": "", "nutrients": []}],
+        "experiences": [],
+    }
+
+
+SPECIALTIES = [
+    make_specialty("omegi", "jeju-city", 1, "오메기떡", "전통 음식", list(range(1, 13))),
+    make_specialty("black-pork", "jeju-city", 2, "흑돼지", "축산물", list(range(1, 13))),
+    make_specialty("bracken", "halla", 3, "고사리", "임산물", [4, 5]),
+]
+
+PLACES = [
+    {"id": "dongmun-market", "sort_order": 1, "name": "동문재래시장", "kind": "시장", "area": "제주시 이도1동",
+     "description": "오래된 시장.", "specialty_ids": ["omegi", "bracken"], "map_angle": 270, "map_distance": 0.9},
+    {"id": "black-pork-street", "sort_order": 2, "name": "흑돼지 거리", "kind": "식당", "area": "제주시 건입동",
+     "description": "흑돼지 식당가.", "specialty_ids": ["black-pork"], "map_angle": 281, "map_distance": 0.92},
+]
+
+
+class FakeRepo:
+    def __init__(self):
+        self.spots = [dict(spot) for spot in SPOTS]
+
+    def list_spots(self, page=1, size=20):
+        start = (page - 1) * size
+        return self.spots[start : start + size], len(self.spots)
+
+    def get_spot(self, spot_id):
+        return next((s for s in self.spots if s["id"] == spot_id), None)
+
+    # ---------- 제주 곳간 ----------
+    def list_regions(self):
+        return [dict(r) for r in REGIONS]
+
+    def list_specialties(self, category=None, month=None):
+        return [
+            dict(s) for s in SPECIALTIES
+            if (not category or s["category"] == category) and (not month or month in s["season_months"])
+        ]
+
+    def get_specialty(self, specialty_id):
+        return next((dict(s) for s in SPECIALTIES if s["id"] == specialty_id), None)
+
+    def list_places(self, specialty_id=None):
+        return [dict(p) for p in PLACES if not specialty_id or specialty_id in p["specialty_ids"]]
