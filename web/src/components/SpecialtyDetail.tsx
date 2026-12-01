@@ -1,7 +1,7 @@
 // 특산물 상세: 사진(맛·느낌) → 소개 → 제주의 역사 → 몸에 좋은 성분 → 가공 특산품 → 체험 → 만날 수 있는 곳.
 // 판매 화면이 아니라 소개 화면이라 주문·담기 기능은 두지 않습니다.
 import { Clock, Landmark, MapPin, Sparkles, X } from "lucide-react";
-import { ProductArt } from "./ProductArt";
+import { ProductPhoto } from "./ProductPhoto";
 import { PIN } from "./placeStyle";
 import { SeasonBar, SeasonTag } from "./SeasonTag";
 import { SpecialtyPhoto } from "./SpecialtyPhoto";
@@ -88,7 +88,7 @@ export function SpecialtyDetail({ region, specialty, places, month, onSelectPlac
         <ul className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
           {specialty.products.map((p) => (
             <li key={p.id} className="space-y-3">
-              <ProductArt category={specialty.category} className="aspect-[16/9]" />
+              <ProductPhoto productId={p.id} category={specialty.category} />
               <p className="font-serif text-xl">{p.name}</p>
               <p className="text-sm leading-relaxed">{p.description}</p>
               <p className="border-l-2 border-line pl-3 text-sm leading-relaxed text-muted">{p.history}</p>
