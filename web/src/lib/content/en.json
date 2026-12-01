@@ -1,0 +1,1073 @@
+{
+  "regions": {
+    "jeju-city": {
+      "name": "Jeju City Center",
+      "city": "Jeju City",
+      "summary": "The island's gateway, home to the airport and traditional markets. Jeju's festive feast dishes all gather here."
+    },
+    "gujwa": {
+      "name": "Gujwa·Jocheon",
+      "city": "Jeju City",
+      "summary": "Northeastern villages where black-soil fields meet the sea of the haenyeo divers."
+    },
+    "seongsan": {
+      "name": "Seongsan·Udo",
+      "city": "Seongsan-eup, Seogwipo City · Udo-myeon, Jeju City",
+      "summary": "The eastern tip where the sun rises. Udo, an island shaped like a lying cow, sits just offshore."
+    },
+    "pyoseon": {
+      "name": "Pyoseon",
+      "city": "Seogwipo City",
+      "summary": "Wide sandy beaches and open fields. In autumn, buckwheat flowers bloom in a sea of white."
+    },
+    "namwon": {
+      "name": "Namwon",
+      "city": "Seogwipo City",
+      "summary": "Sunny south-facing slopes where tangerine orchards stretch on and on."
+    },
+    "seogwipo": {
+      "name": "Seogwipo Downtown·Jungmun",
+      "city": "Seogwipo City",
+      "summary": "A southern city of waterfalls and harbors, famous for premium citrus and silver hairtail."
+    },
+    "andeok": {
+      "name": "Andeok",
+      "city": "Seogwipo City",
+      "summary": "Southwestern villages where tea fields spread across the wide mid-mountain plains."
+    },
+    "daejeong": {
+      "name": "Daejeong·Moseulpo",
+      "city": "Seogwipo City",
+      "summary": "The windy southwestern tip, known for winter yellowtail and garlic fields."
+    },
+    "west": {
+      "name": "Aewol·Hallim·Hangyeong",
+      "city": "Jeju City",
+      "summary": "The western coast of sunsets. Winter-vegetable villages whose fields stay green even in winter."
+    },
+    "halla": {
+      "name": "Hallasan Foothills",
+      "city": "Jeju City",
+      "summary": "Mountain slopes at the heart of the island, where mushrooms and bracken grow among forests and oreum hills."
+    }
+  },
+  "specialties": {
+    "omegi": {
+      "name": "Omegi-tteok (millet rice cake)",
+      "feel": [
+        "chewy",
+        "nutty"
+      ],
+      "story": "A rice cake made from glutinous millet dough, boiled and coated in red bean powder.",
+      "history": "On volcanic Jeju, water drains away quickly, making rice paddies hard to keep, so people grew millet, barley and buckwheat instead. 'Omegi' is Jeju dialect for glutinous millet, and the cake was originally made for brewing liquor.",
+      "nutrients": [
+        {
+          "name": "Dietary fiber (millet)",
+          "effect": "Coarser than rice, it digests slowly and keeps you full longer."
+        },
+        {
+          "name": "Beta-carotene (mugwort)",
+          "effect": "Turns into vitamin A in the body, supporting healthy eyes and skin."
+        }
+      ],
+      "products": {
+        "omegi-sul": {
+          "name": "Omegi-sul (millet liquor)",
+          "description": "A traditional Jeju liquor brewed by fermenting omegi-tteok with nuruk starter.",
+          "history": "Once brewed in every home for ancestral rites and feasts, its brewing craft is now preserved as Jeju intangible cultural heritage.",
+          "nutrients": [
+            {
+              "name": "Organic acids",
+              "effect": "Formed during fermentation, they give a tangy taste. (Alcohol: adults only, in moderation)"
+            }
+          ]
+        },
+        "omegi-dessert": {
+          "name": "Omegi-tteok Dessert",
+          "description": "A modern take: bite-sized omegi-tteok coated in nuts, green tea or Hallabong powder.",
+          "history": "Once a feast-day cake, then a market snack, it's now Jeju's most popular rice-cake souvenir.",
+          "nutrients": [
+            {
+              "name": "Protein (red beans)",
+              "effect": "The red bean coating adds protein that grains lack."
+            }
+          ]
+        }
+      },
+      "experiences": [
+        {
+          "name": "Make Omegi-tteok",
+          "duration": "1 hr 30 min",
+          "description": "Shape millet dough, coat it in red bean powder, and take home the cakes you made."
+        }
+      ]
+    },
+    "black-pork": {
+      "name": "Jeju Black Pork",
+      "feel": [
+        "rich",
+        "chewy"
+      ],
+      "story": "A native Jeju pig with black hair. Its fat is rich and nutty, its meat pleasantly chewy.",
+      "history": "Jeju people long raised black pigs in the 'dottongsi' behind their homes (a pigpen combined with an outhouse). In 2015, the Jeju black pig was designated a Natural Monument and is now protected.",
+      "nutrients": [
+        {
+          "name": "Protein",
+          "effect": "The building block for muscles and the body."
+        },
+        {
+          "name": "Vitamin B1",
+          "effect": "Needed to turn food into energy, helping ease fatigue."
+        }
+      ],
+      "products": {
+        "dombe": {
+          "name": "Dombe-gogi (sliced boiled pork)",
+          "description": "Jeju-style boiled pork, cooked whole and sliced right on the cutting board ('dombe').",
+          "history": "The name comes from feast days, when a pig was boiled and shared straight off the cutting board.",
+          "nutrients": [
+            {
+              "name": "Protein",
+              "effect": "Boiling renders out fat, so you get lean, clean-tasting protein."
+            }
+          ]
+        },
+        "momguk": {
+          "name": "Momguk (pork and seaweed soup)",
+          "description": "A thick soup of pork-bone broth simmered with gulfweed seaweed ('mom').",
+          "history": "When a pig was slaughtered for a feast or funeral, its broth became this soup, shared by the whole village.",
+          "nutrients": [
+            {
+              "name": "Alginic acid (gulfweed)",
+              "effect": "A seaweed fiber that helps keep digestion moving."
+            }
+          ]
+        }
+      },
+      "experiences": []
+    },
+    "carrot": {
+      "name": "Gujwa Carrots",
+      "feel": [
+        "crunchy",
+        "sweet",
+        "fresh"
+      ],
+      "story": "Carrots that winter over in black volcanic soil, growing deeply sweet.",
+      "history": "Gujwa's light volcanic-ash soil lets roots grow straight, and the ground rarely freezes in winter. Thanks to this soil and climate, it became Korea's leading region for winter carrots.",
+      "nutrients": [
+        {
+          "name": "Beta-carotene",
+          "effect": "Turns into vitamin A in the body, supporting eye health. It's absorbed better when eaten with oil."
+        },
+        {
+          "name": "Dietary fiber",
+          "effect": "Helps keep digestion moving."
+        }
+      ],
+      "products": {
+        "carrot-juice": {
+          "name": "Cold-pressed Carrot Juice",
+          "description": "Pure carrot juice, pressed with no water or sugar added.",
+          "history": "As cafés opened among the carrot fields, freshly pressed carrot juice became Gujwa's signature drink.",
+          "nutrients": [
+            {
+              "name": "Beta-carotene",
+              "effect": "One glass holds the equivalent of several carrots."
+            }
+          ]
+        },
+        "carrot-cake": {
+          "name": "Carrot Cake",
+          "description": "A moist cake baked with grated carrots and nuts.",
+          "history": "It caught on as cafés in carrot country began serving desserts made with local produce.",
+          "nutrients": [
+            {
+              "name": "Beta-carotene",
+              "effect": "Baked with butter and oil, so it's absorbed well."
+            }
+          ]
+        }
+      },
+      "experiences": [
+        {
+          "name": "Carrot Harvest",
+          "duration": "1 hr",
+          "description": "Pull carrots straight from the field and take home a bagful. Open December to March only."
+        }
+      ]
+    },
+    "abalone": {
+      "name": "Haenyeo Abalone·Turban Shell",
+      "feel": [
+        "briny",
+        "chewy",
+        "fresh"
+      ],
+      "story": "Seafood gathered by hand by haenyeo, women divers who hold their breath under the sea.",
+      "history": "Jeju's haenyeo dive without oxygen tanks, holding their breath. In the Joseon era, abalone was collected as tribute for the royal court, and Jeju haenyeo culture was added to UNESCO's Intangible Cultural Heritage list in 2016.",
+      "nutrients": [
+        {
+          "name": "Taurine",
+          "effect": "Helps relieve fatigue."
+        },
+        {
+          "name": "Protein",
+          "effect": "A quality, low-fat protein."
+        }
+      ],
+      "products": {
+        "abalone-porridge": {
+          "name": "Jeonbok-juk (abalone porridge)",
+          "description": "A greenish porridge made with both abalone meat and innards.",
+          "history": "A restorative dish once cooked with precious abalone to help the sick regain strength.",
+          "nutrients": [
+            {
+              "name": "Protein",
+              "effect": "As porridge, it's easy to digest and good when you're low on energy."
+            }
+          ]
+        },
+        "conch-skewer": {
+          "name": "Grilled Turban Shell·Mulhoe (cold raw soup)",
+          "description": "Turban shells grilled in the shell, or thinly sliced in a cold doenjang broth.",
+          "history": "Seaside food that haenyeo ate right after diving became a restaurant menu item.",
+          "nutrients": [
+            {
+              "name": "Iron",
+              "effect": "A mineral needed to make blood."
+            }
+          ]
+        }
+      },
+      "experiences": [
+        {
+          "name": "Haenyeo Stories & Shore Foraging",
+          "duration": "2 hr",
+          "description": "Hear diving stories from a haenyeo and gather small sea snails in the shallows."
+        }
+      ]
+    },
+    "peanut": {
+      "name": "Udo Peanuts",
+      "feel": [
+        "nutty",
+        "crunchy"
+      ],
+      "story": "Udo's small, thin-skinned peanuts with a deep, nutty flavor.",
+      "history": "Water is scarce on tiny Udo and the soil is sandy, so islanders have long grown peanuts, which need little water. These small peanuts come from seeds saved and replanted on the island for generations.",
+      "nutrients": [
+        {
+          "name": "Unsaturated fatty acids",
+          "effect": "Healthy fats that support blood vessel health."
+        },
+        {
+          "name": "Vitamin E",
+          "effect": "An antioxidant that helps protect the body from oxidation."
+        }
+      ],
+      "products": {
+        "peanut-icecream": {
+          "name": "Peanut Ice Cream",
+          "description": "Milk ice cream piled high with roasted, ground Udo peanuts.",
+          "history": "As more travelers came to Udo, ice cream made with island peanuts became its signature snack.",
+          "nutrients": [
+            {
+              "name": "Unsaturated fatty acids",
+              "effect": "The peanut powder adds rich, healthy fats."
+            }
+          ]
+        },
+        "peanut-roasted": {
+          "name": "Roasted Udo Peanuts",
+          "description": "Peanuts roasted in the shell, ready to crack open and eat.",
+          "history": "Every island household roasted its autumn peanut harvest to snack on through winter.",
+          "nutrients": [
+            {
+              "name": "Vitamin E",
+              "effect": "An antioxidant that holds up well even after roasting."
+            }
+          ]
+        }
+      },
+      "experiences": []
+    },
+    "radish": {
+      "name": "Winter Radish",
+      "feel": [
+        "refreshing",
+        "crunchy"
+      ],
+      "story": "Radishes that spend the mild Jeju winter right in the field.",
+      "history": "Jeju rarely drops below freezing, so radishes grow here in winter while farms elsewhere rest. These 'overwintering vegetables' end up on dinner tables across Korea in winter.",
+      "nutrients": [
+        {
+          "name": "Amylase (digestive enzyme)",
+          "effect": "Helps digest starch. It's sensitive to heat, so more remains when eaten raw."
+        },
+        {
+          "name": "Vitamin C",
+          "effect": "Helps you stay well through cold season."
+        }
+      ],
+      "products": {
+        "radish-dried": {
+          "name": "Mumallaengi (dried radish strips)",
+          "description": "Sliced radish dried in the winter sun and wind until pleasantly chewy.",
+          "history": "A preserved food, dried to eat in seasons when vegetables were scarce.",
+          "nutrients": [
+            {
+              "name": "Calcium·Dietary fiber",
+              "effect": "With the water gone, nutrients are more concentrated by weight."
+            }
+          ]
+        }
+      },
+      "experiences": []
+    },
+    "agar-seaweed": {
+      "name": "Umutgasari (agar seaweed)",
+      "feel": [
+        "bouncy",
+        "refreshing"
+      ],
+      "story": "A red seaweed gathered by haenyeo in Udo's waters. Boiled, it sets into bouncy agar jelly.",
+      "history": "Every spring, Udo's haenyeo dove for this seaweed and spread it out to dry by the shore. Much of the dried seaweed was sold to Japan, becoming a major source of island income.",
+      "nutrients": [
+        {
+          "name": "Dietary fiber (agar)",
+          "effect": "Absorbs water and swells, keeping you full and helping digestion."
+        },
+        {
+          "name": "Calcium",
+          "effect": "Needed for strong bones and teeth."
+        }
+      ],
+      "products": {
+        "umu": {
+          "name": "Umu (agar jelly)",
+          "description": "A jelly made by long-boiling dried seaweed, straining and setting it. Eaten in cold soup in summer.",
+          "history": "A Jeju summer dish, eaten cold after a hot day of field work.",
+          "nutrients": [
+            {
+              "name": "Dietary fiber",
+              "effect": "Low in calories, making it a light bite."
+            }
+          ]
+        },
+        "umu-pudding": {
+          "name": "Agar Seaweed Pudding",
+          "description": "A bouncy dessert set with agar. You can try it at Udo's cafés.",
+          "history": "Udo's new specialty, reviving the haenyeo's seaweed for modern tastes.",
+          "nutrients": [
+            {
+              "name": "Agar",
+              "effect": "Set with seaweed instead of gelatin."
+            }
+          ]
+        }
+      },
+      "experiences": [
+        {
+          "name": "Make Umu Jelly",
+          "duration": "1 hr",
+          "description": "Boil dried seaweed and let it set into umu jelly."
+        }
+      ]
+    },
+    "buckwheat": {
+      "name": "Buckwheat",
+      "feel": [
+        "nutty",
+        "mild"
+      ],
+      "story": "Jeju grows more buckwheat than anywhere else in Korea.",
+      "history": "Buckwheat grows quickly even in rough volcanic soil, helping people survive lean years. In the Jeju myth 'Segyeong Bonpuri', Jacheongbi, goddess of farming, brought buckwheat seeds down from the heavens.",
+      "nutrients": [
+        {
+          "name": "Rutin",
+          "effect": "Helps keep blood vessels strong."
+        },
+        {
+          "name": "Dietary fiber",
+          "effect": "Keeps you full and helps digestion."
+        }
+      ],
+      "products": {
+        "bingtteok": {
+          "name": "Bing-tteok (buckwheat crepe roll)",
+          "description": "A thin buckwheat crepe rolled around seasoned boiled radish strips.",
+          "history": "A must at Jeju rites and feasts, its mild taste made it a staple on tables for guests.",
+          "nutrients": [
+            {
+              "name": "Rutin",
+              "effect": "Enjoy buckwheat's goodness in a light, mild dish."
+            }
+          ]
+        },
+        "buckwheat-tea": {
+          "name": "Buckwheat Tea",
+          "description": "Roasted buckwheat grains steeped in hot water for a toasty, nutty drink.",
+          "history": "A grain tea Jeju people drank like sungnyung (scorched-rice water), since buckwheat was so plentiful.",
+          "nutrients": [
+            {
+              "name": "Rutin",
+              "effect": "Dissolves easily in water, so it's great as a tea."
+            }
+          ]
+        }
+      },
+      "experiences": [
+        {
+          "name": "Make Bing-tteok",
+          "duration": "1 hr",
+          "description": "Fry thin buckwheat crepes and roll them with radish, a traditional Jeju dish."
+        }
+      ]
+    },
+    "okdom": {
+      "name": "Okdom (red tilefish)",
+      "feel": [
+        "mild",
+        "tender"
+      ],
+      "story": "A red-skinned fish with soft, white flesh, the signature fish of Jeju's seas.",
+      "history": "Jeju people prized okdom so much they simply called it 'the fish'. It was always served at ancestral rites and for honored guests, and in the Joseon era it was sent to the king as tribute.",
+      "nutrients": [
+        {
+          "name": "Protein",
+          "effect": "Low-fat white flesh, for clean, light protein."
+        },
+        {
+          "name": "Potassium",
+          "effect": "Helps the body flush out excess salt (sodium)."
+        }
+      ],
+      "products": {
+        "dried-okdom": {
+          "name": "Half-dried Okdom",
+          "description": "Okdom split open, lightly salted and dried in the sea breeze until firm.",
+          "history": "Before refrigerators, fish were dried in sun and wind so they would keep longer.",
+          "nutrients": [
+            {
+              "name": "Protein",
+              "effect": "With the water gone, there's more protein by weight."
+            }
+          ]
+        },
+        "okdom-guk": {
+          "name": "Okdom-guk (tilefish soup)",
+          "description": "A clear soup of okdom and radish.",
+          "history": "Home cooking made for new mothers and the sick to help them regain strength.",
+          "nutrients": [
+            {
+              "name": "Potassium (radish)",
+              "effect": "Simmered with radish for a refreshing, easy-to-eat soup."
+            }
+          ]
+        }
+      },
+      "experiences": [
+        {
+          "name": "Learn to Prep & Grill Okdom",
+          "duration": "1 hr",
+          "description": "Learn to clean half-dried okdom and grill it golden brown."
+        }
+      ]
+    },
+    "tangerine": {
+      "name": "Open-field Tangerines",
+      "feel": [
+        "sweet-tart",
+        "zesty"
+      ],
+      "story": "Tangerines grown in sea breezes and southern sun, thin-skinned and sweet-tart.",
+      "history": "In the Joseon era, Jeju tangerines were precious tribute for the king. In the 1960s–70s, a few trees could pay a child's college tuition, earning them the nickname 'university trees'.",
+      "nutrients": [
+        {
+          "name": "Vitamin C",
+          "effect": "Supports a healthy immune system and skin. Two or three tangerines come close to the daily recommended amount."
+        },
+        {
+          "name": "Hesperidin",
+          "effect": "Abundant in the peel and white pith, it supports blood vessel health."
+        }
+      ],
+      "products": {
+        "jinpi-tea": {
+          "name": "Jinpi-cha (tangerine peel tea)",
+          "description": "Tea made by steeping washed, dried tangerine peel in hot water.",
+          "history": "Dried tangerine peel, 'jinpi', has long been used in traditional Korean herbal medicine.",
+          "nutrients": [
+            {
+              "name": "Hesperidin",
+              "effect": "Far more abundant in the peel than in the fruit."
+            }
+          ]
+        },
+        "tangerine-chip": {
+          "name": "Dried Tangerine Chips",
+          "description": "A snack of thinly sliced tangerines dried without sugar.",
+          "history": "Started as a way not to waste odd-shaped tangerines that were hard to sell.",
+          "nutrients": [
+            {
+              "name": "Dietary fiber",
+              "effect": "Dried with the inner skin on, so the fiber stays intact."
+            }
+          ]
+        },
+        "tangerine-chocolate": {
+          "name": "Tangerine Chocolate",
+          "description": "Chocolate made with tangerine powder or juice.",
+          "history": "A well-known sweet souvenir from a Jeju trip.",
+          "nutrients": [
+            {
+              "name": "Vitamin C",
+              "effect": "There's a little in the tangerine powder, but it's a sweet treat, so enjoy in small amounts."
+            }
+          ]
+        }
+      },
+      "experiences": [
+        {
+          "name": "Tangerine Picking",
+          "duration": "1 hr",
+          "description": "Pick and eat tangerines in the orchard, then take home 1 kg. Open October to January only."
+        }
+      ]
+    },
+    "hallabong": {
+      "name": "Hallabong·Cheonhyehyang",
+      "feel": [
+        "sweet",
+        "juicy"
+      ],
+      "story": "Hallabong with its bumpy top knob, and the richly fragrant Cheonhyehyang.",
+      "history": "First grown in Jeju in the early 1990s, its raised top resembles Hallasan, hence the name 'Hallabong'. It arrives after the winter tangerines and lasts into spring.",
+      "nutrients": [
+        {
+          "name": "Vitamin C",
+          "effect": "Just one can cover your daily recommended amount."
+        },
+        {
+          "name": "Citric acid",
+          "effect": "Gives a tangy taste and helps you recover from fatigue."
+        }
+      ],
+      "products": {
+        "hallabong-syrup": {
+          "name": "Hallabong-cheong (citrus syrup)",
+          "description": "Hallabong sliced with the peel and preserved in sugar, mixed into tea or ade.",
+          "history": "Made so this short-season fruit could be enjoyed all year round.",
+          "nutrients": [
+            {
+              "name": "Vitamin C",
+              "effect": "Steeped with the peel, so the aroma comes through too. High in sugar, so enjoy a little at a time."
+            }
+          ]
+        },
+        "hallabong-juice": {
+          "name": "Hallabong Juice",
+          "description": "Juice freshly squeezed from Hallabong.",
+          "history": "A seasonal drink served only in season at Seogwipo's cafés and markets.",
+          "nutrients": [
+            {
+              "name": "Citric acid",
+              "effect": "Its tangy taste whets the appetite."
+            }
+          ]
+        }
+      },
+      "experiences": []
+    },
+    "hairtail": {
+      "name": "Silver Hairtail",
+      "feel": [
+        "tender",
+        "savory"
+      ],
+      "story": "Hairtail caught one by one on a line, its silver scales still gleaming.",
+      "history": "Warm currents flow off Jeju, drawing hairtail in large numbers. Fishing boats lighting up the night sea to catch them one by one are a classic Jeju summer-night scene.",
+      "nutrients": [
+        {
+          "name": "DHA·EPA (omega-3)",
+          "effect": "Healthy fats that support brain and blood vessel health."
+        },
+        {
+          "name": "Protein",
+          "effect": "The soft flesh is easy for kids and older people to eat."
+        }
+      ],
+      "products": {
+        "galchi-guk": {
+          "name": "Galchi-guk (hairtail soup)",
+          "description": "A clear soup of fresh hairtail with ripe pumpkin and napa cabbage.",
+          "history": "A local dish found only in Jeju, where freshly caught hairtail was common enough to make a clear soup with no fishy taste.",
+          "nutrients": [
+            {
+              "name": "DHA·EPA",
+              "effect": "It dissolves into the broth, so drink the broth too."
+            }
+          ]
+        },
+        "galchi-jorim": {
+          "name": "Galchi-jorim (braised hairtail)",
+          "description": "Thick hairtail pieces braised with radish in a spicy sauce.",
+          "history": "Restaurants near Seogwipo's harbor made it famous with whole-hairtail dishes.",
+          "nutrients": [
+            {
+              "name": "Protein",
+              "effect": "Braised with radish, it's easy to digest."
+            }
+          ]
+        }
+      },
+      "experiences": []
+    },
+    "green-tea": {
+      "name": "Green Tea",
+      "feel": [
+        "delicate aroma",
+        "slightly bitter"
+      ],
+      "story": "Tea leaves with a gentle aroma, thanks to volcanic soil and misty weather.",
+      "history": "From the late 1970s, rough mid-mountain land around Seogwang-ri was cleared into large tea fields. Frequent mist and rain suit tea plants well, and it's now Jeju's leading tea region.",
+      "nutrients": [
+        {
+          "name": "Catechins",
+          "effect": "Antioxidants that help protect the body from oxidation."
+        },
+        {
+          "name": "Theanine",
+          "effect": "Helps you feel calm and relaxed."
+        }
+      ],
+      "products": {
+        "matcha-latte": {
+          "name": "Matcha Latte",
+          "description": "A drink of finely ground matcha whisked into milk.",
+          "history": "With cafés opening beside the tea fields, it became the easiest way to taste Jeju green tea.",
+          "nutrients": [
+            {
+              "name": "Catechins",
+              "effect": "You consume the whole ground leaf, so you get more than from steeped tea."
+            }
+          ]
+        },
+        "green-tea-roll": {
+          "name": "Green Tea Roll Cake",
+          "description": "A matcha sponge cake rolled up with cream.",
+          "history": "A dessert that showcases Jeju green tea, popular with travelers.",
+          "nutrients": [
+            {
+              "name": "Theanine",
+              "effect": "Matcha's slight bitterness balances the sweetness."
+            }
+          ]
+        }
+      },
+      "experiences": [
+        {
+          "name": "Pick & Pan-roast Tea Leaves",
+          "duration": "2 hr",
+          "description": "Pick leaves in the tea field and roast them in an iron pot to make your own tea. Open April to May only."
+        }
+      ]
+    },
+    "yellowtail": {
+      "name": "Moseulpo Yellowtail",
+      "feel": [
+        "rich and fatty",
+        "fresh"
+      ],
+      "story": "Winter yellowtail with firm flesh from swimming against strong currents.",
+      "history": "Each winter, schools of yellowtail gather in the strong currents near Marado, where Moseulpo fishermen have long caught them. The 'Southernmost Yellowtail Festival' is held at Moseulpo Port every winter.",
+      "nutrients": [
+        {
+          "name": "DHA·EPA (omega-3)",
+          "effect": "Fattier in winter, so it contains even more."
+        },
+        {
+          "name": "Vitamin D",
+          "effect": "Needed for strong bones."
+        }
+      ],
+      "products": {
+        "yellowtail-sashimi": {
+          "name": "Daebangeo-hoe (large yellowtail sashimi)",
+          "description": "Sashimi from large yellowtail, sliced by cut such as belly and back.",
+          "history": "The star dish of Moseulpo Port's restaurants in winter; the harbor gets crowded during the festival.",
+          "nutrients": [
+            {
+              "name": "DHA·EPA",
+              "effect": "Eaten raw, so the healthy fats stay intact."
+            }
+          ]
+        },
+        "yellowtail-jiri": {
+          "name": "Clear Yellowtail Soup",
+          "description": "A clear soup made from the head and bones left after slicing sashimi.",
+          "history": "A dish carrying the fishing-village wisdom of using every part of the catch.",
+          "nutrients": [
+            {
+              "name": "Collagen",
+              "effect": "Released into the broth from the bones and skin."
+            }
+          ]
+        }
+      },
+      "experiences": []
+    },
+    "garlic": {
+      "name": "Daejeong Garlic",
+      "feel": [
+        "pungent",
+        "deep aroma"
+      ],
+      "story": "Garlic grown in sea winds, with firm cloves and a clean, spicy bite.",
+      "history": "Daejeong's windy fields and mild winters suit garlic planted in autumn and harvested in early summer, making it one of Jeju's top garlic regions.",
+      "nutrients": [
+        {
+          "name": "Allicin",
+          "effect": "Garlic's pungent compound, with antibacterial properties; it also helps absorb vitamin B1."
+        }
+      ],
+      "products": {
+        "black-garlic": {
+          "name": "Black Garlic",
+          "description": "Whole garlic aged in a warm place for a long time until black and sweet.",
+          "history": "Local farms started making it so pungent raw garlic would be easier to eat.",
+          "nutrients": [
+            {
+              "name": "S-allyl cysteine",
+              "effect": "An antioxidant that increases during aging."
+            }
+          ]
+        },
+        "garlic-pickle": {
+          "name": "Garlic Jangajji (pickled garlic)",
+          "description": "A side dish of new-season garlic pickled in soy sauce or vinegar to keep for a long time.",
+          "history": "Pickled so the garlic harvested all at once in early summer could last all year.",
+          "nutrients": [
+            {
+              "name": "Allicin",
+              "effect": "Pickling softens the heat while keeping the garlic aroma."
+            }
+          ]
+        }
+      },
+      "experiences": []
+    },
+    "barley": {
+      "name": "Green Barley",
+      "feel": [
+        "nutty",
+        "fresh"
+      ],
+      "story": "In spring, all of Gapado island ripples with green barley fields.",
+      "history": "With almost no rice paddies, barley was Jeju's staple in place of rice. Harvested in spring after the winter, it carried people through the hungry 'barley hump' season, and windy Gapado is still mostly barley fields.",
+      "nutrients": [
+        {
+          "name": "Beta-glucan",
+          "effect": "A soluble fiber that helps blood sugar rise more slowly."
+        },
+        {
+          "name": "Vitamin B1",
+          "effect": "Needed to turn carbohydrates into energy."
+        }
+      ],
+      "products": {
+        "bori-ppang": {
+          "name": "Bori-ppang (barley bread)",
+          "description": "Steamed bread of barley flour leavened with makgeolli. Chewy and nutty.",
+          "history": "A snack made from barley when wheat flour was scarce, now carried on by barley-bread bakeries across Jeju.",
+          "nutrients": [
+            {
+              "name": "Dietary fiber",
+              "effect": "Coarser than wheat bread, so it digests slowly."
+            }
+          ]
+        },
+        "bori-misu": {
+          "name": "Barley Misutgaru (roasted grain powder)",
+          "description": "Roasted barley ground into a fine powder. Mix it with water or milk to drink.",
+          "history": "A filling meal carried to the fields to keep hunger at bay.",
+          "nutrients": [
+            {
+              "name": "Vitamin B1",
+              "effect": "It survives roasting, making it an easy way to get some."
+            }
+          ]
+        }
+      },
+      "experiences": [
+        {
+          "name": "Gapado Green Barley Festival Walk",
+          "duration": "2 hr",
+          "description": "Stroll the paths between barley fields during the April–May festival. (Ferry fare separate)"
+        }
+      ]
+    },
+    "broccoli": {
+      "name": "Broccoli·Cabbage",
+      "feel": [
+        "crunchy",
+        "fresh"
+      ],
+      "story": "Vegetables that winter in the snow-free western fields, growing sweeter as they endure the cold.",
+      "history": "As winter-vegetable farming took advantage of Jeju's mild winters, the western fields became green vegetable plots even in midwinter. Much of the broccoli and cabbage shipped across Korea in winter comes from Jeju.",
+      "nutrients": [
+        {
+          "name": "Sulforaphane (broccoli)",
+          "effect": "An antioxidant that helps the body clear out harmful substances."
+        },
+        {
+          "name": "Vitamin U (cabbage)",
+          "effect": "Helps protect the stomach lining."
+        }
+      ],
+      "products": {
+        "cabbage-juice": {
+          "name": "Cabbage Juice",
+          "description": "Juice pressed from steamed cabbage, packed in single servings.",
+          "history": "Made at the farms so that even odd-shaped cabbages don't go to waste.",
+          "nutrients": [
+            {
+              "name": "Vitamin U",
+              "effect": "An easy way to get cabbage, which is hard to eat raw in large amounts."
+            }
+          ]
+        },
+        "broccoli-soup": {
+          "name": "Broccoli Soup",
+          "description": "A soup of boiled, finely blended broccoli simmered with milk.",
+          "history": "A winter menu item at west-coast cafés, made with vegetables from nearby fields.",
+          "nutrients": [
+            {
+              "name": "Sulforaphane",
+              "effect": "Forms more readily when the broccoli is finely chopped or blended."
+            }
+          ]
+        }
+      },
+      "experiences": [
+        {
+          "name": "Pack a Vegetable Box in the Field",
+          "duration": "1 hr",
+          "description": "Choose broccoli and cabbage in the field and pack your own box."
+        }
+      ]
+    },
+    "cactus": {
+      "name": "Baengnyeoncho (prickly pear)",
+      "feel": [
+        "tangy",
+        "vivid color"
+      ],
+      "story": "Purple fruit from the seaside cacti of Wollyeong-ri, Hallim.",
+      "history": "Legend says the seeds drifted on ocean currents from faraway seas and took root on Wollyeong-ri's shore. Villagers planted them along stone walls to keep out snakes and rats, and the colony is now a Natural Monument.",
+      "nutrients": [
+        {
+          "name": "Betalains (red pigment)",
+          "effect": "Antioxidants that help protect the body from oxidation."
+        },
+        {
+          "name": "Vitamin C",
+          "effect": "Supports a healthy immune system and skin."
+        }
+      ],
+      "products": {
+        "cactus-juice": {
+          "name": "Prickly Pear Juice",
+          "description": "A deep purple drink made from trimmed, blended cactus fruit.",
+          "history": "It became a village specialty when the fruit from cacti on village walls was turned into something to sell.",
+          "nutrients": [
+            {
+              "name": "Betalains",
+              "effect": "Antioxidants carried in the fruit's own color."
+            }
+          ]
+        },
+        "cactus-chocolate": {
+          "name": "Prickly Pear Chocolate",
+          "description": "Pink chocolate made with prickly pear powder, a classic Jeju souvenir.",
+          "history": "As Jeju tourism grew, it joined tangerine chocolate as a 'gift you can only buy in Jeju'.",
+          "nutrients": [
+            {
+              "name": "Mind the sugar",
+              "effect": "A sugary snack, so enjoy a little at a time."
+            }
+          ]
+        }
+      },
+      "experiences": [
+        {
+          "name": "Wollyeong-ri Cactus Colony Walk",
+          "duration": "40 min",
+          "description": "Walk the path through cacti growing among seaside rocks."
+        }
+      ]
+    },
+    "shiitake": {
+      "name": "Shiitake Mushrooms",
+      "feel": [
+        "deep aroma",
+        "umami"
+      ],
+      "story": "Shiitake grown on oak logs seeded with spawn, in the shade of the forest.",
+      "history": "Hallasan shiitake were sent to the king as tribute in the Joseon era. Today, the tradition of growing them on spawn-seeded oak logs continues in the forests on Hallasan's slopes.",
+      "nutrients": [
+        {
+          "name": "Ergosterol",
+          "effect": "Turns into vitamin D when sun-dried, supporting bone health."
+        },
+        {
+          "name": "Guanylic acid",
+          "effect": "Adds umami, so food tastes good with less salt."
+        }
+      ],
+      "products": {
+        "shiitake-dried": {
+          "name": "Dried Shiitake",
+          "description": "Fresh shiitake dried in sun and wind for a deeper aroma.",
+          "history": "The old way of drying them to send as tribute to the distant mainland lives on.",
+          "nutrients": [
+            {
+              "name": "Vitamin D",
+              "effect": "Increases while drying in the sun."
+            }
+          ]
+        },
+        "shiitake-powder": {
+          "name": "Shiitake Powder",
+          "description": "Finely ground dried shiitake, a natural seasoning for soups and broths.",
+          "history": "It began as a way to use broken dried shiitake instead of throwing them away.",
+          "nutrients": [
+            {
+              "name": "Guanylic acid",
+              "effect": "One spoonful brings out the umami in a broth."
+            }
+          ]
+        }
+      },
+      "experiences": []
+    },
+    "bracken": {
+      "name": "Gosari (bracken)",
+      "feel": [
+        "chewy",
+        "fragrant"
+      ],
+      "story": "Bracken fern shoots that sprout in the fields after spring rain.",
+      "history": "In Jeju, it's a prized vegetable always served at ancestral rites. The rainy April–May season is called 'gosari jangma' (bracken rains), when whole families headed to the fields to pick it.",
+      "nutrients": [
+        {
+          "name": "Dietary fiber",
+          "effect": "Helps digestion and keeps you full."
+        },
+        {
+          "name": "Potassium",
+          "effect": "Helps the body flush out excess sodium."
+        }
+      ],
+      "products": {
+        "gosari-yukgaejang": {
+          "name": "Gosari Yukgaejang (bracken and pork stew)",
+          "description": "A thick Jeju-style stew of pork broth with bracken broken down until its strands disappear.",
+          "history": "A local Jeju dish born from leftover pork and bracken after feasts and rites.",
+          "nutrients": [
+            {
+              "name": "Dietary fiber",
+              "effect": "The bracken is finely broken up and eaten with the broth."
+            }
+          ]
+        },
+        "gosari-dried": {
+          "name": "Dried Bracken",
+          "description": "Picked bracken boiled and sun-dried to eat all year round.",
+          "history": "Picked and dried in spring, then soaked and used for each ancestral rite.",
+          "nutrients": [
+            {
+              "name": "Potassium",
+              "effect": "A mineral that remains even after drying."
+            }
+          ]
+        }
+      },
+      "experiences": [
+        {
+          "name": "Bracken Picking",
+          "duration": "2 hr",
+          "description": "Pick bracken in spring fields and learn how to boil it. Open April to May only."
+        }
+      ]
+    }
+  },
+  "places": {
+    "dongmun-market": {
+      "name": "Dongmun Traditional Market",
+      "area": "Ido 1-dong, Jeju City",
+      "description": "Jeju's oldest permanent market. Find omegi-tteok, tangerines, silver hairtail, and dried bracken and shiitake all in one place."
+    },
+    "black-pork-street": {
+      "name": "Black Pork Street",
+      "area": "Geonip-dong, Jeju City",
+      "description": "A street lined with black pork BBQ restaurants. Some also serve dombe-gogi and momguk."
+    },
+    "jeju-5day-market": {
+      "name": "Jeju Folk Five-Day Market",
+      "area": "Dodu 1-dong, Jeju City",
+      "description": "Jeju's largest five-day market, held every five days. See seasonal vegetables, wild greens and rice cakes."
+    },
+    "sehwa-market": {
+      "name": "Sehwa Folk Five-Day Market",
+      "area": "Sehwa-ri, Gujwa-eup, Jeju City",
+      "description": "Gujwa's five-day market, right by the sea. In winter, look for Gujwa carrots and seafood."
+    },
+    "haenyeo-museum": {
+      "name": "Jeju Haenyeo Museum",
+      "area": "Hado-ri, Gujwa-eup, Jeju City",
+      "description": "A museum of haenyeo diving gear and daily life. Learn about the divers who gathered abalone and turban shells."
+    },
+    "udo-cafes": {
+      "name": "Udo Harbor Cafés",
+      "area": "Udo-myeon, Jeju City",
+      "description": "Cafés around Udo's harbor serve ice cream topped with island peanuts and pudding made from haenyeo-gathered agar seaweed."
+    },
+    "boromwat": {
+      "name": "Boromwat",
+      "area": "Seongeup-ri, Pyoseon-myeon, Seogwipo City",
+      "description": "A farm café growing buckwheat and other seasonal flowers on wide fields. In autumn, walk through white buckwheat blossoms."
+    },
+    "citrus-museum": {
+      "name": "Seogwipo Citrus Museum",
+      "area": "Sinhyo-dong, Seogwipo City",
+      "description": "Exhibits on citrus history and varieties, with seasonal tangerine picking and citrus-making activities."
+    },
+    "olle-market": {
+      "name": "Seogwipo Maeil Olle Market",
+      "area": "Seogwi-dong, Seogwipo City",
+      "description": "A permanent market in downtown Seogwipo, with many shops selling silver hairtail, Hallabong, tangerines and omegi-tteok."
+    },
+    "osulloc": {
+      "name": "Osulloc Tea Museum",
+      "area": "Seogwang-ri, Andeok-myeon, Seogwipo City",
+      "description": "A tea museum and café beside vast tea fields. Taste green tea and matcha desserts."
+    },
+    "moseulpo-port": {
+      "name": "Moseulpo Port Restaurant Row",
+      "area": "Hamo-ri, Daejeong-eup, Seogwipo City",
+      "description": "A harbor lined with restaurants serving large yellowtail sashimi in winter. It hosts the yellowtail festival, and ferries to Gapado's barley fields leave nearby (Unjin Port)."
+    },
+    "daejeong-market": {
+      "name": "Daejeong Five-Day Market",
+      "area": "Hamo-ri, Daejeong-eup, Seogwipo City",
+      "description": "A five-day market in Moseulpo. In early summer, it overflows with fresh Daejeong garlic."
+    },
+    "hallim-market": {
+      "name": "Hallim Folk Five-Day Market",
+      "area": "Hallim-ri, Hallim-eup, Jeju City",
+      "description": "The five-day market of the western villages. In winter, find broccoli, cabbage and other winter vegetables, plus prickly pear fruit and juice from nearby Wollyeong-ri."
+    }
+  }
+}

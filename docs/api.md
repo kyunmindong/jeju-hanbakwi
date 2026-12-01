@@ -62,10 +62,10 @@
 | GET | `/meta` | - | 화면에서 쓰는 선택지 |
 | GET | `/spots` | - | 관광지 목록 |
 | GET | `/spots/{id}` | - | 관광지 한 곳 (없으면 404) |
-| GET | `/regions` | - | 제주 곳간: 지역 10곳과 지역별 특산물 |
-| GET | `/specialties` | - | 제주 곳간: 특산물 목록 (분류·제철 달로 거르기) |
-| GET | `/specialties/{id}` | - | 제주 곳간: 특산물 하나 (없으면 404) |
-| GET | `/places` | - | 제주 곳간: 특산물을 만나는 곳 (특산물로 거르기) |
+| GET | `/regions?lang=` | - | 제주 곳간: 지역 10곳과 지역별 특산물 (언어 선택) |
+| GET | `/specialties?lang=` | - | 제주 곳간: 특산물 목록 (분류·제철 달로 거르기, 언어 선택) |
+| GET | `/specialties/{id}?lang=` | - | 제주 곳간: 특산물 하나 (없으면 404, 언어 선택) |
+| GET | `/places?lang=` | - | 제주 곳간: 특산물을 만나는 곳 (특산물로 거르기, 언어 선택) |
 | GET | `/weather` | - | 제주시·서귀포시 오늘부터 4일 날씨 |
 | POST | `/agent/plan` | - | AI 일정 짜기 |
 | GET | `/me` | 필요 | 로그인한 사용자 |
@@ -188,6 +188,22 @@
 ## 제주 곳간 (지역별 특산물)
 
 내 주제 데이터입니다. 테이블은 `supabase/migrations/003_gotgan.sql`, 데이터는 `supabase/seed_gotgan.sql`(web 의 `scripts/build-seed-sql.mjs` 로 만듦). 모두 로그인 없이 볼 수 있습니다.
+
+### 언어 (`lang`)
+
+네 주소(`/regions`, `/specialties`, `/specialties/{id}`, `/places`) 모두 쿼리 `lang` 을 받습니다.
+
+| 값 | 언어 |
+|---|---|
+| `ko` (기본) | 한국어 |
+| `en` | 영어 |
+| `ja` | 일본어 |
+| `zh` | 중국어(간체) |
+
+- 응답 모양은 언어와 상관없이 같습니다. 글(이름 · 소개 · 역사 · 성분 · 특산품 · 체험 이름과 시간 · 지역의 `city` · 장소의 `area`)만 그 언어로 바뀝니다.
+- `id`, `category`, `kind`, `season_months`, 숫자(가격 · 공공데이터 · 지도 자리)는 바뀌지 않습니다. `category`, `kind` 는 화면이 언어에 맞게 보여 줍니다.
+- 번역이 없는 글은 한국어로 옵니다. 목록에 없는 `lang`(예: `fr`)은 `422`.
+- 번역은 DB 의 `translations` 칸(jsonb)에 있고, 원본은 `web/src/lib/content/{en,ja,zh}.json` 입니다.
 
 ### Specialty (특산물)
 
