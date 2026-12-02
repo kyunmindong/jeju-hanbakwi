@@ -103,7 +103,11 @@ web 화면은 `lib/api.ts` 로 `/regions`·`/places` 를 불러옵니다(위 표
 ✅ 안드로이드 에뮬레이터(Medium Phone, API 37): `flutter run -d emulator-5554 --dart-define-from-file=env.json` 으로 실행, 배포 서버에서 10개 지역 · 13곳을 받아 지도 탭(인사말 사진 · 그림 지도 · 핀)과 제철 탭(12월 제철 7가지)이 보임. 기기 언어가 영어라 처음부터 English 로 열림.
 - 이 PC 의 Flutter 3.50 은 Gradle 9.3.1 이상을 요구해 `app/android` 를 올림: AGP 9.3.1 · Gradle 9.5.0 · Kotlin 2.4.20 · Java 17. 이전 Flutter(3.3x)에서는 이 설정으로 빌드되지 않을 수 있습니다.
 - 빌드에는 JDK 17~21 이 필요(Java 25 는 안 됨) → `flutter config --jdk-dir=<JDK 21 폴더>`. NDK 28.2 자동 설치가 실패하면 `android sdk install ndk/28.2.13676358`.
-⏳ 에뮬레이터에서 특산물 상세 · 만날 곳 탭 · 언어 바꾸기는 눌러 보지 않음(크롬과 위젯 테스트로 확인). 사진 출처 줄을 눌러 바깥 브라우저가 열리는 것도 확인하지 못했습니다.
+✅ 배포 서버만으로(2026-12-02): 앱 저장 공간을 비우고 **릴리스 빌드**(`flutter run --release`, APK 19.3MB)를 env.json 의 Vercel 주소로 실행.
+- API(`jeju-gotgan-api.vercel.app`, 데이터는 Supabase): `/health` · `/regions` · `/places` 200, ko·en·ja·zh 모두 200 — 10개 지역 · 20가지 특산물 · 13곳
+- 웹(`jeju-gotgan-web.vercel.app`): 앱이 쓰는 사진 58개 모두 200
+- 에뮬레이터: 지도 탭(인사말 사진 · 지도 · 핀) · 만날 곳 탭(13곳) · English → 한국어 바꾸면 서버에서 다시 받아 한국어로 · 장소 → 지도에서 보기(안내 카드) · 구좌 당근 상세(사진 · 출처 줄 · 제철 막대 · 역사 · 성분) · 오메기떡 특산품 사진
+⏳ 사진 출처 줄을 눌러 바깥 브라우저가 열리는 것은 확인하지 못했습니다. 영어 화면에서도 사진 라이선스 이름이 "퍼블릭 도메인"으로 한국어로 남습니다(사진 표의 글, 아직 고치지 않음).
 ⏳ 이 PC 의 Windows 앱 제어 정책이 Flutter 의 `font-subset.exe` 를 막아, 웹 빌드는 `--no-tree-shake-icons` 로 했습니다(앱 코드와 상관없음).
 웹과 일부러 다르게 둔 것(명조체 · 움직이는 배경 · 언어 기억)은 `app/README.md` 의 "웹과 다른 점".
 
