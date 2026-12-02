@@ -4,6 +4,8 @@
 // 영업 시간·휴무는 바뀔 수 있어 적지 않았고, 화면에 "방문 전 확인" 안내를 함께 보여 줍니다.
 // 가는 길(access)은 2026-12-02 에 제주버스정보시스템(bus.jeju.go.kr) 정류소 조회와 제주올레 공식 코스 정보로 확인했습니다.
 // 노선 번호는 큰 줄기만 적고, 정류장에서 걷는 시간은 확인된 것만 적었습니다.
+// 카카오맵 링크(mapUrl)의 검색어는 2026-12-02 에 카카오맵에서 첫 결과가 그 장소인지 하나씩 확인했습니다
+// (예: "보롬왓"만 찾으면 제주시의 축구센터가 먼저 나와 "서귀포 보롬왓"으로 씀).
 
 export type PlaceKind = "시장" | "식당" | "카페" | "체험·전시";
 
@@ -31,7 +33,14 @@ export type Place = {
   // 그린 지도 위 자리: [섬 가운데에서 본 각도, 해안까지를 1 로 본 거리]. 정확한 좌표가 아닌 대략적인 자리입니다.
   at: [number, number];
   access: PlaceAccess;
+  /** 카카오맵에서 이 장소를 찾는 링크. 우리 지도는 그림이라 좌표 대신 검색 링크를 둡니다. 없으면 "" (버튼을 숨김) */
+  mapUrl: string;
 };
+
+/** 카카오맵 검색 링크. 검색어는 카카오맵에서 첫 결과가 그 장소인지 확인한 것만 씁니다(2026-12-02). */
+export function kakaoMapSearch(query: string): string {
+  return `https://map.kakao.com/link/search/${encodeURIComponent(query)}`;
+}
 
 export const PLACE_KINDS: PlaceKind[] = ["시장", "식당", "카페", "체험·전시"];
 
@@ -52,6 +61,7 @@ export const PLACES: Place[] = [
       olle: ["17", "18"],
       marketDays: [],
     },
+    mapUrl: kakaoMapSearch("제주 동문재래시장"),
   },
   {
     id: "black-pork-street",
@@ -69,6 +79,7 @@ export const PLACES: Place[] = [
       olle: ["18"],
       marketDays: [],
     },
+    mapUrl: kakaoMapSearch("제주 흑돼지거리"),
   },
   {
     id: "jeju-5day-market",
@@ -86,6 +97,7 @@ export const PLACES: Place[] = [
       olle: [],
       marketDays: [2, 7],
     },
+    mapUrl: kakaoMapSearch("제주민속오일시장"),
   },
   {
     id: "sehwa-market",
@@ -103,6 +115,7 @@ export const PLACES: Place[] = [
       olle: ["20"],
       marketDays: [5, 0],
     },
+    mapUrl: kakaoMapSearch("세화민속오일시장"),
   },
   {
     id: "haenyeo-museum",
@@ -120,6 +133,7 @@ export const PLACES: Place[] = [
       olle: ["20", "21"],
       marketDays: [],
     },
+    mapUrl: kakaoMapSearch("제주해녀박물관"),
   },
   {
     id: "udo-cafes",
@@ -137,6 +151,7 @@ export const PLACES: Place[] = [
       olle: ["1-1"],
       marketDays: [],
     },
+    mapUrl: kakaoMapSearch("우도 천진항"),
   },
   {
     id: "boromwat",
@@ -154,6 +169,7 @@ export const PLACES: Place[] = [
       olle: [],
       marketDays: [],
     },
+    mapUrl: kakaoMapSearch("서귀포 보롬왓"),
   },
   {
     id: "citrus-museum",
@@ -171,6 +187,7 @@ export const PLACES: Place[] = [
       olle: [],
       marketDays: [],
     },
+    mapUrl: kakaoMapSearch("서귀포 감귤박물관"),
   },
   {
     id: "olle-market",
@@ -188,6 +205,7 @@ export const PLACES: Place[] = [
       olle: ["6", "7"],
       marketDays: [],
     },
+    mapUrl: kakaoMapSearch("서귀포매일올레시장"),
   },
   {
     id: "osulloc",
@@ -205,6 +223,7 @@ export const PLACES: Place[] = [
       olle: ["14-1"],
       marketDays: [],
     },
+    mapUrl: kakaoMapSearch("오설록 티뮤지엄"),
   },
   {
     id: "moseulpo-port",
@@ -222,6 +241,7 @@ export const PLACES: Place[] = [
       olle: ["10", "11", "10-1"],
       marketDays: [],
     },
+    mapUrl: kakaoMapSearch("모슬포항"),
   },
   {
     id: "daejeong-market",
@@ -239,6 +259,7 @@ export const PLACES: Place[] = [
       olle: ["10", "11"],
       marketDays: [1, 6],
     },
+    mapUrl: kakaoMapSearch("대정오일시장"),
   },
   {
     id: "hallim-market",
@@ -256,5 +277,6 @@ export const PLACES: Place[] = [
       olle: ["14", "15-A", "15-B"],
       marketDays: [4, 9],
     },
+    mapUrl: kakaoMapSearch("한림민속오일시장"),
   },
 ];

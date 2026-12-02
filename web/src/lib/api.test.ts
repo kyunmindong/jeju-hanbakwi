@@ -47,6 +47,13 @@ describe("서버 응답 → 화면 모양", () => {
     expect(toPlace(p)).toMatchObject({ specialtyIds: ["green-tea"], at: [200, 0.5], kind: "카페" });
   });
 
+  it("장소: 카카오맵 링크는 그대로, 옛 서버처럼 없으면 \"\" (버튼을 숨김)", () => {
+    const p: ApiPlace = { id: "osulloc", name: "오설록", kind: "카페", area: "", description: "", specialty_ids: [], at: [0, 0] };
+    expect(toPlace(p).mapUrl).toBe("");
+    const url = "https://map.kakao.com/link/search/%EC%98%A4%EC%84%A4%EB%A1%9D";
+    expect(toPlace({ ...p, map_url: url }).mapUrl).toBe(url);
+  });
+
   it("공공데이터 숫자는 값이 있는 지역만 표로 모은다", () => {
     const n = toPublicNumbers([apiRegion, hallasan]);
     expect(n.citrus).toEqual({ namwon: { tons: 127474, farms: 6010 } });

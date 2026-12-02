@@ -54,6 +54,7 @@ export type ApiPlace = {
   walk_tip?: string;
   olle?: string[];
   market_days?: number[];
+  map_url?: string;
 };
 
 export type ApiEvent = {
@@ -131,6 +132,7 @@ export function toPlace(p: ApiPlace): Place {
       olle: p.olle ?? [],
       marketDays: p.market_days ?? [],
     },
+    mapUrl: p.map_url ?? "",
   };
 }
 

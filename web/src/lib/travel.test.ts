@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EVENTS, type FestivalEvent } from "./events";
-import { PLACES } from "./places";
+import { PLACES, kakaoMapSearch } from "./places";
 import { REGIONS } from "./specialties";
 import { ENV_FACTORS } from "./regionStories";
 import {
@@ -78,6 +78,14 @@ describe("원본 데이터의 약속", () => {
       expect(p.access.howToGet, p.id).not.toBe("");
       expect(p.access.marketDays.length > 0, p.id).toBe(p.name.includes("오일"));
     }
+  });
+
+  it("모든 장소에 카카오맵 검색 링크가 있고, 장소마다 다르다", () => {
+    for (const p of PLACES) {
+      expect(p.mapUrl.startsWith("https://map.kakao.com/link/search/"), p.id).toBe(true);
+    }
+    expect(new Set(PLACES.map((p) => p.mapUrl)).size).toBe(PLACES.length);
+    expect(kakaoMapSearch("서귀포 보롬왓")).toBe("https://map.kakao.com/link/search/%EC%84%9C%EA%B7%80%ED%8F%AC%20%EB%B3%B4%EB%A1%AC%EC%99%93");
   });
 
   it("모든 지역에 잘 자라는 까닭과 이야기가 있고, 까닭은 정해진 종류만", () => {
