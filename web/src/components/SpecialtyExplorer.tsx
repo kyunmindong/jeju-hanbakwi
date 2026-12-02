@@ -1,10 +1,11 @@
 "use client";
 
-// 지도 · 지역 설명 · 장소 안내 · 특산물 상세 · 제철 · 모든 특산물 · 만날 수 있는 곳을 한 화면에 엮습니다.
+// 지도 · 지역 설명 · 장소 안내 · 특산물 상세 · 제철 · 축제 달력 · 모든 특산물 · 만날 수 있는 곳을 한 화면에 엮습니다.
 // 상태는 hooks/useGuide.ts 가 들고 있고, 여기서는 조각들을 배치만 합니다.
 import { useRef } from "react";
 import { AllPlaces } from "./AllPlaces";
 import { AllSpecialties } from "./AllSpecialties";
+import { FestivalCalendar } from "./FestivalCalendar";
 import { JejuMap } from "./JejuMap";
 import { LoadState } from "./LoadState";
 import { MapLegend } from "./MapLegend";
@@ -22,7 +23,8 @@ export function SpecialtyExplorer() {
   const guide = useGuide(lang);
   const mapRef = useRef<HTMLDivElement>(null);
   const detailRef = useRef<HTMLDivElement>(null);
-  const month = new Date().getMonth() + 1;
+  const today = new Date();
+  const month = today.getMonth() + 1;
 
   // 아래쪽에서 고르면 대상이 화면 밖에 있으므로 그 자리로 옮겨 줍니다.
   function openSpecialty(id: string) {
@@ -31,6 +33,10 @@ export function SpecialtyExplorer() {
   }
   function showPlaceOnMap(id: string) {
     guide.selectPlace(id);
+    requestAnimationFrame(() => mapRef.current?.scrollIntoView({ block: "start" }));
+  }
+  function showEventOnMap(regionId: string, placeId: string | null) {
+    guide.showOnMap(regionId, placeId);
     requestAnimationFrame(() => mapRef.current?.scrollIntoView({ block: "start" }));
   }
 
@@ -71,7 +77,7 @@ export function SpecialtyExplorer() {
             />
             <MapLegend kind={guide.kind} onChange={guide.setKind} />
             {guide.place && (
-              <PlaceCard place={guide.place} regions={guide.regions} onSelectSpecialty={openSpecialty} onClose={guide.closePlace} />
+              <PlaceCard place={guide.place} regions={guide.regions} today={today} onSelectSpecialty={openSpecialty} onClose={guide.closePlace} />
             )}
             {/* 좁은 화면에서는 지도 글씨가 작으니 이름으로도 고를 수 있게 합니다.
                 휴대폰에서는 옆으로 밀어 보는 한 줄로 두고, 넓은 화면(sm 이상)에서는 여러 줄로 감싸 모든 이름이 보이게 합니다.
@@ -120,12 +126,16 @@ export function SpecialtyExplorer() {
       </section>
 
       <SeasonBand regions={guide.regions} month={month} onSelectSpecialty={openSpecialty} />
+      <FestivalCalendar regions={guide.regions} today={today} onSelectSpecialty={openSpecialty} onShowOnMap={showEventOnMap} />
       <AllSpecialties regions={guide.regions} month={month} onSelectSpecialty={openSpecialty} />
       <AllPlaces
         places={guide.places}
         regions={guide.regions}
         kind={guide.kind}
         onChangeKind={guide.setKind}
+        carFreeOnly={guide.carFreeOnly}
+        onChangeCarFree={guide.setCarFreeOnly}
+        today={today}
         onSelectPlace={showPlaceOnMap}
       />
     </div>

@@ -1,5 +1,6 @@
 // 지도에서 핀을 누르면 나오는 장소 안내. 여기서 만날 수 있는 특산물을 누르면 상세로 갑니다.
 import { MapPin, X } from "lucide-react";
+import { PlaceAccess } from "./PlaceAccess";
 import { PIN } from "./placeStyle";
 import type { Place } from "@/lib/places";
 import type { Region } from "@/lib/specialties";
@@ -8,11 +9,12 @@ import { useLang } from "@/hooks/useLang";
 type Props = {
   place: Place;
   regions: Region[];
+  today: Date;
   onSelectSpecialty: (id: string) => void;
   onClose: () => void;
 };
 
-export function PlaceCard({ place, regions, onSelectSpecialty, onClose }: Props) {
+export function PlaceCard({ place, regions, today, onSelectSpecialty, onClose }: Props) {
   const { t } = useLang();
   const specialties = regions.flatMap((r) => r.specialties).filter((s) => place.specialtyIds.includes(s.id));
 
@@ -46,6 +48,7 @@ export function PlaceCard({ place, regions, onSelectSpecialty, onClose }: Props)
           </button>
         ))}
       </div>
+      <PlaceAccess access={place.access} today={today} />
     </div>
   );
 }

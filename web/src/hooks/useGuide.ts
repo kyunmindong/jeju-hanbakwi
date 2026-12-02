@@ -1,6 +1,6 @@
 "use client";
 
-// 특산물 안내 화면의 상태: 서버에서 받은 데이터 + 고른 지역 · 고른 특산물 · 고른 장소 · 장소 종류 거르기.
+// 특산물 안내 화면의 상태: 서버에서 받은 데이터 + 고른 지역 · 고른 특산물 · 고른 장소 · 장소 종류 거르기 · 차 없이 거르기.
 // 지도·목록·상세가 같은 선택을 함께 보도록 한 곳에 모읍니다.
 import { useEffect, useState } from "react";
 import { fetchGuideData, type GuideData } from "@/lib/api";
@@ -43,6 +43,7 @@ export function useGuide(lang: Lang = "ko") {
   const [specialtyId, setSpecialtyId] = useState<string | null>(null);
   const [placeId, setPlaceId] = useState<string | null>(null);
   const [kind, setKind] = useState<PlaceKind | null>(null);
+  const [carFreeOnly, setCarFreeOnly] = useState(false);
 
   const region = findRegion(regions, regionId);
   const specialty = specialtyId ? (findSpecialty(regions, specialtyId)?.specialty ?? null) : null;
@@ -66,6 +67,7 @@ export function useGuide(lang: Lang = "ko") {
     /** 고른 지역을 공공데이터 숫자로 (감귤 생산량 · 가공시설 수) */
     regionFacts: region ? regionFacts(region.id, data.citrus, CITRUS_YEAR, data.facilities, MESSAGES[lang].facts) : [],
     kind,
+    carFreeOnly,
 
     /** 지역을 고르면 앞서 고른 특산물은 닫습니다(다른 지역 것이 남아 있지 않게). 같은 지역을 다시 누르면 선택 해제. */
     selectRegion(id: string) {
@@ -91,6 +93,13 @@ export function useGuide(lang: Lang = "ko") {
     closePlace() {
       setPlaceId(null);
     },
+    /** 축제 달력의 "지도에서 보기": 그 지역을 (다시 눌러도 풀리지 않게) 고르고, 장소가 있으면 그 핀도 고릅니다. */
+    showOnMap(regionId: string, placeId: string | null) {
+      setRegionId(regionId);
+      setSpecialtyId(null);
+      setPlaceId(placeId);
+    },
     setKind,
+    setCarFreeOnly,
   };
 }

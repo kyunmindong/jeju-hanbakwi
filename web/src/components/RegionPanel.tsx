@@ -1,5 +1,6 @@
 // 지도 옆 설명: 고른 지역의 소개와 특산물 목록. 아직 고르지 않았으면 안내를 보여 줍니다.
 import { ArrowRight } from "lucide-react";
+import { RegionLife } from "./RegionLife";
 import { SeasonTag } from "./SeasonTag";
 import type { RegionFact } from "@/lib/guide";
 import type { Region } from "@/lib/specialties";
@@ -76,6 +77,8 @@ export function RegionPanel({ region, selectedSpecialtyId, onSelectSpecialty, mo
           );
         })}
       </ul>
+
+      <RegionLife region={region} />
     </div>
   );
 }
