@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jeju_hanbakwi/i18n.dart';
 import 'package:jeju_hanbakwi/models/gotgan.dart';
+import 'package:jeju_hanbakwi/photos.dart';
 
 /// 언어별 문구와 날짜·금액 표기. 웹의 i18n.test.ts 와 같은 결과가 나와야 합니다.
 void main() {
@@ -27,6 +28,19 @@ void main() {
     expect(groupDigits(127474), '127,474');
     expect(groupDigits(999), '999');
     expect(groupDigits(1000000), '1,000,000');
+  });
+
+  test('licenseName: 퍼블릭 도메인은 그 언어로, CC 이름은 그대로 (사진 표 전체에 한글이 남지 않음)', () {
+    expect(licenseName('퍼블릭 도메인', Lang.en), 'Public domain');
+    expect(licenseName('퍼블릭 도메인', Lang.ja), 'パブリックドメイン');
+    expect(licenseName('퍼블릭 도메인', Lang.zh), '公有领域');
+    expect(licenseName('퍼블릭 도메인', Lang.ko), '퍼블릭 도메인');
+    expect(licenseName('CC BY-SA 2.0 KR', Lang.en), 'CC BY-SA 2.0 KR');
+    final all = [heroPhoto, ...specialtyPhotos.values, ...productPhotos.values];
+    for (final lang in [Lang.en, Lang.ja, Lang.zh]) {
+      final left = all.where((p) => RegExp('[가-힣]').hasMatch(licenseName(p.license, lang)));
+      expect(left, isEmpty, reason: lang.code);
+    }
   });
 
   test('shortName: 괄호 속 풀이를 뺀다 (전각 괄호도)', () {

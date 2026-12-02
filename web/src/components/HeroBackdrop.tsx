@@ -9,10 +9,11 @@ import { Pause, Play } from "lucide-react";
 import { useState } from "react";
 import { HERO_PHOTO } from "@/lib/photos";
 import { useLang } from "@/hooks/useLang";
+import { licenseName } from "@/lib/i18n";
 
 export function HeroBackdrop() {
   const [moving, setMoving] = useState(true);
-  const { t } = useLang();
+  const { lang, t } = useLang();
 
   return (
     <>
@@ -30,7 +31,7 @@ export function HeroBackdrop() {
           rel="noreferrer"
           className="hidden text-[11px] text-sand/60 hover:text-sand sm:inline"
         >
-          {t.photo.by}: {HERO_PHOTO.author} · {HERO_PHOTO.license} · {t.photo.commons}
+          {t.photo.by}: {HERO_PHOTO.author} · {licenseName(HERO_PHOTO.license, lang)} · {t.photo.commons}
         </a>
         <button
           type="button"

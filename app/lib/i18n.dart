@@ -62,6 +62,11 @@ String formatSeasonIn(List<int> months, Lang lang) {
       .join(' · ');
 }
 
+/// 사진 라이선스를 화면 언어로. 사진 표(photos.dart)는 한국어 "퍼블릭 도메인"으로 적어 두고 보여 줄 때만 바꿉니다.
+/// "CC BY-SA 4.0" 같은 CC 이름은 나라와 상관없는 이름이라 그대로 둡니다. (웹의 licenseName 과 같음)
+String licenseName(String license, Lang lang) =>
+    license == '퍼블릭 도메인' ? messagesOf(lang).photoPublicDomain : license;
+
 /// 괄호 속 풀이를 뺀 짧은 이름. "Omegi-tteok (millet rice cake)" → "Omegi-tteok".
 /// 그림 지도처럼 자리가 좁은 곳에 씁니다. 한국어 이름에는 괄호가 없어 그대로입니다.
 String shortName(String name) {
@@ -264,6 +269,7 @@ class Messages {
     required this.heroViewMap,
     required this.photoBy,
     required this.photoCommons,
+    required this.photoPublicDomain,
     required this.load,
     required this.map,
     required this.region,
@@ -288,6 +294,7 @@ class Messages {
   final NavText nav;
   final String heroViewMap;
   final String photoBy, photoCommons;
+  final String photoPublicDomain; // 사진 표의 "퍼블릭 도메인"을 그 언어로
   final LoadText load;
   final MapText map;
   final RegionText region;
@@ -342,6 +349,7 @@ final _ko = Messages(
   heroViewMap: '지도 보기',
   photoBy: '사진',
   photoCommons: '위키미디어 공용',
+  photoPublicDomain: '퍼블릭 도메인',
   load: const LoadText(
     loading: '특산물 지도를 불러오는 중이에요…',
     wait: '잠시만 기다려 주세요.',
@@ -467,6 +475,7 @@ final _en = Messages(
   heroViewMap: 'See the map',
   photoBy: 'Photo',
   photoCommons: 'Wikimedia Commons',
+  photoPublicDomain: 'Public domain',
   load: const LoadText(
     loading: 'Loading the specialty map…',
     wait: 'Just a moment, please.',
@@ -592,6 +601,7 @@ final _ja = Messages(
   heroViewMap: '地図を見る',
   photoBy: '写真',
   photoCommons: 'ウィキメディア・コモンズ',
+  photoPublicDomain: 'パブリックドメイン',
   load: const LoadText(
     loading: '特産品マップを読み込んでいます…',
     wait: '少々お待ちください。',
@@ -717,6 +727,7 @@ final _zh = Messages(
   heroViewMap: '查看地图',
   photoBy: '图片',
   photoCommons: '维基共享资源',
+  photoPublicDomain: '公有领域',
   load: const LoadText(
     loading: '正在加载特产地图…',
     wait: '请稍候。',
