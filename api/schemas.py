@@ -119,6 +119,7 @@ class Place(BaseModel):
     walk_tip: str = ""
     olle: list[str] = []                  # 제주올레 코스 번호
     market_days: list[int] = []           # 오일장 날의 끝자리 (예: [2, 7])
+    map_url: str = ""                     # 카카오맵에서 이 장소를 찾는 링크 (없으면 "")
 
 
 class PlaceList(BaseModel):

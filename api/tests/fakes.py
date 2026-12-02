@@ -91,6 +91,7 @@ PLACES = [
      "description": "오래된 시장.", "specialty_ids": ["omegi", "bracken"], "map_angle": 270, "map_distance": 0.9,
      "modes": ["버스", "도보"], "car_free": True, "how_to_get": "정류장에서 걸어서 3분.", "walk_tip": "산지천을 따라 10분.",
      "olle": ["17", "18"], "market_days": [],
+     "map_url": "https://map.kakao.com/link/search/%EB%8F%99%EB%AC%B8",
      "translations": {"zh": {"name": "东门传统市场", "area": "济州市 二徒1洞", "description": "历史悠久的市场。",
                              "how_to_get": "从车站步行3分钟。", "walk_tip": "沿山地川走10分钟。"}}},
     {"id": "black-pork-street", "sort_order": 2, "name": "흑돼지 거리", "kind": "식당", "area": "제주시 건입동",

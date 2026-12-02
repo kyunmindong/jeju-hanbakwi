@@ -109,6 +109,15 @@ def test_place_travel_text_is_translated_but_values_stay(client):
     assert dongmun["modes"] == ["버스", "도보"] and dongmun["olle"] == ["17", "18"]
 
 
+def test_place_kakao_map_link_is_same_in_every_language(client):
+    # 카카오맵 링크는 값이라 번역하지 않고, 칸이 없는 옛 줄은 "" (화면은 버튼을 숨김)
+    url = "https://map.kakao.com/link/search/%EB%8F%99%EB%AC%B8"
+    for lang in ("ko", "en", "ja", "zh"):
+        dongmun, pork = client.get("/places", params={"lang": lang}).json()["items"]
+        assert dongmun["map_url"] == url, lang
+        assert pork["map_url"] == "", lang
+
+
 def test_region_environment_and_stories(client):
     city, halla = client.get("/regions").json()["items"]
     assert city["environment"][0] == {"factor": "물", "text": "물이 빠지는 땅."}
