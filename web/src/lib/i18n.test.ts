@@ -3,7 +3,8 @@ import en from "./content/en.json";
 import ja from "./content/ja.json";
 import ko from "./content/ko.json";
 import zh from "./content/zh.json";
-import { LANGS, MESSAGES, detectLang, formatSeasonIn, formatWon, isLang, shortName } from "./i18n";
+import { LANGS, MESSAGES, detectLang, formatSeasonIn, formatWon, isLang, licenseName, shortName } from "./i18n";
+import { HERO_PHOTO, PRODUCT_PHOTOS, SPECIALTY_PHOTOS } from "./photos";
 import { PLACES } from "./places";
 import { REGIONS } from "./specialties";
 
@@ -35,6 +36,19 @@ describe("언어별 표기", () => {
   it("원화 금액", () => {
     expect(formatWon(25000, "ko")).toBe("25,000원");
     expect(formatWon(25000, "ja")).toBe("₩25,000");
+  });
+
+  it("사진 라이선스: 퍼블릭 도메인은 그 언어로, CC 이름은 그대로", () => {
+    expect(licenseName("퍼블릭 도메인", "en")).toBe("Public domain");
+    expect(licenseName("퍼블릭 도메인", "ja")).toBe("パブリックドメイン");
+    expect(licenseName("퍼블릭 도메인", "zh")).toBe("公有领域");
+    expect(licenseName("퍼블릭 도메인", "ko")).toBe("퍼블릭 도메인");
+    expect(licenseName("CC BY-SA 2.0 KR", "en")).toBe("CC BY-SA 2.0 KR");
+    // 영어·일본어·중국어 화면에 한글 라이선스 이름이 남지 않는다
+    const all = [HERO_PHOTO, ...Object.values(SPECIALTY_PHOTOS), ...Object.values(PRODUCT_PHOTOS)];
+    for (const lang of ["en", "ja", "zh"] as const) {
+      expect(all.filter((p) => /[가-힣]/.test(licenseName(p.license, lang))), lang).toEqual([]);
+    }
   });
 
   it("괄호 속 풀이를 뺀 짧은 이름 (그림 지도용)", () => {

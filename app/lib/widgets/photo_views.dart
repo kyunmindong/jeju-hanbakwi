@@ -80,7 +80,7 @@ class PhotoCredit extends StatelessWidget {
             style: style,
             children: [
               TextSpan(text: '${t.photoBy}: ${photo.author} · '),
-              TextSpan(text: photo.license, style: style.copyWith(decoration: TextDecoration.underline)),
+              TextSpan(text: licenseName(photo.license, lang), style: style.copyWith(decoration: TextDecoration.underline)),
               TextSpan(text: ' · ${t.photoCommons}'),
             ],
           ),

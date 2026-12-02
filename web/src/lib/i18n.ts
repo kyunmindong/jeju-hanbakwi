@@ -33,7 +33,8 @@ export type Messages = {
   brand: { name: string; tagline: string; eyebrow: string; greeting: string; lead: string; sampleNotice: string; sampleBadge: string };
   nav: { map: string; season: string; calendar: string; all: string; places: string; aria: string; language: string };
   hero: { viewMap: string; pause: string; resume: string };
-  photo: { by: string; commons: string };
+  /** publicDomain: 사진 표의 "퍼블릭 도메인"을 그 언어로 (CC 라이선스 이름은 어느 언어든 그대로) */
+  photo: { by: string; commons: string; publicDomain: string };
   load: { loading: string; wait: string; errorTitle: string; errorBody: string; retry: string; emptyTitle: string; emptyBody: string };
   map: { title: string; counts: (regions: number, places: number) => string; aria: string; pickRegion: string; legend: string; legendAria: string };
   region: {
@@ -144,7 +145,7 @@ export const MESSAGES: Record<Lang, Messages> = {
     },
     nav: { map: "지도", season: "제철", calendar: "축제 달력", all: "모든 특산물", places: "만날 곳", aria: "주요 메뉴", language: "언어" },
     hero: { viewMap: "지도 보기", pause: "배경 움직임 멈추기", resume: "배경 움직임 다시 켜기" },
-    photo: { by: "사진", commons: "위키미디어 공용" },
+    photo: { by: "사진", commons: "위키미디어 공용", publicDomain: "퍼블릭 도메인" },
     load: {
       loading: "특산물 지도를 불러오는 중이에요…",
       wait: "잠시만 기다려 주세요.",
@@ -269,7 +270,7 @@ export const MESSAGES: Record<Lang, Messages> = {
     },
     nav: { map: "Map", season: "In season", calendar: "Festivals", all: "All specialties", places: "Where to go", aria: "Main menu", language: "Language" },
     hero: { viewMap: "See the map", pause: "Pause background motion", resume: "Resume background motion" },
-    photo: { by: "Photo", commons: "Wikimedia Commons" },
+    photo: { by: "Photo", commons: "Wikimedia Commons", publicDomain: "Public domain" },
     load: {
       loading: "Loading the specialty map…",
       wait: "Just a moment, please.",
@@ -394,7 +395,7 @@ export const MESSAGES: Record<Lang, Messages> = {
     },
     nav: { map: "地図", season: "旬", calendar: "祭り", all: "すべての特産品", places: "出会える場所", aria: "メインメニュー", language: "言語" },
     hero: { viewMap: "地図を見る", pause: "背景の動きを止める", resume: "背景の動きを再開" },
-    photo: { by: "写真", commons: "ウィキメディア・コモンズ" },
+    photo: { by: "写真", commons: "ウィキメディア・コモンズ", publicDomain: "パブリックドメイン" },
     load: {
       loading: "特産品マップを読み込んでいます…",
       wait: "少々お待ちください。",
@@ -519,7 +520,7 @@ export const MESSAGES: Record<Lang, Messages> = {
     },
     nav: { map: "地图", season: "当季", calendar: "节庆", all: "全部特产", places: "去哪里", aria: "主菜单", language: "语言" },
     hero: { viewMap: "查看地图", pause: "暂停背景动画", resume: "继续背景动画" },
-    photo: { by: "图片", commons: "维基共享资源" },
+    photo: { by: "图片", commons: "维基共享资源", publicDomain: "公有领域" },
     load: {
       loading: "正在加载特产地图…",
       wait: "请稍候。",
@@ -633,6 +634,12 @@ export const MESSAGES: Record<Lang, Messages> = {
 };
 
 /** 원화 금액. 한국어는 "25,000원", 다른 언어는 "₩25,000" */
+/** 사진 라이선스를 화면 언어로. 사진 표(photos.ts)는 한국어 "퍼블릭 도메인"으로 적어 두고 보여 줄 때만 바꿉니다.
+ *  "CC BY-SA 4.0" 같은 CC 이름은 나라와 상관없는 이름이라 그대로 둡니다. */
+export function licenseName(license: string, lang: Lang): string {
+  return license === "퍼블릭 도메인" ? MESSAGES[lang].photo.publicDomain : license;
+}
+
 export function formatWon(won: number, lang: Lang): string {
   return lang === "ko" ? `${won.toLocaleString("ko-KR")}원` : `₩${won.toLocaleString("en-US")}`;
 }
