@@ -1,5 +1,7 @@
 """테스트용 가짜 DB. repo.SupabaseRepo 와 같은 함수를 메모리 안에서 흉내 냅니다."""
 
+from datetime import date
+
 
 def make_spot(spot_id: int, title: str, category: str, area: str, theme_tags: list[str], indoor: bool) -> dict:
     """필드는 schemas.Spot 과 같습니다."""
@@ -38,13 +40,17 @@ SPOTS = [
 ]
 
 
-# ---------- 제주 곳간 (지역 2곳, 특산물 3가지, 만나는 곳 2곳) ----------
+# ---------- 제주 곳간 (지역 2곳, 특산물 3가지, 만나는 곳 2곳, 축제 2개) ----------
 # 필드는 DB 테이블(supabase/migrations/003_gotgan.sql)과 같습니다.
 
 REGIONS = [
     {"id": "jeju-city", "sort_order": 1, "name": "제주시내", "city": "제주시", "summary": "섬의 관문.",
      "angles": [240, 290], "citrus_tons": None, "citrus_farms": None, "facilities": 64,
-     "translations": {"en": {"name": "Jeju City", "city": "Jeju City", "summary": "Gateway to the island."}}},
+     "environment": [{"factor": "물", "text": "물이 빠지는 땅."}, {"factor": "바다", "text": "항구가 가까워요."}],
+     "stories": [{"title": "오일장", "text": "닷새마다 서요."}],
+     "translations": {"en": {"name": "Jeju City", "city": "Jeju City", "summary": "Gateway to the island.",
+                             "environment": [{"text": "Water drains away."}, {"text": "Near the port."}],
+                             "stories": [{"title": "Five-day market", "text": "Every five days."}]}}},
     {"id": "halla", "sort_order": 2, "name": "한라산", "city": "제주시", "summary": "섬 가운데.",
      "angles": None, "citrus_tons": None, "citrus_farms": None, "facilities": None},
 ]
@@ -83,9 +89,27 @@ SPECIALTIES = [
 PLACES = [
     {"id": "dongmun-market", "sort_order": 1, "name": "동문재래시장", "kind": "시장", "area": "제주시 이도1동",
      "description": "오래된 시장.", "specialty_ids": ["omegi", "bracken"], "map_angle": 270, "map_distance": 0.9,
-     "translations": {"zh": {"name": "东门传统市场", "area": "济州市 二徒1洞", "description": "历史悠久的市场。"}}},
+     "modes": ["버스", "도보"], "car_free": True, "how_to_get": "정류장에서 걸어서 3분.", "walk_tip": "산지천을 따라 10분.",
+     "olle": ["17", "18"], "market_days": [],
+     "translations": {"zh": {"name": "东门传统市场", "area": "济州市 二徒1洞", "description": "历史悠久的市场。",
+                             "how_to_get": "从车站步行3分钟。", "walk_tip": "沿山地川走10分钟。"}}},
     {"id": "black-pork-street", "sort_order": 2, "name": "흑돼지 거리", "kind": "식당", "area": "제주시 건입동",
      "description": "흑돼지 식당가.", "specialty_ids": ["black-pork"], "map_angle": 281, "map_distance": 0.92},
+]
+
+
+# 흑돼지 거리는 가는 길 칸이 없는 옛 DB 줄처럼 둡니다(새 칸이 없어도 기본값으로 나가는지).
+
+EVENTS = [
+    {"id": "bracken-festival", "sort_order": 1, "name": "고사리축제", "months": [4], "region_id": "halla", "place_id": None,
+     "venue": "한라산 자락", "summary": "고사리를 꺾어요.", "specialty_ids": ["bracken"], "has_experience": True,
+     "experience": "고사리 꺾기", "schedule": "해마다 4월", "last_start": "2026-04-25", "last_end": "2026-04-26",
+     "official_url": "https://example.org/bracken", "source_url": "", "checked_on": "2026-12-02",
+     "translations": {"en": {"name": "Bracken Festival", "experience": "Pick bracken", "schedule": "Every April"}}},
+    {"id": "market-day", "sort_order": 2, "name": "오일장 잔치", "months": [11, 12], "region_id": "jeju-city",
+     "place_id": "dongmun-market", "venue": "제주시", "summary": "장날 잔치.", "specialty_ids": ["omegi"],
+     "has_experience": False, "experience": "", "schedule": "해마다 겨울", "last_start": None, "last_end": None,
+     "official_url": "https://example.org/market", "checked_on": date(2026, 12, 2)},
 ]
 
 
@@ -115,3 +139,6 @@ class FakeRepo:
 
     def list_places(self, specialty_id=None):
         return [dict(p) for p in PLACES if not specialty_id or specialty_id in p["specialty_ids"]]
+
+    def list_events(self, month=None):
+        return [dict(e) for e in EVENTS if not month or month in e["months"]]

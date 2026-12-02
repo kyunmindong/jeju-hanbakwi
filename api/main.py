@@ -30,4 +30,4 @@ app.add_middleware(
 # 주소 묶음을 끼웁니다. 새 주소 묶음을 만들면 여기에 한 줄 더합니다.
 app.include_router(system.router)   # /health
 app.include_router(spots.router)    # /meta, /spots
-app.include_router(gotgan.router)   # /regions, /specialties, /places (제주 곳간)
+app.include_router(gotgan.router)   # /regions, /specialties, /places, /events (제주 곳간)
