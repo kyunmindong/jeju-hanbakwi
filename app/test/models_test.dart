@@ -50,11 +50,13 @@ void main() {
     expect(dongmun.carFree, isTrue);
     expect(dongmun.olle, ['17', '18']);
     expect(dongmun.marketDays, [2, 7]);
+    expect(dongmun.mapUrl, 'https://map.kakao.com/link/search/%EB%8F%99%EB%AC%B8');
     final old = Place.fromJson(placesJson()[2]);
     expect(old.modes, isEmpty);
     expect(old.carFree, isFalse);
     expect(old.howToGet, '');
     expect(old.marketDays, isEmpty);
+    expect(old.mapUrl, '');
   });
 
   test('FestivalEvent: 날짜는 그날로, 비어 있으면 null · place_id 없어도 됨', () {

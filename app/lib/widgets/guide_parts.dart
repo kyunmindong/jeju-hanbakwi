@@ -7,6 +7,7 @@ import '../guide.dart';
 import '../i18n.dart';
 import '../models/gotgan.dart';
 import '../theme.dart';
+import 'links.dart';
 import 'season_tag.dart';
 import 'travel_parts.dart';
 import 'state_views.dart';
@@ -80,6 +81,7 @@ class _LegendButton extends StatelessWidget {
 }
 
 /// 지도에서 핀을 누르면 나오는 장소 안내. 여기서 만날 수 있는 특산물을 누르면 상세로 갑니다.
+/// 우리 지도는 그림이라, 정확한 자리는 "카카오맵에서 보기"로 카카오맵 검색을 바깥 브라우저(또는 카카오맵 앱)에 엽니다.
 class PlaceCard extends StatelessWidget {
   const PlaceCard({
     super.key,
@@ -144,6 +146,27 @@ class PlaceCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(place.description, style: const TextStyle(fontSize: 14, height: 1.5)),
+          if (place.mapUrl.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              onPressed: () => openExternal(place.mapUrl),
+              icon: const Icon(Icons.place_outlined, size: 16),
+              label: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(t.placeKakaoMap, style: const TextStyle(fontWeight: FontWeight.w700)),
+                  const SizedBox(width: 4),
+                  const Icon(Icons.open_in_new, size: 13),
+                ],
+              ),
+              style: OutlinedButton.styleFrom(
+                shape: const StadiumBorder(),
+                side: const BorderSide(color: AppColors.line),
+                foregroundColor: AppColors.ink,
+                visualDensity: VisualDensity.compact,
+              ),
+            ),
+          ],
           const SizedBox(height: 10),
           Wrap(
             spacing: 6,

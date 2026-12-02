@@ -202,6 +202,7 @@ class Place {
     this.walkTip = '',
     this.olle = const [],
     this.marketDays = const [],
+    this.mapUrl = '',
   });
   final String id;
   final String name;
@@ -217,6 +218,7 @@ class Place {
   final String walkTip; // 걸어서 이어 가기 좋은 길·곳
   final List<String> olle; // 제주올레 코스 번호
   final List<int> marketDays; // 오일장 날의 끝자리 (예: [2, 7])
+  final String mapUrl; // 카카오맵에서 이 장소를 찾는 링크. 없으면 '' (버튼을 숨김)
 
   factory Place.fromJson(Map<String, dynamic> j) {
     final at = j['at'] as List? ?? const [0, 0];
@@ -234,6 +236,7 @@ class Place {
       walkTip: j['walk_tip'] as String? ?? '',
       olle: _strings(j['olle']),
       marketDays: _ints(j['market_days']),
+      mapUrl: j['map_url'] as String? ?? '',
     );
   }
 }

@@ -291,6 +291,7 @@ class Messages {
     required this.detail,
     required this.placeClose,
     required this.placeSpecialties,
+    required this.placeKakaoMap,
     required this.allTitle,
     required this.allCount,
     required this.placesTitle,
@@ -315,6 +316,7 @@ class Messages {
   final SeasonText season;
   final DetailText detail;
   final String placeClose, placeSpecialties;
+  final String placeKakaoMap; // 카카오맵에서 이 장소를 여는 버튼
   final String allTitle;
   final String Function(int n) allCount;
   final String placesTitle;
@@ -424,6 +426,7 @@ final _ko = Messages(
   ),
   placeClose: '장소 안내 닫기',
   placeSpecialties: '만날 수 있는 특산물',
+  placeKakaoMap: '카카오맵에서 보기',
   allTitle: '모든 특산물',
   allCount: (n) => '$n가지',
   placesTitle: '만날 수 있는 곳',
@@ -550,6 +553,7 @@ final _en = Messages(
   ),
   placeClose: 'Close place info',
   placeSpecialties: 'Specialties here',
+  placeKakaoMap: 'Open in Kakao Map',
   allTitle: 'All specialties',
   allCount: (n) => '$n',
   placesTitle: 'Where to try them',
@@ -676,6 +680,7 @@ final _ja = Messages(
   ),
   placeClose: '場所の案内を閉じる',
   placeSpecialties: 'ここで出会える特産品',
+  placeKakaoMap: 'カカオマップで見る',
   allTitle: 'すべての特産品',
   allCount: (n) => '$n種',
   placesTitle: '出会える場所',
@@ -802,6 +807,7 @@ final _zh = Messages(
   ),
   placeClose: '关闭地点介绍',
   placeSpecialties: '这里能品尝到的特产',
+  placeKakaoMap: '在Kakao地图中查看',
   allTitle: '全部特产',
   allCount: (n) => '$n种',
   placesTitle: '能品尝到的地方',
