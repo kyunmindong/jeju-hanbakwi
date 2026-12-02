@@ -33,6 +33,22 @@ void main() {
     expect(data.regions.first.specialties.first.name, '오메기떡');
   });
 
+  test('getEvents: /events 를 언어와 함께 부르고 축제 모델로 바꾼다', () async {
+    Uri? requested;
+    final api = ApiClient(
+      baseUrl: 'http://api',
+      client: MockClient((req) async {
+        requested = req.url;
+        return jsonResponse({'items': eventsJson()});
+      }),
+    );
+    final events = await api.getEvents(lang: Lang.zh);
+    expect(requested?.path, '/events');
+    expect(requested?.queryParameters['lang'], 'zh');
+    expect(events.map((e) => e.id), ['tangerine-festival', 'forest-day']);
+    expect(events.first.name, '귤꽃 축제');
+  });
+
   test('서버가 오류를 주면 상태 번호를 담은 ApiException', () async {
     final api = ApiClient(baseUrl: 'http://api', client: MockClient((_) async => jsonResponse({'detail': 'x'}, 422)));
     await expectLater(

@@ -36,6 +36,40 @@ void main() {
     expect(Place.fromJson({...placesJson()[2], 'at': [0.0, 0.3]}).at, (0.0, 0.3));
   });
 
+  test('Region: 자라는 까닭과 마을 이야기 (옛 서버처럼 없으면 빈 목록)', () {
+    final namwon = Region.fromJson(regionsJson()[1]);
+    expect(namwon.environment.map((e) => e.factor), ['바람', '흙']);
+    expect(namwon.stories.single.title, '해녀의 마을');
+    expect(Region.fromJson(regionsJson()[0]).environment, isEmpty);
+    expect(namwon.environment.every((e) => envFactors.contains(e.factor)), isTrue);
+  });
+
+  test('Place: 가는 길 (옛 서버처럼 없으면 빈 값)', () {
+    final dongmun = Place.fromJson(placesJson()[0]);
+    expect(dongmun.modes, ['버스', '도보']);
+    expect(dongmun.carFree, isTrue);
+    expect(dongmun.olle, ['17', '18']);
+    expect(dongmun.marketDays, [2, 7]);
+    final old = Place.fromJson(placesJson()[2]);
+    expect(old.modes, isEmpty);
+    expect(old.carFree, isFalse);
+    expect(old.howToGet, '');
+    expect(old.marketDays, isEmpty);
+  });
+
+  test('FestivalEvent: 날짜는 그날로, 비어 있으면 null · place_id 없어도 됨', () {
+    final e = FestivalEvent.fromJson(eventsJson()[0]);
+    expect(e.months, [4]);
+    expect(e.lastStart, DateTime(2026, 4, 18));
+    expect(e.lastEnd, DateTime(2026, 4, 19));
+    expect(e.placeId, 'namwon-cafe');
+    expect(e.checkedOn, '2026-12-02');
+    final f = FestivalEvent.fromJson(eventsJson()[1]);
+    expect(f.lastStart, isNull);
+    expect(f.placeId, isNull);
+    expect(f.hasExperience, isFalse);
+  });
+
   test('빈 칸이 빠져 와도 죽지 않는다(빈 목록·빈 글)', () {
     final s = Specialty.fromJson({'id': 'x'});
     expect(s.name, '');

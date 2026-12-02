@@ -49,6 +49,12 @@ class ApiClient {
     return GuideData(regions: results[0] as List<Region>, places: results[1] as List<Place>);
   }
 
+  /// 특산물 축제(달력). 날짜는 해마다 바뀌어 확인한 최근 회차와 확인한 날을 함께 받습니다.
+  Future<List<FestivalEvent>> getEvents({Lang lang = Lang.ko}) async {
+    final json = await _get('/events', query: {'lang': lang.code}) as Map<String, dynamic>;
+    return [for (final e in json['items'] as List) FestivalEvent.fromJson(e as Map<String, dynamic>)];
+  }
+
   Future<Object?> _get(String path, {Map<String, String>? query}) async {
     final uri = Uri.parse('$baseUrl$path').replace(queryParameters: query);
     final http.Response res;

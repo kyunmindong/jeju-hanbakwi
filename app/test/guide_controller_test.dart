@@ -104,5 +104,31 @@ void main() {
 
   test('제철 기준 달은 넣어 준 달을 쓴다(테스트용)', () {
     expect(GuideController(api: FakeApi(), month: 4).month, 4);
+    // 기준 날만 주면 그 날의 달이 제철 기준 달
+    expect(GuideController(api: FakeApi(), today: DateTime(2026, 12, 2)).month, 12);
+  });
+
+  test('차 없이 거르기: 켰다 끄기', () {
+    final c = GuideController(api: FakeApi());
+    expect(c.carFreeOnly, isFalse);
+    c.toggleCarFree();
+    expect(c.carFreeOnly, isTrue);
+    c.toggleCarFree();
+    expect(c.carFreeOnly, isFalse);
+  });
+
+  test('축제의 "지도에서 보기": 지역과 장소를 열고, 다시 눌러도 닫히지 않음 · 고른 특산물은 닫힘', () async {
+    final c = GuideController(api: FakeApi());
+    await c.load();
+    c.selectSpecialty('omegi');
+    c.showOnMap('namwon', 'namwon-cafe');
+    expect(c.region?.id, 'namwon');
+    expect(c.place?.id, 'namwon-cafe');
+    expect(c.specialty, isNull);
+    c.showOnMap('namwon', 'namwon-cafe');
+    expect(c.region?.id, 'namwon');
+    c.showOnMap('halla', null); // 장소 없는 축제는 지역만
+    expect(c.region?.id, 'halla');
+    expect(c.place, isNull);
   });
 }

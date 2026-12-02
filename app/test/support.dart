@@ -70,6 +70,13 @@ List<Map<String, dynamic>> regionsJson({String suffix = ''}) => [
         'citrus_tons': 127474,
         'citrus_farms': 6010,
         'facilities': 14,
+        'environment': [
+          {'factor': '바람', 'text': '한라산이 북풍을 막아 따뜻해요'},
+          {'factor': '흙', 'text': '물이 잘 빠지는 화산 흙'},
+        ],
+        'stories': [
+          {'title': '해녀의 마을', 'text': '바다밭을 함께 나눠요'},
+        ],
         'specialties': [specialtyJson(id: 'tangerine', name: '노지 감귤')],
       },
       {
@@ -94,6 +101,12 @@ List<Map<String, dynamic>> placesJson() => [
         'description': '제주에서 가장 오래된 상설 시장',
         'specialty_ids': ['omegi', 'tangerine'],
         'at': [270, 0.9],
+        'modes': ['버스', '도보'],
+        'car_free': true,
+        'how_to_get': '시내버스로 동문시장 정류장',
+        'walk_tip': '산지천을 따라 바다까지 걸어요',
+        'olle': ['17', '18'],
+        'market_days': [2, 7],
       },
       {
         'id': 'namwon-cafe',
@@ -103,6 +116,9 @@ List<Map<String, dynamic>> placesJson() => [
         'description': '귤밭 안의 카페',
         'specialty_ids': ['tangerine'],
         'at': [95, 0.85],
+        'modes': ['차'],
+        'car_free': false,
+        'how_to_get': '버스가 드물어 차로 가는 편이 좋아요',
       },
       {
         'id': 'forest-museum',
@@ -115,13 +131,55 @@ List<Map<String, dynamic>> placesJson() => [
       },
     ];
 
+/// 축제 둘: 4월(체험 있음, 지난 일정, 장소 있음) · 4~5월(체험 없음, 날짜 모름). docs/api.md 의 Event 모양.
+List<Map<String, dynamic>> eventsJson({String suffix = ''}) => [
+      {
+        'id': 'tangerine-festival',
+        'name': '귤꽃 축제$suffix',
+        'months': [4],
+        'region_id': 'namwon',
+        'place_id': 'namwon-cafe',
+        'venue': '남원 귤밭',
+        'summary': '귤꽃 향기 속 축제',
+        'specialty_ids': ['tangerine'],
+        'has_experience': true,
+        'experience': '귤꽃 차 만들기',
+        'schedule': '해마다 4월 셋째 주',
+        'last_start': '2026-04-18',
+        'last_end': '2026-04-19',
+        'official_url': 'https://example.org/festival',
+        'source_url': 'https://example.org/news',
+        'checked_on': '2026-12-02',
+      },
+      {
+        'id': 'forest-day',
+        'name': '숲 잔치$suffix',
+        'months': [4, 5],
+        'region_id': 'halla',
+        'place_id': null,
+        'venue': '한라산 숲길',
+        'summary': '표고를 맛보는 날',
+        'specialty_ids': ['shiitake'],
+        'has_experience': false,
+        'experience': '',
+        'schedule': '봄',
+        'last_start': null,
+        'last_end': null,
+        'official_url': '',
+        'source_url': 'https://example.org/forest',
+        'checked_on': '2026-12-02',
+      },
+    ];
+
 /// 서버 없이 화면·컨트롤러를 시험하기 위한 가짜 ApiClient. 어떤 언어로 불렸는지 기록합니다.
 class FakeApi extends ApiClient {
-  FakeApi({this.fail = false, this.empty = false}) : super(baseUrl: 'http://fake');
+  FakeApi({this.fail = false, this.empty = false, this.failEvents = false}) : super(baseUrl: 'http://fake');
 
   bool fail;
   bool empty;
+  bool failEvents; // 축제만 실패 (지도·특산물은 그대로 보여야 함)
   final List<Lang> calls = [];
+  final List<Lang> eventCalls = [];
 
   /// 정해 두면 응답을 이 Completer 가 끝날 때까지 미룹니다(늦게 온 응답 시험용).
   Completer<void>? hold;
@@ -140,8 +198,17 @@ class FakeApi extends ApiClient {
       places: [for (final j in placesJson()) Place.fromJson(j)],
     );
   }
+
+  @override
+  Future<List<FestivalEvent>> getEvents({Lang lang = Lang.ko}) async {
+    eventCalls.add(lang);
+    if (fail || failEvents) throw const ApiException('서버 꺼짐');
+    final suffix = lang == Lang.ko ? '' : ' (${lang.code})';
+    return [for (final j in eventsJson(suffix: suffix)) FestivalEvent.fromJson(j)];
+  }
 }
 
 /// 가짜 응답 데이터를 바로 모델로.
 List<Region> sampleRegions() => [for (final j in regionsJson()) Region.fromJson(j)];
 List<Place> samplePlaces() => [for (final j in placesJson()) Place.fromJson(j)];
+List<FestivalEvent> sampleEvents() => [for (final j in eventsJson()) FestivalEvent.fromJson(j)];

@@ -8,6 +8,14 @@ const categories = ['과일', '채소', '곡물', '수산물', '축산물', '임
 /// 만날 수 있는 곳의 종류. 범례·거르기 순서이기도 합니다.
 const placeKinds = ['시장', '식당', '카페', '체험·전시'];
 
+/// 갈 수 있는 방법. 서버는 한국어 값으로 주고 화면이 언어에 맞게 그림·이름을 붙입니다.
+const travelModes = ['버스', '도보', '배', '차'];
+
+/// 특산물이 잘 자라는 까닭의 종류.
+const envFactors = ['바람', '흙', '바다', '지형', '햇볕', '물'];
+
+List<int> _ints(Object? v) => [for (final e in (v as List? ?? const [])) (e as num).toInt()];
+
 List<String> _strings(Object? v) => [for (final e in (v as List? ?? const [])) e.toString()];
 
 /// 몸에 좋은 성분 하나와 그 성분이 하는 일.
@@ -103,6 +111,26 @@ class Specialty {
       );
 }
 
+/// 특산물이 이 지역에서 잘 자라거나 잡히는 까닭 하나. [factor] 는 [envFactors] 중 하나.
+class RegionEnvironment {
+  const RegionEnvironment({required this.factor, required this.text});
+  final String factor;
+  final String text;
+
+  factory RegionEnvironment.fromJson(Map<String, dynamic> j) =>
+      RegionEnvironment(factor: j['factor'] as String? ?? '', text: j['text'] as String? ?? '');
+}
+
+/// 해녀 · 오일장처럼 지역 생활과 이어지는 이야기.
+class RegionStory {
+  const RegionStory({required this.title, required this.text});
+  final String title;
+  final String text;
+
+  factory RegionStory.fromJson(Map<String, dynamic> j) =>
+      RegionStory(title: j['title'] as String? ?? '', text: j['text'] as String? ?? '');
+}
+
 /// 지역 하나. [angles] 는 그린 지도 위 구역의 [시작, 끝] 각도(0 = 동쪽, 90 = 남쪽), 한라산처럼 가운데 원이면 null.
 class Region {
   const Region({
@@ -115,6 +143,8 @@ class Region {
     this.citrusTons,
     this.citrusFarms,
     this.facilities,
+    this.environment = const [],
+    this.stories = const [],
   });
   final String id;
   final String name;
@@ -127,6 +157,10 @@ class Region {
   final int? citrusTons;
   final int? citrusFarms;
   final int? facilities;
+
+  // 새로 더한 칸: 옛 서버는 주지 않을 수 있어 빈 목록이 기본입니다.
+  final List<RegionEnvironment> environment;
+  final List<RegionStory> stories;
 
   factory Region.fromJson(Map<String, dynamic> j) {
     final a = j['angles'] as List?;
@@ -143,11 +177,16 @@ class Region {
       citrusTons: (j['citrus_tons'] as num?)?.toInt(),
       citrusFarms: (j['citrus_farms'] as num?)?.toInt(),
       facilities: (j['facilities'] as num?)?.toInt(),
+      environment: [
+        for (final e in (j['environment'] as List? ?? const [])) RegionEnvironment.fromJson(e as Map<String, dynamic>),
+      ],
+      stories: [for (final s in (j['stories'] as List? ?? const [])) RegionStory.fromJson(s as Map<String, dynamic>)],
     );
   }
 }
 
 /// 특산물을 만날 수 있는 곳. [at] 은 그린 지도 위 대략적인 자리 (각도, 해안까지를 1 로 본 거리).
+/// 가는 길([modes] ~ [marketDays])은 옛 서버가 주지 않을 수 있어 빈 값이 기본입니다.
 class Place {
   const Place({
     required this.id,
@@ -157,6 +196,12 @@ class Place {
     required this.description,
     required this.specialtyIds,
     required this.at,
+    this.modes = const [],
+    this.carFree = false,
+    this.howToGet = '',
+    this.walkTip = '',
+    this.olle = const [],
+    this.marketDays = const [],
   });
   final String id;
   final String name;
@@ -165,6 +210,13 @@ class Place {
   final String description;
   final List<String> specialtyIds;
   final (double, double) at;
+
+  final List<String> modes; // 버스 · 도보 · 배 · 차
+  final bool carFree; // 차 없이 다녀오기 쉬운가
+  final String howToGet;
+  final String walkTip; // 걸어서 이어 가기 좋은 길·곳
+  final List<String> olle; // 제주올레 코스 번호
+  final List<int> marketDays; // 오일장 날의 끝자리 (예: [2, 7])
 
   factory Place.fromJson(Map<String, dynamic> j) {
     final at = j['at'] as List? ?? const [0, 0];
@@ -176,8 +228,78 @@ class Place {
       description: j['description'] as String? ?? '',
       specialtyIds: _strings(j['specialty_ids']),
       at: ((at[0] as num).toDouble(), (at[1] as num).toDouble()),
+      modes: _strings(j['modes']),
+      carFree: j['car_free'] as bool? ?? false,
+      howToGet: j['how_to_get'] as String? ?? '',
+      walkTip: j['walk_tip'] as String? ?? '',
+      olle: _strings(j['olle']),
+      marketDays: _ints(j['market_days']),
     );
   }
+}
+
+/// 특산물 축제 하나(docs/api.md 의 Event). 날짜는 해마다 바뀌어, 확인한 최근 회차와 확인한 날을 함께 둡니다.
+class FestivalEvent {
+  const FestivalEvent({
+    required this.id,
+    required this.name,
+    required this.months,
+    required this.regionId,
+    required this.placeId,
+    required this.venue,
+    required this.summary,
+    required this.specialtyIds,
+    required this.hasExperience,
+    required this.experience,
+    required this.schedule,
+    required this.lastStart,
+    required this.lastEnd,
+    required this.officialUrl,
+    required this.sourceUrl,
+    required this.checkedOn,
+  });
+  final String id;
+  final String name;
+  final List<int> months; // 보통 열리는 달
+  final String regionId;
+  final String? placeId;
+  final String venue;
+  final String summary;
+  final List<String> specialtyIds;
+  final bool hasExperience;
+  final String experience;
+  final String schedule; // 해마다 열리는 때 (글)
+  final DateTime? lastStart; // 확인한 가장 최근 회차
+  final DateTime? lastEnd;
+  final String officialUrl;
+  final String sourceUrl; // 날짜를 확인한 기사·안내
+  final String checkedOn; // 'YYYY-MM-DD' 그대로 보여 줍니다
+
+  factory FestivalEvent.fromJson(Map<String, dynamic> j) => FestivalEvent(
+        id: j['id'] as String,
+        name: j['name'] as String? ?? '',
+        months: _ints(j['months']),
+        regionId: j['region_id'] as String? ?? '',
+        placeId: j['place_id'] as String?,
+        venue: j['venue'] as String? ?? '',
+        summary: j['summary'] as String? ?? '',
+        specialtyIds: _strings(j['specialty_ids']),
+        hasExperience: j['has_experience'] as bool? ?? false,
+        experience: j['experience'] as String? ?? '',
+        schedule: j['schedule'] as String? ?? '',
+        lastStart: parseDay(j['last_start'] as String?),
+        lastEnd: parseDay(j['last_end'] as String?),
+        officialUrl: j['official_url'] as String? ?? '',
+        sourceUrl: j['source_url'] as String? ?? '',
+        checkedOn: j['checked_on'] as String? ?? '',
+      );
+}
+
+/// 'YYYY-MM-DD' 를 그날의 DateTime 으로. 모양이 틀리면 null. (시간대 때문에 하루 밀리지 않게 직접 나눕니다)
+DateTime? parseDay(String? value) {
+  final m = value == null ? null : RegExp(r'^(\d{4})-(\d{2})-(\d{2})$').firstMatch(value);
+  if (m == null) return null;
+  return DateTime(int.parse(m[1]!), int.parse(m[2]!), int.parse(m[3]!));
 }
 
 /// 특산물 안내 화면에 필요한 것 한 묶음: 지역(+특산물·공공데이터)과 만날 수 있는 곳.

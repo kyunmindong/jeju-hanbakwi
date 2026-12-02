@@ -11,15 +11,20 @@ enum LoadStatus { loading, error, ready }
 /// 특산물 안내의 상태: 언어 · 서버에서 받은 데이터 · 고른 지역 · 고른 특산물 · 고른 장소 · 장소 종류 거르기.
 /// 지도·목록·상세가 같은 선택을 함께 보도록 한 곳에 모읍니다. (웹의 hooks/useGuide.ts 와 같은 일)
 class GuideController extends ChangeNotifier with SafeNotifier {
-  GuideController({required this.api, Lang lang = Lang.ko, int? month})
+  GuideController({required this.api, Lang lang = Lang.ko, int? month, DateTime? today})
       : _lang = lang,
-        _month = month;
+        _month = month,
+        _today = today;
 
   final ApiClient api;
 
   // 제철 표시의 기준 달. 테스트에서는 정해 둔 달을 넣고, 앱에서는 오늘의 달을 씁니다.
   final int? _month;
-  int get month => _month ?? DateTime.now().month;
+  int get month => _month ?? today.month;
+
+  // 오일장 다음 장날을 셀 기준 날. 테스트에서는 정해 둔 날을 넣습니다.
+  final DateTime? _today;
+  DateTime get today => _today ?? DateTime.now();
 
   Lang _lang;
   Lang get lang => _lang;
@@ -38,6 +43,9 @@ class GuideController extends ChangeNotifier with SafeNotifier {
 
   /// 지도 핀 거르기(장소 종류). null 이면 전부.
   String? kind;
+
+  /// 만날 곳 목록에서 "차 없이 갈 수 있는 곳만" 보기.
+  bool carFreeOnly = false;
 
   // 언어를 빠르게 바꿨을 때, 앞서 보낸 요청이 늦게 와서 새 언어의 데이터를 덮지 않게 차례 번호를 붙입니다.
   int _request = 0;
@@ -119,6 +127,19 @@ class GuideController extends ChangeNotifier with SafeNotifier {
 
   void closePlace() {
     _placeId = null;
+    notifyListeners();
+  }
+
+  void toggleCarFree() {
+    carFreeOnly = !carFreeOnly;
+    notifyListeners();
+  }
+
+  /// 축제 달력의 "지도에서 보기": 그 지역을 고르고(다시 눌러도 풀리지 않게), 축제 장소가 있으면 그 핀도 엽니다.
+  void showOnMap(String regionId, String? placeId) {
+    _regionId = regionId;
+    _specialtyId = null;
+    _placeId = placeId;
     notifyListeners();
   }
 
