@@ -3,52 +3,240 @@
     "jeju-city": {
       "name": "Jeju City Center",
       "city": "Jeju City",
-      "summary": "The island's gateway, home to the airport and traditional markets. Jeju's festive feast dishes all gather here."
+      "summary": "The island's gateway, home to the airport and traditional markets. Jeju's festive feast dishes all gather here.",
+      "environment": [
+        {
+          "text": "Rain soaks quickly into volcanic ground, so rice paddies were rare. People made rice cakes and drinks from millet, barley and buckwheat instead."
+        },
+        {
+          "text": "Rainwater that sinks underground bubbles up again by the sea as spring water (yongcheonsu). Villages grew around these springs, and Sanjicheon stream in the old town is fed by them."
+        }
+      ],
+      "stories": [
+        {
+          "title": "Pork and momguk on feast days",
+          "text": "For weddings and other big occasions, neighbours slaughtered a pig together and shared it. Momguk, made by simmering gulfweed (mom) in the pork broth, was the dish served to guests."
+        },
+        {
+          "title": "A market by the harbour",
+          "text": "Dongmun Market sits close to Jeju Port, where goods from the ships and the island's own food came together. You can still find tangerines, okdom and omegi-tteok in one place."
+        }
+      ]
     },
     "gujwa": {
       "name": "Gujwa·Jocheon",
       "city": "Jeju City",
-      "summary": "Northeastern villages where black-soil fields meet the sea of the haenyeo divers."
+      "summary": "Northeastern villages where black-soil fields meet the sea of the haenyeo divers.",
+      "environment": [
+        {
+          "text": "The light black soil, built up from volcanic ash, is soft and drains well, so carrots grow long and straight."
+        },
+        {
+          "text": "Strong northwesterly winds blow in winter, so every field is ringed by a basalt stone wall (batdam) that blocks the wind and stops the soil from blowing away. Jeju's batdam are a Globally Important Agricultural Heritage System."
+        },
+        {
+          "text": "Wide, shallow rocky shores line the coast, where seaweed grows well, and the abalone and turban shells that feed on it are plentiful."
+        }
+      ],
+      "stories": [
+        {
+          "title": "Village of the haenyeo",
+          "text": "Many haenyeo divers still live in Gujwa's seaside villages. After diving they gathered inside a stone-walled shelter called a bulteok to warm up by the fire and talk. The Jeju Haenyeo Museum is in Hado-ri."
+        },
+        {
+          "title": "The haenyeo uprising",
+          "text": "In the early 1930s, haenyeo around Gujwa rose up together against unfair prices that Japanese colonial authorities forced on their catch. The Haenyeo Museum stands on a site that honours that movement."
+        }
+      ]
     },
     "seongsan": {
       "name": "Seongsan·Udo",
       "city": "Seongsan-eup, Seogwipo City · Udo-myeon, Jeju City",
-      "summary": "The eastern tip where the sun rises. Udo, an island shaped like a lying cow, sits just offshore."
+      "summary": "The eastern tip where the sun rises. Udo, an island shaped like a lying cow, sits just offshore.",
+      "environment": [
+        {
+          "text": "Udo's fields are sandy and drain well. Peanuts, which need little water, grow well in soil like this."
+        },
+        {
+          "text": "Udo is a small island with no streams, and water was once so scarce that people collected rainwater. That is why they grew drought-hardy grains and peanuts."
+        },
+        {
+          "text": "The ground rarely freezes even in winter, so radishes are left in the field through the cold months. Seongsan grows a lot of winter radish."
+        }
+      ],
+      "stories": [
+        {
+          "title": "An island off an island: Udo",
+          "text": "Udo, just off Seongsan, is named for its shape like a cow lying down. In spring you can see haenyeo spreading the agar seaweed they have gathered to dry by the shore."
+        },
+        {
+          "title": "Diving below Sunrise Peak",
+          "text": "Seongsan Ilchulbong was formed by an eruption under the sea. On the shore below the peak you can watch haenyeo at work."
+        }
+      ]
     },
     "pyoseon": {
       "name": "Pyoseon",
       "city": "Seogwipo City",
-      "summary": "Wide sandy beaches and open fields. In autumn, buckwheat flowers bloom in a sea of white."
+      "summary": "Wide sandy beaches and open fields. In autumn, buckwheat flowers bloom in a sea of white.",
+      "environment": [
+        {
+          "text": "Even in rough, nutrient-poor volcanic ground, buckwheat grows and can be harvested in two or three months. That is how Jeju became the place that grows the most buckwheat in Korea."
+        },
+        {
+          "text": "Warm currents flow through the southern sea, so okdom, which live on deep sandy seabeds, are caught close to shore."
+        }
+      ],
+      "stories": [
+        {
+          "title": "Seongeup village",
+          "text": "Seongeup was the seat of the Jeonui county office in the Joseon era. Thatched houses, stone walls and the old town wall remain, showing what an old Jeju village looked like."
+        },
+        {
+          "title": "Okdom dried in the sea breeze",
+          "text": "Fresh okdom were split, salted and half-dried in the sea breeze so they would keep. Dried okdom were served at ancestral rites and to honoured guests."
+        }
+      ]
     },
     "namwon": {
       "name": "Namwon",
       "city": "Seogwipo City",
-      "summary": "Sunny south-facing slopes where tangerine orchards stretch on and on."
+      "summary": "Sunny south-facing slopes where tangerine orchards stretch on and on.",
+      "environment": [
+        {
+          "text": "This south-facing slope is sheltered from the northwesterly winter wind by Hallasan, so it is warmer than the north of the island."
+        },
+        {
+          "text": "Because the slope faces south, it gets long hours of sun and the tangerines ripen sweet."
+        },
+        {
+          "text": "Rows of Japanese cedar were planted tightly around the orchards as windbreaks against the sea wind. That is why the orchards look divided by tree fences."
+        }
+      ],
+      "stories": [
+        {
+          "title": "Sunureum",
+          "text": "In late autumn, when tangerines are picked, neighbours lent each other a hand and paid it back later. This Jeju way of sharing work is called sunureum."
+        }
+      ]
     },
     "seogwipo": {
       "name": "Seogwipo Downtown·Jungmun",
       "city": "Seogwipo City",
-      "summary": "A southern city of waterfalls and harbors, famous for premium citrus and silver hairtail."
+      "summary": "A southern city of waterfalls and harbors, famous for premium citrus and silver hairtail.",
+      "environment": [
+        {
+          "text": "On the island's south side it stays warm even in winter, which suits cold-sensitive citrus such as hallabong and cheonhyehyang."
+        },
+        {
+          "text": "Shoals of hairtail gather in the warm waters offshore. On summer nights, hairtail boats with bright lamps dot the sea."
+        },
+        {
+          "text": "Rain that falls on Hallasan flows underground and pours off the coastal cliffs as waterfalls. Jeongbang Falls drops straight into the sea."
+        }
+      ],
+      "stories": [
+        {
+          "title": "Lee Jung-seop, the refugee painter",
+          "text": "The painter Lee Jung-seop fled to Seogwipo in 1951 and lived there for almost a year, painting the crabs and children he saw by the shore. His house and Lee Jung-seop Street are near Maeil Olle Market."
+        }
+      ]
     },
     "andeok": {
       "name": "Andeok",
       "city": "Seogwipo City",
-      "summary": "Southwestern villages where tea fields spread across the wide mid-mountain plains."
+      "summary": "Southwestern villages where tea fields spread across the wide mid-mountain plains.",
+      "environment": [
+        {
+          "text": "Volcanic-ash soil is slightly acidic, which tea plants love."
+        },
+        {
+          "text": "Sitting a little inland and uphill from the sea, the area has frequent fog and rain, so the tea leaves grow moist and tender."
+        },
+        {
+          "text": "Gotjawal, forest growing on hardened lava rock, stretches across the area. Rain seeps down through the gaps in the rocks and refills Jeju's groundwater."
+        }
+      ],
+      "stories": [
+        {
+          "title": "People of the gotjawal",
+          "text": "The rocky gotjawal, too stony to farm, was once where villagers gathered firewood and made charcoal. Today it is a protected forest with walking trails."
+        }
+      ]
     },
     "daejeong": {
       "name": "Daejeong·Moseulpo",
       "city": "Seogwipo City",
-      "summary": "The windy southwestern tip, known for winter yellowtail and garlic fields."
+      "summary": "The windy southwestern tip, known for winter yellowtail and garlic fields.",
+      "environment": [
+        {
+          "text": "At the island's southwestern tip the wind is very strong — so strong there is a joke that Moseulpo got its name from 'a port you can't live in' (mot sal po)."
+        },
+        {
+          "text": "The current between Marado and Gapado is fast and full of food, so schools of yellowtail gather there in winter."
+        },
+        {
+          "text": "Winters are mild, so garlic and barley planted in autumn spend the winter in the fields and can be harvested before early summer."
+        }
+      ],
+      "stories": [
+        {
+          "title": "Exile of Chusa Kim Jeong-hui",
+          "text": "In the Joseon era, Daejeong was a place of far-off exile. Chusa Kim Jeong-hui spent nearly nine years here and painted 'Sehando'; the Chusa Memorial Hall stands on the site of his house."
+        },
+        {
+          "title": "Gapado, the green-barley island",
+          "text": "Gapado, off Moseulpo, is low and flat, so in spring most of the island becomes fields of green barley rippling in the wind."
+        }
+      ]
     },
     "west": {
       "name": "Aewol·Hallim·Hangyeong",
       "city": "Jeju City",
-      "summary": "The western coast of sunsets. Winter-vegetable villages whose fields stay green even in winter."
+      "summary": "The western coast of sunsets. Winter-vegetable villages whose fields stay green even in winter.",
+      "environment": [
+        {
+          "text": "Winters are warm enough that the ground does not freeze, so broccoli and cabbage grow in midwinter while fields elsewhere in Korea rest."
+        },
+        {
+          "text": "Cacti (baengnyeoncho) grow in the rock crevices on the Wollyeong-ri shore. Legend says the seeds drifted in on ocean currents from far away."
+        },
+        {
+          "text": "This coast takes the winter northwesterly head-on, so wind turbines line the shore at Hangyeong."
+        }
+      ],
+      "stories": [
+        {
+          "title": "The cactus-wall village",
+          "text": "People in Wollyeong-ri planted cacti on their stone walls to keep snakes and mice out of their houses. The fruit of those cacti is baengnyeoncho."
+        },
+        {
+          "title": "Isidore Ranch",
+          "text": "In the 1950s, Father McGlinchey, an Irish priest who came to Hallim, built a ranch on the inland plains and raised pigs and sheep to help the villages make a living."
+        }
+      ]
     },
     "halla": {
       "name": "Hallasan Foothills",
       "city": "Jeju City",
-      "summary": "Mountain slopes at the heart of the island, where mushrooms and bracken grow among forests and oreum hills."
+      "summary": "Mountain slopes at the heart of the island, where mushrooms and bracken grow among forests and oreum hills.",
+      "environment": [
+        {
+          "text": "The mid-mountain belt around Hallasan is dotted with more than 360 oreum (small volcanic cones), with forests and wide grasslands in between."
+        },
+        {
+          "text": "Deep forest shade and plenty of moisture help shiitake grow well on oak logs."
+        },
+        {
+          "text": "Bracken shoots up fast on the wide, sunny grasslands during the rainy spring."
+        }
+      ],
+      "stories": [
+        {
+          "title": "Horse ranches and the teuri",
+          "text": "In the Joseon era the mid-mountain area was the state's horse ranch. In Jeju dialect, people who tended horses and cattle are called teuri."
+        }
+      ]
     }
   },
   "specialties": {
@@ -1007,67 +1195,168 @@
     "dongmun-market": {
       "name": "Dongmun Traditional Market",
       "area": "Ido 1-dong, Jeju City",
-      "description": "Jeju's oldest permanent market. Find omegi-tteok, tangerines, silver hairtail, and dried bracken and shiitake all in one place."
+      "description": "Jeju's oldest permanent market. Find omegi-tteok, tangerines, silver hairtail, and dried bracken and shiitake all in one place.",
+      "how_to_get": "It's right in Jeju City, with lots of buses. Get off at 'Dongmun Rotary' or 'Dongmun Market' and you're at the entrance.",
+      "walk_tip": "Black Pork Street is under 10 minutes' walk away. Sanjicheon stream runs beside the market, and the Kim Man-deok Memorial Hall, where Olle Trail 17 ends and 18 begins, is close by."
     },
     "black-pork-street": {
       "name": "Black Pork Street",
       "area": "Geonip-dong, Jeju City",
-      "description": "A street lined with black pork BBQ restaurants. Some also serve dombe-gogi and momguk."
+      "description": "A street lined with black pork BBQ restaurants. Some also serve dombe-gogi and momguk.",
+      "how_to_get": "It's close to the 'Tapdong Pureun Swimteo' and 'Kim Man-deok Memorial Hall' bus stops.",
+      "walk_tip": "It's under 10 minutes' walk from Dongmun Market, so it's easy to combine with the market. The Tapdong seaside promenade is close by too."
     },
     "jeju-5day-market": {
       "name": "Jeju Folk Five-Day Market",
       "area": "Dodu 1-dong, Jeju City",
-      "description": "Jeju's largest five-day market, held every five days. See seasonal vegetables, wild greens and rice cakes."
+      "description": "Jeju's largest five-day market, held every five days. See seasonal vegetables, wild greens and rice cakes.",
+      "how_to_get": "It's near the airport. Express bus 102 and many trunk buses stop at 'Jeju Minsok Oiljang'."
     },
     "sehwa-market": {
       "name": "Sehwa Folk Five-Day Market",
       "area": "Sehwa-ri, Gujwa-eup, Jeju City",
-      "description": "Gujwa's five-day market, right by the sea. In winter, look for Gujwa carrots and seafood."
+      "description": "Gujwa's five-day market, right by the sea. In winter, look for Gujwa carrots and seafood.",
+      "how_to_get": "It's close to 'Sehwa Transfer Stop'. Bus 201, which runs along the east coast, comes often.",
+      "walk_tip": "It sits right on Sehwa Beach, within walking distance of the Jeju Haenyeo Museum. Olle Trail 20 passes by. The market winds down around 4 p.m."
     },
     "haenyeo-museum": {
       "name": "Jeju Haenyeo Museum",
       "area": "Hado-ri, Gujwa-eup, Jeju City",
-      "description": "A museum of haenyeo diving gear and daily life. Learn about the divers who gathered abalone and turban shells."
+      "description": "A museum of haenyeo diving gear and daily life. Learn about the divers who gathered abalone and turban shells.",
+      "how_to_get": "It's right by the 'Haenyeo Museum' and 'Haenyeo Museum Entrance' stops. Bus 201 runs every 15–20 minutes.",
+      "walk_tip": "Sehwa Beach and Sehwa Five-Day Market are close by. This is where Olle Trail 20 ends and Trail 21 begins."
     },
     "udo-cafes": {
       "name": "Udo Harbor Cafés",
       "area": "Udo-myeon, Jeju City",
-      "description": "Cafés around Udo's harbor serve ice cream topped with island peanuts and pudding made from haenyeo-gathered agar seaweed."
+      "description": "Cafés around Udo's harbor serve ice cream topped with island peanuts and pudding made from haenyeo-gathered agar seaweed.",
+      "how_to_get": "It's a 10–15 minute ferry ride from Seongsan Port. Take bus 201 or express 111 to Seongsan Port. Depending on weather and tides, the ferry may dock at a different harbour (Cheonjin or Haumokdong).",
+      "walk_tip": "Olle Trail 1-1 loops around the island (11–13 km). In winter the last ferry leaves early, so be sure to check the times."
     },
     "boromwat": {
       "name": "Boromwat",
       "area": "Seongeup-ri, Pyoseon-myeon, Seogwipo City",
-      "description": "A farm café growing buckwheat and other seasonal flowers on wide fields. In autumn, walk through white buckwheat blossoms."
+      "description": "A farm café growing buckwheat and other seasonal flowers on wide fields. In autumn, walk through white buckwheat blossoms.",
+      "how_to_get": "Buses 221 and 222 stop over 1 km away and don't come often. A car or taxi is easier."
     },
     "citrus-museum": {
       "name": "Seogwipo Citrus Museum",
       "area": "Sinhyo-dong, Seogwipo City",
-      "description": "Exhibits on citrus history and varieties, with seasonal tangerine picking and citrus-making activities."
+      "description": "Exhibits on citrus history and varieties, with seasonal tangerine picking and citrus-making activities.",
+      "how_to_get": "Buses to the museum door (621, 623, 624) run only a few times a day. From the 'Sinhyo-dong' stop on the main road, served by bus 201 and others, it's about a 1 km walk."
     },
     "olle-market": {
       "name": "Seogwipo Maeil Olle Market",
       "area": "Seogwi-dong, Seogwipo City",
-      "description": "A permanent market in downtown Seogwipo, with many shops selling silver hairtail, Hallabong, tangerines and omegi-tteok."
+      "description": "A permanent market in downtown Seogwipo, with many shops selling silver hairtail, Hallabong, tangerines and omegi-tteok.",
+      "how_to_get": "It's in the middle of downtown Seogwipo with lots of buses. It's close to the 'Jungang-dong Community Center' stop.",
+      "walk_tip": "Olle Trail 6 passes through the market and Lee Jung-seop Street. Lee Jung-seop Art Museum and Cheonjiyeon Falls are within walking distance."
     },
     "osulloc": {
       "name": "Osulloc Tea Museum",
       "area": "Seogwang-ri, Andeok-myeon, Seogwipo City",
-      "description": "A tea museum and café beside vast tea fields. Taste green tea and matcha desserts."
+      "description": "A tea museum and café beside vast tea fields. Taste green tea and matcha desserts.",
+      "how_to_get": "From the airport or Jeju Bus Terminal, express bus 151 drops you right at the 'Osulloc' stop. It runs every 30–70 minutes.",
+      "walk_tip": "Olle Trail 14-1 ends right next door at Innisfree Jeju House."
     },
     "moseulpo-port": {
       "name": "Moseulpo Port Restaurant Row",
       "area": "Hamo-ri, Daejeong-eup, Seogwipo City",
-      "description": "A harbor lined with restaurants serving large yellowtail sashimi in winter. It hosts the yellowtail festival, and ferries to Gapado's barley fields leave nearby (Unjin Port)."
+      "description": "A harbor lined with restaurants serving large yellowtail sashimi in winter. It hosts the yellowtail festival, and ferries to Gapado's barley fields leave nearby (Unjin Port).",
+      "how_to_get": "Express buses 102 and 151 and trunk buses stop at 'Moseulpo Port' and 'Hamo Sports Park'. Ferries to Gapado leave from nearby Unjin Port (Moseulpo South Port).",
+      "walk_tip": "Daejeong Five-Day Market is within walking distance. This is where Olle Trail 10 ends and 11 begins, and Gapado has Trail 10-1."
     },
     "daejeong-market": {
       "name": "Daejeong Five-Day Market",
       "area": "Hamo-ri, Daejeong-eup, Seogwipo City",
-      "description": "A five-day market in Moseulpo. In early summer, it overflows with fresh Daejeong garlic."
+      "description": "A five-day market in Moseulpo. In early summer, it overflows with fresh Daejeong garlic.",
+      "how_to_get": "It's close to the 'Hamo 3-ri' and 'Bangeo Festival Street Entrance' stops. Bus 202, which runs along the west coast, comes often.",
+      "walk_tip": "You can walk to the Moseulpo Port restaurants. The market closes early, around 2 p.m. In months with a 31st, it opens on the 31st and skips the 1st of the next month."
     },
     "hallim-market": {
       "name": "Hallim Folk Five-Day Market",
       "area": "Hallim-ri, Hallim-eup, Jeju City",
-      "description": "The five-day market of the western villages. In winter, find broccoli, cabbage and other winter vegetables, plus prickly pear fruit and juice from nearby Wollyeong-ri."
+      "description": "The five-day market of the western villages. In winter, find broccoli, cabbage and other winter vegetables, plus prickly pear fruit and juice from nearby Wollyeong-ri.",
+      "how_to_get": "Bus 291 and others stop at 'Hallim Oil Market'. Express 102 and bus 202 stop at 'Hallim Transfer Stop', about a 1 km walk away.",
+      "walk_tip": "Hallim Port is a little over 1 km away. This is where Olle Trail 14 ends and Trail 15 begins."
+    }
+  },
+  "events": {
+    "udo-sora-festival": {
+      "name": "Udo Sora (Turban Shell) Festival",
+      "venue": "Around Cheonjin Port, Udo",
+      "summary": "A small harbour festival run by the island's youth association, featuring Udo turban shells gathered by haenyeo.",
+      "experience": "Join the turban-shell auction or a game that takes you around the island.",
+      "schedule": "Late April each year, about two days"
+    },
+    "gosari-festival": {
+      "name": "Hallasan Clean Gosari (Bracken) Festival",
+      "venue": "Gosari festival grounds, Hannam-ri, Namwon-eup, Seogwipo (mid-mountain area)",
+      "summary": "Held during the rainy 'bracken monsoon' season, when people pick bracken on the mid-mountain grasslands. 2026 was the 30th edition.",
+      "experience": "Pick bracken yourself in the fields and see how it is boiled and dried.",
+      "schedule": "Every April, over a weekend"
+    },
+    "gapado-barley-festival": {
+      "name": "Gapado Green Barley Festival",
+      "venue": "Across Gapado (by ferry from Unjin Port)",
+      "summary": "Held for a month in spring on Gapado, where most of the island is green barley rippling in the wind.",
+      "experience": "Walk the Olle trail between the barley fields and try a turban-shell treasure hunt or kite flying.",
+      "schedule": "Early April to mid-May each year, about a month (in 2026 it ran until May 17; start date not confirmed)"
+    },
+    "bomok-jaridom-festival": {
+      "name": "Bomok Jaridom (Damselfish) Festival",
+      "venue": "Bomok Port, Seogwipo",
+      "summary": "A harbour festival about jaridom, a small fish in season in early summer. Jari-mulhoe (cold raw-fish soup) is a Jeju summer dish.",
+      "experience": "Catch damselfish and turban shells by hand, and try rock-crevice fishing and kayaking.",
+      "schedule": "Late May each year, about three days"
+    },
+    "haenyeo-festival": {
+      "name": "Jeju Haenyeo Festival",
+      "venue": "Around the Jeju Haenyeo Museum (Hado-ri, Gujwa-eup)",
+      "summary": "A festival celebrating Jeju's haenyeo culture, inscribed by UNESCO as Intangible Cultural Heritage of Humanity. In 2026 it was held together with the Haenyeo Day ceremony.",
+      "experience": "Try shallow-water diving or take photos dressed in a haenyeo diving suit.",
+      "schedule": "Usually September, about two days (it has skipped some years)"
+    },
+    "hairtail-festival": {
+      "name": "Seogwipo Silver Hairtail Festival",
+      "venue": "Around the east wharf of Seogwipo Port",
+      "summary": "A harbour festival held by the fisheries cooperative, featuring silver hairtail caught off Seogwipo.",
+      "experience": "Watch the dawn fish auction, try turban-shell fishing, and join a seafood cooking class.",
+      "schedule": "Three days in September or October (dates vary each year)"
+    },
+    "gwangeo-festival": {
+      "name": "Jeju Flatfish Festival",
+      "venue": "Around the Jeju Fish Farming Cooperative (Yeonsam-ro, Jeju City)",
+      "summary": "A festival held by the fish-farming cooperative, featuring flatfish raised in Jeju seawater.",
+      "experience": "Try catching flatfish with your bare hands.",
+      "schedule": "Every October, about three days"
+    },
+    "tamna-festival": {
+      "name": "Tamna Cultural Festival",
+      "venue": "Simin Bokji Town Square, Jeju City (2026)",
+      "summary": "Named after Tamna, Jeju's old name, this is Jeju's signature cultural festival, held for more than 60 years. The venue can change from year to year.",
+      "experience": "Try folk games and taste food made with Jeju ingredients at the market.",
+      "schedule": "Every October, five days"
+    },
+    "dosaegi-festival": {
+      "name": "Jeju Dosaegi (Pork) Festival",
+      "venue": "Saebyeol Oreum (Aewol-eup, 2025)",
+      "summary": "'Dosaegi' means pig in Jeju dialect. A festival for tasting Jeju pork; it paused for some years and returned in 2024.",
+      "schedule": "In 2025, two days in late October (we could not confirm whether it was held in 2026)"
+    },
+    "bangeo-festival": {
+      "name": "Choenamdan (Southernmost) Bangeo Festival",
+      "venue": "Around Moseulpo Port (Daejeong-eup)",
+      "summary": "A harbour festival at Moseulpo, where schools of winter yellowtail gather, featuring in-season giant yellowtail.",
+      "experience": "Catch yellowtail by hand, fish in a sea pen, and join a yellowtail auction.",
+      "schedule": "Around the third week of November each year, four days from Thursday to Sunday"
+    },
+    "citrus-expo": {
+      "name": "Jeju Citrus Expo",
+      "venue": "Around the Seogwipo Agricultural Technology Center (Harye-ri, Namwon-eup)",
+      "summary": "A citrus expo held during the open-field tangerine harvest. In 2025 there was also a tangerine auction.",
+      "experience": "There are activities such as making tangerine jam and grilling and tasting tangerines (they vary a little each year).",
+      "schedule": "Around the third week of November each year, five days"
     }
   }
 }

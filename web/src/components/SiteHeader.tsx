@@ -13,6 +13,7 @@ export function SiteHeader() {
   const nav = [
     { href: "#map", label: t.nav.map },
     { href: "#season", label: t.nav.season },
+    { href: "#calendar", label: t.nav.calendar },
     { href: "#all", label: t.nav.all },
     { href: "#places", label: t.nav.places },
   ];

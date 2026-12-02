@@ -1,8 +1,10 @@
 // 서버(api)를 부르는 곳은 이 파일 하나입니다. 화면·훅은 fetch 를 직접 쓰지 않고 여기 함수만 부릅니다.
 // 서버는 DB 에서 꺼낸 그대로 snake_case(season_months)로 주고, 화면은 camelCase(seasonMonths)를 씁니다.
 // 그 이름 바꾸기를 아래 순수 함수(toRegion, toPlace)로 떼어 두어 서버 없이 테스트합니다.
+import type { FestivalEvent } from "./events";
 import type { Lang } from "./i18n";
-import type { Place, PlaceKind } from "./places";
+import type { Place, PlaceKind, TravelMode } from "./places";
+import type { RegionEnvironment, RegionStory } from "./regionStories";
 import type { Category, Region, Specialty } from "./specialties";
 
 // 배포한 웹은 Vercel 환경변수의 서버 주소를, 내 PC 에서는 로컬 서버(8000)를 부릅니다.
@@ -32,6 +34,9 @@ export type ApiRegion = {
   citrus_tons: number | null;
   citrus_farms: number | null;
   facilities: number | null;
+  // 새로 더한 칸은 옛 서버가 주지 않을 수 있어 선택(?)으로 두고 빈 목록으로 채웁니다.
+  environment?: RegionEnvironment[];
+  stories?: RegionStory[];
   specialties: ApiSpecialty[];
 };
 
@@ -43,6 +48,31 @@ export type ApiPlace = {
   description: string;
   specialty_ids: string[];
   at: number[];
+  modes?: string[];
+  car_free?: boolean;
+  how_to_get?: string;
+  walk_tip?: string;
+  olle?: string[];
+  market_days?: number[];
+};
+
+export type ApiEvent = {
+  id: string;
+  name: string;
+  months: number[];
+  region_id: string | null;
+  place_id: string | null;
+  venue: string;
+  summary: string;
+  specialty_ids: string[];
+  has_experience: boolean;
+  experience: string;
+  schedule: string;
+  last_start: string | null;
+  last_end: string | null;
+  official_url: string;
+  source_url: string;
+  checked_on: string;
 };
 
 /** 공공데이터 숫자: 지역 id → 감귤 생산량·농가 수 / 가공시설 수. 자료가 없는 지역은 빠집니다. */
@@ -78,6 +108,8 @@ export function toRegion(r: ApiRegion): Region {
     summary: r.summary,
     // 각도는 [시작, 끝] 두 개만 뜻이 있습니다. 모양이 다르면 가운데 원(한라산)처럼 그립니다.
     angles: r.angles?.length === 2 ? [r.angles[0], r.angles[1]] : null,
+    environment: r.environment ?? [],
+    stories: r.stories ?? [],
     specialties: r.specialties.map(toSpecialty),
   };
 }
@@ -91,6 +123,35 @@ export function toPlace(p: ApiPlace): Place {
     description: p.description,
     specialtyIds: p.specialty_ids,
     at: [p.at[0], p.at[1]],
+    access: {
+      modes: (p.modes ?? []) as TravelMode[],
+      carFree: p.car_free ?? false,
+      howToGet: p.how_to_get ?? "",
+      walkTip: p.walk_tip ?? "",
+      olle: p.olle ?? [],
+      marketDays: p.market_days ?? [],
+    },
+  };
+}
+
+export function toEvent(e: ApiEvent): FestivalEvent {
+  return {
+    id: e.id,
+    name: e.name,
+    months: e.months,
+    regionId: e.region_id ?? "",
+    placeId: e.place_id,
+    venue: e.venue,
+    summary: e.summary,
+    specialtyIds: e.specialty_ids,
+    hasExperience: e.has_experience,
+    experience: e.experience,
+    schedule: e.schedule,
+    lastStart: e.last_start,
+    lastEnd: e.last_end,
+    officialUrl: e.official_url,
+    sourceUrl: e.source_url ?? "",
+    checkedOn: e.checked_on,
   };
 }
 
@@ -126,4 +187,10 @@ export async function fetchGuideData(lang: Lang = "ko"): Promise<GuideData> {
     places: places.items.map(toPlace),
     ...toPublicNumbers(regions.items),
   };
+}
+
+/** 축제 달력. 특산물 안내와 따로 불러, 축제를 못 받아도 지도·특산물 화면은 그대로 보이게 합니다. */
+export async function fetchEvents(lang: Lang = "ko"): Promise<FestivalEvent[]> {
+  const data = await getJson<{ items: ApiEvent[] }>(`/events?lang=${lang}`);
+  return data.items.map(toEvent);
 }

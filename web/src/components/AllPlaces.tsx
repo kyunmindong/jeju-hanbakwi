@@ -1,7 +1,9 @@
-// 만날 수 있는 곳 전체 목록. 범례와 같은 종류 거르기를 쓰고, 누르면 지도에서 그 핀을 고릅니다.
+// 만날 수 있는 곳 전체 목록. 범례와 같은 종류 거르기와 "차 없이 갈 수 있는 곳만" 거르기를 쓰고, 누르면 지도에서 그 핀을 고릅니다.
 import { MapLegend } from "./MapLegend";
+import { PlaceAccess } from "./PlaceAccess";
 import { PIN } from "./placeStyle";
 import { placesOfKind } from "@/lib/guide";
+import { placesWithoutCar } from "@/lib/travel";
 import type { Place, PlaceKind } from "@/lib/places";
 import type { Region } from "@/lib/specialties";
 import { useLang } from "@/hooks/useLang";
@@ -11,12 +13,15 @@ type Props = {
   regions: Region[];
   kind: PlaceKind | null;
   onChangeKind: (kind: PlaceKind | null) => void;
+  carFreeOnly: boolean;
+  onChangeCarFree: (on: boolean) => void;
+  today: Date;
   onSelectPlace: (id: string) => void;
 };
 
-export function AllPlaces({ places, regions, kind, onChangeKind, onSelectPlace }: Props) {
+export function AllPlaces({ places, regions, kind, onChangeKind, carFreeOnly, onChangeCarFree, today, onSelectPlace }: Props) {
   const { t } = useLang();
-  const shown = placesOfKind(places, kind);
+  const shown = placesWithoutCar(placesOfKind(places, kind), carFreeOnly);
   const nameOf = (id: string) => regions.flatMap((r) => r.specialties).find((s) => s.id === id)?.name ?? id;
 
   return (
@@ -27,7 +32,13 @@ export function AllPlaces({ places, regions, kind, onChangeKind, onSelectPlace }
         </h2>
         <span className="text-sm text-muted">{t.places.count(shown.length)}</span>
       </div>
-      <MapLegend kind={kind} onChange={onChangeKind} />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <MapLegend kind={kind} onChange={onChangeKind} />
+        <label className="flex cursor-pointer items-center gap-2 text-sm">
+          <input type="checkbox" checked={carFreeOnly} onChange={(e) => onChangeCarFree(e.target.checked)} className="h-4 w-4 accent-secondary" />
+          {t.travel.carFreeOnly}
+        </label>
+      </div>
       <ul className="grid gap-x-10 md:grid-cols-2">
         {shown.map((p) => (
           <li key={p.id} className="border-b border-line">
@@ -41,6 +52,7 @@ export function AllPlaces({ places, regions, kind, onChangeKind, onSelectPlace }
               </span>
               <span className="block text-sm text-muted">{p.description}</span>
               <span className="block text-xs text-secondary">{p.specialtyIds.map(nameOf).join(" · ")}</span>
+              <PlaceAccess access={p.access} today={today} compact />
             </button>
           </li>
         ))}

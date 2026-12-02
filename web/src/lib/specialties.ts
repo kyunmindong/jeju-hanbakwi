@@ -3,6 +3,9 @@
 // 여기 REGIONS 는 DB 에 넣을 원본입니다. 고친 뒤 scripts/build-seed-sql.mjs 로 supabase/seed_gotgan.sql 을 다시 만드세요.
 // 수업용 소개 자료입니다. 성분 설명은 일반적인 영양 정보이며 치료 효과를 뜻하지 않습니다.
 
+// scripts/*.mjs 가 이 파일을 Node 로 바로 읽으므로, 값을 가져오는 import 는 .ts 까지 적습니다(tsconfig 의 allowImportingTsExtensions).
+import { lifeOf, type RegionEnvironment, type RegionStory } from "./regionStories.ts";
+
 export type Category = "과일" | "채소" | "곡물" | "수산물" | "축산물" | "임산물" | "차" | "전통 음식";
 
 /** 몸에 좋은 성분 하나와 그 성분이 하는 일 */
@@ -45,6 +48,8 @@ export type Region = {
   // 지도 위 구역: 섬 가운데(한라산)에서 본 방향을 각도로 적습니다. 0 = 동쪽, 90 = 남쪽.
   // 한라산 구역만 가운데 원이라 각도가 없습니다.
   angles: [number, number] | null;
+  environment: RegionEnvironment[]; // 특산물이 잘 자라는 까닭 (regionStories.ts)
+  stories: RegionStory[]; // 지역 생활과 이어지는 이야기
   specialties: Specialty[];
 };
 
@@ -57,6 +62,7 @@ export const REGIONS: Region[] = [
     city: "제주시",
     summary: "공항과 재래시장이 있는 섬의 관문. 제주 사람들의 잔칫상 음식이 모여 있어요.",
     angles: [240, 290],
+    ...lifeOf("jeju-city"),
     specialties: [
       {
         id: "omegi",
@@ -130,6 +136,7 @@ export const REGIONS: Region[] = [
     city: "제주시",
     summary: "검은 흙의 밭과 해녀의 바다가 맞닿은 동북쪽 마을들.",
     angles: [290, 345],
+    ...lifeOf("gujwa"),
     specialties: [
       {
         id: "carrot",
@@ -205,6 +212,7 @@ export const REGIONS: Region[] = [
     city: "서귀포시 성산읍 · 제주시 우도면",
     summary: "해가 뜨는 동쪽 끝. 소가 누운 모양의 섬 우도가 바로 앞에 있어요.",
     angles: [345, 25],
+    ...lifeOf("seongsan"),
     specialties: [
       {
         id: "peanut",
@@ -302,6 +310,7 @@ export const REGIONS: Region[] = [
     city: "서귀포시",
     summary: "넓은 백사장과 너른 들판. 가을이면 메밀꽃이 하얗게 피어요.",
     angles: [25, 55],
+    ...lifeOf("pyoseon"),
     specialties: [
       {
         id: "buckwheat",
@@ -377,6 +386,7 @@ export const REGIONS: Region[] = [
     city: "서귀포시",
     summary: "햇볕이 가장 잘 드는 남쪽 비탈. 귤밭이 끝없이 이어져요.",
     angles: [55, 80],
+    ...lifeOf("namwon"),
     specialties: [
       {
         id: "tangerine",
@@ -426,6 +436,7 @@ export const REGIONS: Region[] = [
     city: "서귀포시",
     summary: "폭포와 항구가 있는 남쪽 도시. 만감류와 은갈치가 유명해요.",
     angles: [80, 105],
+    ...lifeOf("seogwipo"),
     specialties: [
       {
         id: "hallabong",
@@ -497,6 +508,7 @@ export const REGIONS: Region[] = [
     city: "서귀포시",
     summary: "중산간 너른 들판에 차밭이 펼쳐진 서남쪽 마을.",
     angles: [105, 135],
+    ...lifeOf("andeok"),
     specialties: [
       {
         id: "green-tea",
@@ -539,6 +551,7 @@ export const REGIONS: Region[] = [
     city: "서귀포시",
     summary: "바람이 센 서남쪽 끝. 겨울 방어와 마늘밭으로 이름난 곳이에요.",
     angles: [135, 170],
+    ...lifeOf("daejeong"),
     specialties: [
       {
         id: "yellowtail",
@@ -642,6 +655,7 @@ export const REGIONS: Region[] = [
     city: "제주시",
     summary: "노을이 지는 서쪽 해안. 겨울에도 밭이 초록빛인 월동채소 마을이에요.",
     angles: [170, 240],
+    ...lifeOf("west"),
     specialties: [
       {
         id: "broccoli",
@@ -717,6 +731,7 @@ export const REGIONS: Region[] = [
     city: "제주시",
     summary: "섬 한가운데 산자락. 숲과 오름 사이에서 버섯과 고사리가 자라요.",
     angles: null,
+    ...lifeOf("halla"),
     specialties: [
       {
         id: "shiitake",
