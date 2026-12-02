@@ -1,0 +1,29 @@
+// 탭과 화면 사이를 오가는 두 가지 이동. 여러 화면(지도 · 제철 · 모든 특산물 · 만날 곳 · 상세)이 함께 씁니다.
+// Flutter 3.47 부터 material_ui 로 옮기라는 안내가 나오지만, 수업의 이전 Flutter 에서도 돌도록 그대로 씁니다.
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
+
+import '../app_scope.dart';
+import 'map_screen.dart';
+import 'specialty_detail_screen.dart';
+
+/// 특산물을 고르고 상세 화면을 엽니다. 그 특산물의 지역도 함께 골라져 지도에 표시됩니다.
+void openSpecialty(BuildContext context, String id) {
+  AppScope.of(context).guide.selectSpecialty(id);
+  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SpecialtyDetailScreen()));
+}
+
+/// 장소를 지도에서 보여 줍니다: 지도 탭으로 옮기고, 그 장소를 고르고, 지도가 보이게 화면을 올립니다.
+void showPlaceOnMap(BuildContext context, String placeId) {
+  final scope = AppScope.of(context);
+  scope.guide.showPlace(placeId);
+  scope.shell.goTab(0);
+  Navigator.of(context).popUntil((route) => route.isFirst);
+  // 탭이 바뀌어 지도 화면이 그려진 다음에 옮겨야 지도의 자리를 알 수 있습니다.
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    final mapContext = MapScreen.mapKey.currentContext;
+    if (mapContext != null && mapContext.mounted) {
+      Scrollable.ensureVisible(mapContext, duration: const Duration(milliseconds: 300));
+    }
+  });
+}

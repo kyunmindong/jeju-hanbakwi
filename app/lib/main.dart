@@ -1,29 +1,24 @@
+// Flutter 3.47 부터 material_ui 로 옮기라는 안내가 나오지만, 수업의 이전 Flutter 에서도 돌도록 그대로 씁니다.
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'api/api_client.dart';
 import 'app.dart';
-import 'auth/ai_key_store.dart';
-import 'auth/auth_service.dart';
+import 'i18n.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // 0) 한글 글꼴을 먼저 다 불러온 뒤 화면을 그립니다.
-  //    글꼴이 늦게 오면 첫 화면의 칩·버튼 너비가 잘못 계산되어 글자가 잘립니다(웹 실행에서 발생).
+  // 한글 글꼴을 먼저 다 불러온 뒤 화면을 그립니다.
+  // 글꼴이 늦게 오면 첫 화면의 칩·버튼 너비가 잘못 계산되어 글자가 잘립니다(웹 실행에서 발생).
   await _loadFonts();
 
-  // 1) 로그인 준비(Supabase 설정이 비어 있으면 건너뜁니다).
-  final auth = await createAuthService();
+  // 처음 언어는 기기 언어로 고릅니다(한·일·중이 아니면 영어). 앱 안에서 언제든 바꿀 수 있습니다.
+  final locales = WidgetsBinding.instance.platformDispatcher.locales;
+  final lang = detectLang([for (final l in locales) l.toLanguageTag()]);
 
-  // 2) 설정 화면에 넣어 둔 내 AI 키를 기기 보안 저장소에서 꺼냅니다(없으면 그대로 진행).
-  final aiKey = AiKeyStore(SecureKeyVault());
-  await aiKey.load();
-
-  // 3) API 클라이언트. 요청마다 로그인 토큰을, 일정 요청에는 내 AI 키를 꺼내 붙입니다.
-  final api = ApiClient(tokenProvider: () => auth.accessToken, aiKeyProvider: () => aiKey.key);
-
-  runApp(JejuApp(api: api, auth: auth, aiKey: aiKey));
+  runApp(JejuApp(api: ApiClient(), lang: lang));
 }
 
 Future<void> _loadFonts() async {

@@ -1,0 +1,91 @@
+// 특산물 안내 화면에서 쓰는 계산(순수 함수). 화면과 떼어 두어야 화면 없이 테스트할 수 있습니다.
+// 웹의 web/src/lib/guide.ts 와 같은 일을 합니다.
+import 'i18n.dart';
+import 'models/gotgan.dart';
+
+/// 감귤 생산량 자료의 해(공공데이터: 서귀포시 감귤 생산 정보).
+const citrusYear = 2022;
+
+/// 지금 달이 제철인지. 일 년 내내 나는 것도 제철로 봅니다.
+bool isInSeason(List<int> months, int month) => months.contains(month);
+
+Region? findRegion(List<Region> regions, String? id) {
+  for (final r in regions) {
+    if (r.id == id) return r;
+  }
+  return null;
+}
+
+/// 특산물 id 로 그 특산물과 속한 지역을 함께 찾습니다. (특산물을 누르면 지도의 지역도 함께 고르려고)
+({Region region, Specialty specialty})? findSpecialty(List<Region> regions, String id) {
+  for (final region in regions) {
+    for (final s in region.specialties) {
+      if (s.id == id) return (region: region, specialty: s);
+    }
+  }
+  return null;
+}
+
+/// 모든 특산물을 (지역, 특산물) 쌍으로.
+List<({Region region, Specialty specialty})> allSpecialties(List<Region> regions) => [
+      for (final region in regions)
+        for (final specialty in region.specialties) (region: region, specialty: specialty),
+    ];
+
+/// 분류별 특산물 개수(처음 나온 차례대로). "과일 3" 처럼 보여 줍니다.
+List<({String category, int count})> countByCategory(List<Region> regions) {
+  final counts = <String, int>{};
+  for (final r in regions) {
+    for (final s in r.specialties) {
+      counts[s.category] = (counts[s.category] ?? 0) + 1;
+    }
+  }
+  return [for (final e in counts.entries) (category: e.key, count: e.value)];
+}
+
+/// 이번 달이 제철인 특산물 (일 년 내내 나는 것은 빼서 '제철'의 의미를 살립니다)
+List<({Region region, Specialty specialty})> inSeason(List<Region> regions, int month) => [
+      for (final x in allSpecialties(regions))
+        if (x.specialty.seasonMonths.length < 12 && x.specialty.seasonMonths.contains(month)) x,
+    ];
+
+Place? findPlace(List<Place> places, String? id) {
+  for (final p in places) {
+    if (p.id == id) return p;
+  }
+  return null;
+}
+
+/// 이 특산물을 만날 수 있는 곳들
+List<Place> placesFor(List<Place> places, String specialtyId) =>
+    places.where((p) => p.specialtyIds.contains(specialtyId)).toList();
+
+/// 이 지역의 특산물을 하나라도 만날 수 있는 곳들 (지역을 고르면 지도에서 함께 크게 표시)
+List<Place> placesForRegion(List<Place> places, Region region) {
+  final ids = {for (final s in region.specialties) s.id};
+  return places.where((p) => p.specialtyIds.any(ids.contains)).toList();
+}
+
+/// 종류로 거르기. null 이면 전부
+List<Place> placesOfKind(List<Place> places, String? kind) =>
+    kind == null ? places : places.where((p) => p.kind == kind).toList();
+
+/// 특산물 id → 이름 (장소 목록에 "오메기떡 · 감귤" 처럼 적을 때). 모르는 id 는 그대로.
+String specialtyName(List<Region> regions, String id) => findSpecialty(regions, id)?.specialty.name ?? id;
+
+// ── 공공데이터로 본 지역 ──
+
+class RegionFact {
+  const RegionFact({required this.label, required this.value, this.note});
+  final String label;
+  final String value;
+  final String? note;
+}
+
+/// 지역의 공공데이터 숫자를 "라벨 · 값" 줄로 바꿉니다. 자료에 없는 지역(한라산 등)은 빈 목록.
+List<RegionFact> regionFacts(Region region, FactsText t) => [
+      if (region.citrusTons != null)
+        RegionFact(label: t.citrusLabel(citrusYear), value: t.tons(region.citrusTons!), note: t.citrusNote),
+      if (region.facilities != null && region.facilities! > 0)
+        RegionFact(label: t.facilitiesLabel, value: t.facilitiesValue(region.facilities!), note: t.facilitiesNote),
+    ];

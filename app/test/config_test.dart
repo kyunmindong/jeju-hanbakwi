@@ -18,7 +18,7 @@ void main() {
       expect(resolveApiUrl('http://10.0.2.2:8000', isWeb: false), 'http://10.0.2.2:8000');
     });
     test('배포 주소나 PC 의 IP 처럼 직접 적은 주소는 그대로 쓴다', () {
-      const deployed = 'https://jeju-hanbakwi-api.vercel.app';
+      const deployed = 'https://jeju-gotgan-api.vercel.app';
       expect(resolveApiUrl(deployed, isWeb: true), deployed);
       expect(resolveApiUrl(deployed, isWeb: false), deployed);
       expect(resolveApiUrl('http://192.168.0.10:8000', isWeb: false), 'http://192.168.0.10:8000');
@@ -28,7 +28,7 @@ void main() {
     });
   });
 
-  group('resolveWebUrl (3D 지도를 띄울 웹 주소)', () {
+  group('resolveWebUrl (특산물 사진을 불러올 웹 주소)', () {
     test('비어 있으면 웹(크롬)은 localhost:3000, 에뮬레이터는 10.0.2.2:3000', () {
       expect(resolveWebUrl('', isWeb: true), 'http://localhost:3000');
       expect(resolveWebUrl('', isWeb: false), 'http://10.0.2.2:3000');
@@ -37,7 +37,7 @@ void main() {
       expect(resolveWebUrl('http://10.0.2.2:3000', isWeb: true), 'http://localhost:3000');
     });
     test('배포 주소는 그대로 쓰고 끝의 / 는 뗀다', () {
-      expect(resolveWebUrl('https://jeju-hanbakwi-web.vercel.app/', isWeb: false), 'https://jeju-hanbakwi-web.vercel.app');
+      expect(resolveWebUrl('https://jeju-gotgan-web.vercel.app/', isWeb: false), 'https://jeju-gotgan-web.vercel.app');
     });
   });
 }

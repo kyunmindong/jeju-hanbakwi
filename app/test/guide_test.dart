@@ -1,0 +1,53 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:jeju_hanbakwi/guide.dart';
+import 'package:jeju_hanbakwi/i18n.dart';
+
+import 'support.dart';
+
+/// 화면 없이 계산(guide.dart)만 시험합니다. 웹의 guide.test.ts 와 같은 규칙입니다.
+void main() {
+  final regions = sampleRegions();
+  final places = samplePlaces();
+
+  test('findSpecialty: 특산물과 속한 지역을 함께 찾는다', () {
+    final hit = findSpecialty(regions, 'tangerine');
+    expect(hit?.region.id, 'namwon');
+    expect(hit?.specialty.name, '노지 감귤');
+    expect(findSpecialty(regions, 'nope'), isNull);
+  });
+
+  test('inSeason: 이번 달 제철만, 일 년 내내 나는 것(오메기떡)은 뺀다', () {
+    expect(inSeason(regions, 12).map((x) => x.specialty.id), ['tangerine']);
+    expect(inSeason(regions, 4).map((x) => x.specialty.id), ['shiitake']);
+    expect(inSeason(regions, 7), isEmpty);
+  });
+
+  test('countByCategory: 처음 나온 차례대로 분류별 개수', () {
+    expect(countByCategory(regions).map((c) => '${c.category} ${c.count}'), ['전통 음식 1', '과일 1', '임산물 1']);
+  });
+
+  test('placesFor / placesForRegion: 특산물 · 지역으로 장소 찾기', () {
+    expect(placesFor(places, 'tangerine').map((p) => p.id), ['dongmun-market', 'namwon-cafe']);
+    expect(placesForRegion(places, regions[2]).map((p) => p.id), ['forest-museum']);
+  });
+
+  test('placesOfKind: null 이면 전부, 아니면 그 종류만', () {
+    expect(placesOfKind(places, null).length, 3);
+    expect(placesOfKind(places, '카페').single.id, 'namwon-cafe');
+  });
+
+  test('regionFacts: 공공데이터가 있는 지역만, 그 언어로', () {
+    final ko = regionFacts(regions[1], messagesOf(Lang.ko).facts);
+    expect(ko.map((f) => f.value), ['127,474톤', '14곳']);
+    expect(ko.first.label, '2022년 감귤 생산량');
+    expect(regionFacts(regions[1], messagesOf(Lang.en).facts).first.value, '127,474 t');
+    // 감귤 자료가 없는 제주시내는 가공시설만, 한라산은 아무것도
+    expect(regionFacts(regions[0], messagesOf(Lang.ko).facts).map((f) => f.value), ['64곳']);
+    expect(regionFacts(regions[2], messagesOf(Lang.ko).facts), isEmpty);
+  });
+
+  test('specialtyName: 모르는 id 는 그대로', () {
+    expect(specialtyName(regions, 'omegi'), '오메기떡');
+    expect(specialtyName(regions, 'nope'), 'nope');
+  });
+}

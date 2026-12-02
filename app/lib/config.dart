@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 
 /// 실행할 때 `--dart-define-from-file=env.json` 으로 넣는 설정 값을 한곳에서 읽습니다.
-/// 값이 없으면 빈 문자열(또는 기본값)이 됩니다.
+/// 제주 곳간 앱은 로그인을 쓰지 않아 비밀 값이 없습니다. 주소 두 개만 받습니다.
 class Config {
   static const String _apiUrl = String.fromEnvironment('API_URL');
 
@@ -10,14 +10,8 @@ class Config {
 
   static const String _webUrl = String.fromEnvironment('WEB_URL');
 
-  /// 웹(Next.js) 주소. 3D 지도처럼 웹에서 만든 화면을 앱에 끼워 넣을 때 씁니다. 규칙은 [resolveWebUrl].
+  /// 웹(Next.js) 주소. 특산물 사진은 웹이 함께 배포하는 파일(web/public/photos)을 여기서 불러옵니다.
   static String get webUrl => resolveWebUrl(_webUrl, isWeb: kIsWeb);
-
-  static const String supabaseUrl = String.fromEnvironment('SUPABASE_URL');
-  static const String supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
-
-  /// 로그인 설정이 채워져 있는지. false 면 로그인 버튼 대신 안내를 보여 줍니다.
-  static bool get hasSupabase => supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;
 }
 
 /// 에뮬레이터 안에서 "내 PC" 를 가리키는 특별한 주소. 에뮬레이터 밖(크롬 등)에서는 닿지 않습니다.

@@ -1,0 +1,52 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:jeju_hanbakwi/i18n.dart';
+import 'package:jeju_hanbakwi/models/gotgan.dart';
+
+/// 언어별 문구와 날짜·금액 표기. 웹의 i18n.test.ts 와 같은 결과가 나와야 합니다.
+void main() {
+  test('detectLang: 기기 언어로 고르고, 한·일·중이 아니면 영어', () {
+    expect(detectLang(['ja-JP', 'en-US']), Lang.ja);
+    expect(detectLang(['zh-Hans-CN']), Lang.zh);
+    expect(detectLang(['ko_KR']), Lang.ko);
+    expect(detectLang(['fr-FR']), Lang.en);
+    expect(detectLang([]), Lang.ko);
+  });
+
+  test('formatSeasonIn: 이어진 달은 범위로, 끊기면 나눠서, 일 년 내내는 따로', () {
+    expect(formatSeasonIn([12, 1, 2], Lang.ko), '12월~2월');
+    expect(formatSeasonIn([12, 1, 2], Lang.en), 'Dec–Feb');
+    expect(formatSeasonIn([3, 4, 10, 11], Lang.ja), '3月〜4月 · 10月〜11月');
+    expect(formatSeasonIn([5], Lang.zh), '5月');
+    expect(formatSeasonIn(List.generate(12, (i) => i + 1), Lang.ko), '일 년 내내');
+    expect(formatSeasonIn([], Lang.ko), '');
+  });
+
+  test('formatWon · groupDigits', () {
+    expect(formatWon(25000, Lang.ko), '25,000원');
+    expect(formatWon(25000, Lang.en), '₩25,000');
+    expect(groupDigits(127474), '127,474');
+    expect(groupDigits(999), '999');
+    expect(groupDigits(1000000), '1,000,000');
+  });
+
+  test('shortName: 괄호 속 풀이를 뺀다 (전각 괄호도)', () {
+    expect(shortName('Omegi-tteok (millet rice cake)'), 'Omegi-tteok');
+    expect(shortName('オメギトック（粟の餅）'), 'オメギトック');
+    expect(shortName('오메기떡'), '오메기떡');
+  });
+
+  test('네 언어 모두 서버의 분류 · 장소 종류를 번역해 둔다', () {
+    for (final lang in Lang.values) {
+      final t = messagesOf(lang);
+      for (final c in categories) {
+        expect(t.categories.containsKey(c), isTrue, reason: '${lang.code} 분류 $c');
+      }
+      for (final k in placeKinds) {
+        expect(t.kinds.containsKey(k), isTrue, reason: '${lang.code} 종류 $k');
+      }
+      expect(t.brand.name, isNotEmpty);
+    }
+    expect(messagesOf(Lang.en).category('과일'), 'Fruit');
+    expect(messagesOf(Lang.ko).category('모르는 분류'), '모르는 분류');
+  });
+}
