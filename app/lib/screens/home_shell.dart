@@ -1,74 +1,130 @@
+// Flutter 3.47 부터 material_ui 로 옮기라는 안내가 나오지만, 수업의 이전 Flutter 에서도 돌도록 그대로 씁니다.
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 import '../app_scope.dart';
-import '../brand.dart';
+import '../controllers/guide_controller.dart';
+import '../i18n.dart';
 import '../theme.dart';
-import 'explore_screen.dart';
-import 'home_screen.dart';
-import 'my_trips_screen.dart';
-import 'planner_screen.dart';
-import 'topics/topics_screen.dart';
+import '../widgets/state_views.dart';
+import 'list_screens.dart';
+import 'map_screen.dart';
 
-/// 탭 5개를 담는 틀. 좁은 화면은 하단 탭, 넓은 화면(웹)은 왼쪽 메뉴.
+/// 머리말(서비스 이름 · 언어 고르기)과 하단 탭 4개(지도 · 제철 · 모든 특산물 · 만날 곳)를 담는 틀.
+/// 탭은 웹 머리말의 메뉴와 같은 차례입니다.
 class HomeShell extends StatelessWidget {
   const HomeShell({super.key});
 
-  static const _tabs = [
-    (icon: Icons.home_outlined, selected: Icons.home, label: '홈'),
-    (icon: Icons.explore_outlined, selected: Icons.explore, label: '탐색'),
-    (icon: Icons.auto_awesome_outlined, selected: Icons.auto_awesome, label: 'AI 플래너'),
-    (icon: Icons.business_outlined, selected: Icons.business, label: '기업 주제'),
-    (icon: Icons.luggage_outlined, selected: Icons.luggage, label: '내 여행'),
-  ];
-
   @override
   Widget build(BuildContext context) {
-    final shell = AppScope.of(context).shell;
+    final scope = AppScope.of(context);
+    final guide = scope.guide;
+    final shell = scope.shell;
     return ListenableBuilder(
-      listenable: shell,
+      listenable: Listenable.merge([guide, shell]),
       builder: (context, _) {
-        // IndexedStack: 탭을 바꿔도 각 화면이 상태(검색 결과, 입력 중인 글)를 유지합니다.
-        final body = IndexedStack(
-          index: shell.tab,
-          children: const [HomeScreen(), ExploreScreen(), PlannerScreen(), TopicsScreen(), MyTripsScreen()],
-        );
-        final wide = MediaQuery.sizeOf(context).width >= 768;
-        if (wide) {
-          return Scaffold(
-            body: Row(
-              children: [
-                NavigationRail(
-                  selectedIndex: shell.tab,
-                  onDestinationSelected: shell.goTab,
-                  labelType: NavigationRailLabelType.all,
-                  backgroundColor: AppColors.surface,
-                  leading: const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 16),
-                    child: Text(Brand.name, style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.primary)),
-                  ),
-                  destinations: [
-                    for (final t in _tabs)
-                      NavigationRailDestination(icon: Icon(t.icon), selectedIcon: Icon(t.selected), label: Text(t.label)),
-                  ],
-                ),
-                const VerticalDivider(width: 1, color: AppColors.line),
-                Expanded(child: body),
-              ],
-            ),
-          );
-        }
+        final t = guide.t;
+        // 처음 받기 전 · 실패 · 빈 결과일 때는 탭 내용 대신 안내를 보여 줍니다. 서버가 꺼져 있어도 앱은 죽지 않습니다.
+        // 언어를 바꿔 다시 받을 때는 이미 받은 내용을 그대로 두고(스크롤 자리 유지) 머리말 아래에 진행 막대만 보여 줍니다.
+        final hasData = guide.regions.isNotEmpty;
+        final notReady = hasData
+            ? null
+            : loadStateView(status: guide.status, empty: true, onRetry: guide.load, t: t.load);
+        final reloadBar = !hasData
+            ? null
+            : switch (guide.status) {
+                LoadStatus.loading => const LinearProgressIndicator(minHeight: 3),
+                LoadStatus.error => _RetryBar(message: t.load.errorTitle, retry: t.load.retry, onRetry: guide.load),
+                LoadStatus.ready => null,
+              };
+        final tabs = [
+          (icon: Icons.map_outlined, selected: Icons.map, label: t.nav.map),
+          (icon: Icons.wb_sunny_outlined, selected: Icons.wb_sunny, label: t.nav.season),
+          (icon: Icons.format_list_bulleted, selected: Icons.format_list_bulleted, label: t.nav.all),
+          (icon: Icons.storefront_outlined, selected: Icons.storefront, label: t.nav.places),
+        ];
         return Scaffold(
-          body: body,
+          appBar: AppBar(
+            title: Text(t.brand.name, style: titleStyle(18, color: AppColors.sand)),
+            actions: [_LangMenu(current: guide.lang, label: t.nav.language, onChanged: guide.setLang)],
+            bottom: reloadBar == null
+                ? null
+                : PreferredSize(preferredSize: Size.fromHeight(guide.status == LoadStatus.error ? 44 : 3), child: reloadBar),
+          ),
+          // IndexedStack: 탭을 바꿔도 각 탭의 스크롤 자리가 남아 있습니다.
+          body: notReady ??
+              IndexedStack(
+                index: shell.tab,
+                children: const [MapScreen(), SeasonScreen(), AllSpecialtiesScreen(), PlacesScreen()],
+              ),
           bottomNavigationBar: NavigationBar(
             selectedIndex: shell.tab,
             onDestinationSelected: shell.goTab,
+            labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
             destinations: [
-              for (final t in _tabs)
-                NavigationDestination(icon: Icon(t.icon), selectedIcon: Icon(t.selected), label: t.label),
+              for (final tab in tabs)
+                NavigationDestination(icon: Icon(tab.icon), selectedIcon: Icon(tab.selected), label: tab.label),
             ],
           ),
         );
       },
+    );
+  }
+}
+
+/// 이미 받은 내용이 있는데 다시 받기(언어 바꾸기)에 실패했을 때 머리말 아래에 보여 주는 줄.
+class _RetryBar extends StatelessWidget {
+  const _RetryBar({required this.message, required this.retry, required this.onRetry});
+  final String message;
+  final String retry;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 44,
+      color: AppColors.primaryDark,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Row(
+        children: [
+          Expanded(child: Text(message, style: const TextStyle(color: Colors.white, fontSize: 13))),
+          TextButton(
+            onPressed: onRetry,
+            style: TextButton.styleFrom(foregroundColor: Colors.white),
+            child: Text(retry),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 머리말 오른쪽 언어 고르기(지구 모양 + 지금 언어 이름).
+class _LangMenu extends StatelessWidget {
+  const _LangMenu({required this.current, required this.label, required this.onChanged});
+  final Lang current;
+  final String label;
+  final ValueChanged<Lang> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return PopupMenuButton<Lang>(
+      tooltip: label,
+      initialValue: current,
+      onSelected: onChanged,
+      itemBuilder: (context) => [for (final l in Lang.values) PopupMenuItem(value: l, child: Text(l.label))],
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.language, size: 18, color: AppColors.sand.withValues(alpha: 0.75)),
+            const SizedBox(width: 6),
+            Text(current.label, style: const TextStyle(color: AppColors.sand, fontSize: 14)),
+            const Icon(Icons.arrow_drop_down, color: AppColors.sand),
+          ],
+        ),
+      ),
     );
   }
 }

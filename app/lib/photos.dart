@@ -1,0 +1,97 @@
+// 특산물·특산품 사진 목록. 웹의 web/src/lib/photos.ts 와 같은 목록입니다(한쪽을 고치면 함께 고쳐 주세요).
+// 위키미디어 공용에서 라이선스가 분명한 사진만 골랐습니다(CC0 · 퍼블릭 도메인 · CC BY · CC BY-SA, 비영리 NC · 변경금지 ND 는 쓰지 않음).
+// CC BY · CC BY-SA 는 저작자와 라이선스를 보여 줘야 쓸 수 있어, 화면에는 모든 사진 아래에 출처 줄을 붙입니다.
+//
+// 사진 파일은 앱에 넣지 않고, 웹이 함께 배포하는 파일(web/public/photos/)을 [Config.webUrl] 에서 불러옵니다.
+// 같은 사진(약 11MB)을 저장소에 두 번 올리지 않으려는 것이고, 못 불러오면 분류 그림으로 대신합니다.
+
+class Photo {
+  const Photo({required this.path, required this.alt, required this.author, required this.license, required this.page});
+  final String path; // 웹 주소 기준 경로 (/photos/...)
+  final String alt; // 사진을 볼 수 없는 사람을 위한 설명
+  final String author;
+  final String license; // "CC0", "퍼블릭 도메인", "CC BY 2.0" 처럼
+  final String page; // 위키미디어 공용 원본 페이지
+}
+
+const _commons = 'https://commons.wikimedia.org/wiki/File:';
+
+Photo _specialty(String id, String alt, String author, String license, String file) =>
+    Photo(path: '/photos/specialties/$id.jpg', alt: alt, author: author, license: license, page: '$_commons$file');
+
+Photo _product(String id, String alt, String author, String license, String file) =>
+    Photo(path: '/photos/products/$id.jpg', alt: alt, author: author, license: license, page: '$_commons$file');
+
+/// 특산물 사진 (특산물 id → 사진). 상세 화면 위쪽에 넓게 보여 줍니다.
+final Map<String, Photo> specialtyPhotos = {
+  'omegi': _specialty("omegi", "나무 함지박에서 손으로 동글납작하게 빚은 오메기떡 반죽", "대한민국 정부(Korea.net)", "CC BY-SA 2.0", "Jeju_Island_20141129_22_(15742851197).jpg"),
+  'black-pork': _specialty("black-pork", "얼룩무늬 접시에 허브와 깨를 올려 낸 윤기 나는 돼지 삼겹살 요리", "RegionVisitor90", "CC0", "Seaton_Hotel_20260507-121306.jpg"),
+  'carrot': _specialty("carrot", "흙에서 막 뽑아 손에 든 당근 한 묶음", "Sirjat", "CC0", "Carrot_harvesting.jpg"),
+  'abalone': _specialty("abalone", "붉은 갈색 껍데기의 둥근전복(참전복) 한 마리", "Jan Delsing", "퍼블릭 도메인", "Haliotis_discus.jpg"),
+  'peanut': _specialty("peanut", "그물무늬 껍질째인 땅콩을 가까이서 찍은 모습", "Andrew Malone", "CC BY 2.0", "Peanuts_(2365314146).jpg"),
+  'radish': _specialty("radish", "무청이 달린 굵고 흰 조선무 여러 개", "Daderot", "CC0", "Korean_radish_-_Massachusetts.jpg"),
+  'agar-seaweed': _specialty("agar-seaweed", "바닷가 바위에 붙어 자란 붉은 갈색의 우뭇가사리", "葉子", "CC0", "Gelidium_amansii_216164294.jpg"),
+  'buckwheat': _specialty("buckwheat", "하얀 메밀꽃이 가득 핀 언덕 밭과 파란 하늘", "Areum914", "CC BY-SA 4.0", "%EB%A9%94%EB%B0%80%EA%BD%83_%EA%B5%B0%EB%9D%BD.jpg"),
+  'okdom': _specialty("okdom", "분홍빛 몸에 노란 줄무늬 꼬리를 가진 옥돔이 수족관에서 헤엄치는 모습", "Totti", "CC BY-SA 4.0", "Branchiostegus_japonicus_Toba.jpg"),
+  'tangerine': _specialty("tangerine", "초록 잎 사이에 주렁주렁 달린 주황색 온주밀감", "Batholith", "퍼블릭 도메인", "Citrus_unshiu_20101127_c.jpg"),
+  'hallabong': _specialty("hallabong", "꼭지가 볼록 튀어나온 한라봉(부지화) 여러 개", "Thad Zajdowicz", "CC0", "Sumo_citrus.jpg"),
+  'hairtail': _specialty("hairtail", "은빛으로 길게 뻗은 갈치 한 마리와 길이를 재는 자", "Hariprasad Shetty10", "CC0", "Trichiurus_lepturus_mangaluru.jpg"),
+  'green-tea': _specialty("green-tea", "제주 서광리 오설록 녹차밭의 줄지어 다듬어진 차나무", "lumoplank", "CC0", "O%27Sulloc_Tea_Fields,_Jeju_-_Osulloc2567.jpg"),
+  'yellowtail': _specialty("yellowtail", "등이 푸르고 배가 은빛인 방어를 그린 옛 물고기 그림", "가와하라 게이가 (시볼트 수집품)", "퍼블릭 도메인", "Naturalis_Biodiversity_Center_-_RMNH.ART.197_-_Seriola_quinqueradiata_Temminck_and_Schlegel_-_Kawahara_Keiga_-_1823_-_1829_-_Siebold_Collection_-_pencil_drawing_-_water_colour.jpeg"),
+  'garlic': _specialty("garlic", "껍질이 보랏빛인 통마늘 두 통과 쪽마늘", "Ivar Leidus", "CC BY-SA 4.0", "Garlic_bulbs_and_cloves.jpg"),
+  'barley': _specialty("barley", "까끄라기가 긴 초록 보리 이삭이 가득한 보리밭", "Gerda Arendt", "CC0", "Barley_field,_Ehrenbach,_detail.jpg"),
+  'broccoli': _specialty("broccoli", "브로콜리가 이랑을 따라 길게 줄지어 자라는 밭", "Schlaghecken Josef", "CC BY-SA 4.0", "Brokkoli_Feld_mit_Erntegasse-Josef_Schlaghecken.jpg"),
+  'cactus': _specialty("cactus", "손바닥 모양 줄기에 붉은 열매가 맺힌 선인장(백년초와 같은 종)", "Jebulon", "CC0", "Opuntia_ficus_indica_Spain.jpg"),
+  'shiitake': _specialty("shiitake", "갓 겉면에 흰 무늬가 있는 표고버섯 두 개", "Batholith", "퍼블릭 도메인", "Lentinula_edodes_20101113_a.jpg"),
+  'bracken': _specialty("bracken", "삶아서 보랏빛이 도는 고사리 줄기를 한데 모은 모습", "Fumikas Sagisavas", "CC0", "Mild_bracken.jpg"),
+};
+
+/// 특산품 사진 (특산품 id → 사진). 카드에 4:3 으로 잘라 보여 줍니다.
+final Map<String, Photo> productPhotos = {
+  'omegi-sul': _product("omegi-sul", "술을 빚으려고 나무 그릇에 잘게 부숴 담은 누룩", "대한민국 정부(Korea.net)", "CC BY-SA 2.0", "Jeju_Island_20141129_13_(15742850077).jpg"),
+  'omegi-dessert': _product("omegi-dessert", "흑임자·콩·팥 등 여러 색 고물을 묻혀 접시에 담은 작은 경단", "Hyeon-Jeong Suk", "CC BY 2.0", "Gyeongdan.jpg"),
+  'dombe': _product("dombe", "나무 도마에 썰어 올린 삶은 돼지고기(돔베고기)와 상추", "신동혁", "CC0", "Dombe-gogi.jpg"),
+  'momguk': _product("momguk", "모자반을 듬뿍 넣고 고춧가루를 올린 걸쭉한 몸국 한 그릇", "공석배", "CC BY 4.0", "%EC%8B%A0%EC%84%A4%EC%98%A4%EB%A6%84_%EB%AA%B8%EA%B5%AD.jpg"),
+  'carrot-juice': _product("carrot-juice", "유리잔에 담긴 주황빛 당근 주스와 당근 몇 개", "Salix", "CC BY 3.0", "GlassOfJuice_and_carrots.JPG"),
+  'carrot-cake': _product("carrot-cake", "대리석 탁자 위 금테 접시에 호두를 올린 당근 케이크 한 조각", "Andy Li", "CC0", "Carrot_cake_-_Milfey_Patisserie_2026-09-07.jpg"),
+  'peanut-icecream': _product("peanut-icecream", "제주 바닷가 현무암 위에 놓인, 땅콩 가루를 뿌린 땅콩 아이스크림", "Bohyunlee", "CC BY-SA 4.0", "%EB%95%85%EC%BD%A9%EC%95%84%EC%9D%B4%EC%8A%A4%ED%81%AC%EB%A6%BC.JPG"),
+  'peanut-roasted': _product("peanut-roasted", "푸른 무늬 그릇에 담긴 속껍질이 붉은 볶은 땅콩", "Gogerr", "CC BY-SA 4.0", "Dry_Roasted_Virginia_Peanuts.jpg"),
+  'radish-dried': _product("radish-dried", "가늘게 썰어 말린 무(무말랭이) 한 무더기", "Ocdp", "CC0", "Kiriboshi_daikon_001.jpg"),
+  'umu': _product("umu", "파란 꽃무늬 그릇에 국수처럼 뽑아 담은 투명한 우무", "Ocdp", "CC0", "Tokoroten_001.jpg"),
+  'umu-pudding': _product("umu-pudding", "한천으로 굳혀 과일을 올린 둥근 우유 초콜릿 젤리 푸딩", "MondBriller", "CC BY-SA 4.0", "Agar_-_Agar_Coklat_Susu.jpg"),
+  'abalone-porridge': _product("abalone-porridge", "내장을 넣어 초록빛이 도는 전복죽 위에 썬 전복을 올린 모습", "bryan...", "CC BY-SA 2.0", "Jeonbok-juk.jpg"),
+  'conch-skewer': _product("conch-skewer", "석쇠 위에서 껍데기째 굽는 소라", "ma_shimaro", "CC BY 2.0", "Grilled_Turban_Shells_001.jpg"),
+  'bingtteok': _product("bingtteok", "얇은 메밀 전병을 돌돌 말아 접시에 늘어놓은 제주 빙떡", "Tong-Seob Kim", "CC BY-SA 3.0", "Korean_cuisine-Jeju_Island-Bingtteok-01.jpg"),
+  'buckwheat-tea': _product("buckwheat-tea", "유리 주전자에서 찻잔으로 따르는 볶은 메밀차", "City Foodsters", "CC BY 2.0", "Toasted_buckwheat_tea.jpg"),
+  'dried-okdom': _product("dried-okdom", "제주에서 반건조 생선을 노릇하게 구워 낸 접시", "Korea.net(해외문화홍보원)", "CC BY-SA 2.0", "KOCIS_Trip_to_Jeju_Island_and_Seoul_(6279277436).jpg"),
+  'okdom-guk': _product("okdom-guk", "해초와 채소를 넣어 맑게 끓인 생선국과 밥", "Kars Alfrink", "CC BY 2.0", "Sliced_fish_soup,_Pek_Kio_Market_%26_Food_Centre_(25065937730).jpg"),
+  'jinpi-tea': _product("jinpi-tea", "진피차를 끓이는 말린 귤껍질(진피)", "Fumikas Sagisavas", "CC0", "Tangerine_peels.jpg"),
+  'tangerine-chip': _product("tangerine-chip", "얇게 썰어 말린 주황빛 감귤류 조각", "Fumikas Sagisavas", "CC0", "Zhejiang_Jiaxing_dried_orange_slices.jpg"),
+  'tangerine-chocolate': _product("tangerine-chocolate", "초콜릿을 입힌 오렌지 껍질 과자(오랑제트)의 단면", "GF38storic", "CC BY-SA 4.0", "Krugette_(orangette)_du_chocolatier_Bonnat.jpg"),
+  'hallabong-syrup': _product("hallabong-syrup", "작은 그릇에 담은 유자청과 그 청을 탄 차 한 잔", "국립국어원", "CC BY-SA 2.0 KR", "Yujacha.jpg"),
+  'hallabong-juice': _product("hallabong-juice", "유리잔에 따르는 주황빛 감귤 주스", "미국 농무부", "퍼블릭 도메인", "Orange_juice_1_edit1.jpg"),
+  'galchi-jorim': _product("galchi-jorim", "무쇠 냄비에 갈치·감자·고추를 넣고 졸인 갈치조림", "세미짱", "CC BY 4.0", "Galchi-jorim.jpg"),
+  'matcha-latte': _product("matcha-latte", "나무 탁자 위 검은 잔에 나뭇잎 모양 라테 아트를 올린 말차 라테", "Irvan Ary Maulana", "CC BY-SA 4.0", "Matcha_tea_latte_with_rosetta_latte_art.jpg"),
+  'green-tea-roll': _product("green-tea-roll", "오설록 녹차 아이스크림과 녹차 롤케이크 두 조각", "Norton Ip", "CC BY-SA 2.0", "Green_tea_ice_cream_and_tea_roll_cakes.jpg"),
+  'yellowtail-sashimi': _product("yellowtail-sashimi", "큰 접시에 붉은 뱃살과 흰 살을 두툼하게 썰어 둥글게 담은 방어회", "Choi2451", "CC BY-SA 4.0", "Bangeo-hoe_in_Daegu,_South_Korea.jpg"),
+  'black-garlic': _product("black-garlic", "통 흑마늘과 반으로 잘라 까맣게 익은 속이 보이는 흑마늘", "Jacek Halicki", "CC BY-SA 4.0", "2023_Czarny_czosnek_fermentowany_(1).jpg"),
+  'garlic-pickle': _product("garlic-pickle", "간장물에 담근 통마늘 장아찌를 흰 그릇에 담은 모습", "wizdata", "CC0", "Maneul-jangajji.jpg"),
+  'bori-ppang': _product("bori-ppang", "보리 이삭과 곡물 옆에 차려 놓은 여러 가지 빵", "Peggy Greb (미국 농무부)", "퍼블릭 도메인", "Oats,_barley_and_bread.jpg"),
+  'bori-misu': _product("bori-misu", "유리 머그잔에 담은 미숫가루 음료", "국립국어원", "CC BY-SA 2.0 KR", "Misu.jpg"),
+  'cabbage-juice': _product("cabbage-juice", "와인잔에 따른 초록빛 양배추 주스", "City Foodsters", "CC BY 2.0", "Juice_Summer_cabbages,_lovage,_and_whey_(18665199953).jpg"),
+  'broccoli-soup': _product("broccoli-soup", "크림을 두르고 크루통을 올린 초록빛 브로콜리 수프", "Alpha", "CC BY-SA 2.0", "Cream_of_broccoli_soup.jpg"),
+  'cactus-juice': _product("cactus-juice", "주스를 만드는 빨강·주황·초록 백년초 열매를 시장 접시에 쌓아 둔 모습", "Tomás Castelazo", "CC BY-SA 2.5", "Prickly_pears.jpg"),
+  'cactus-chocolate': _product("cactus-chocolate", "투명한 상자에 담은 분홍빛 꽃 모양 초콜릿", "Hortensja Bukietowa", "CC0", "Rubychocolate3.JPG"),
+  'shiitake-dried': _product("shiitake-dried", "갓 표면이 꽃무늬처럼 하얗게 갈라진 말린 표고(화고)", "Fumikas Sagisavas", "CC0", "Large_basswood_white_shiitake_mushroom_(1).jpg"),
+  'shiitake-powder': _product("shiitake-powder", "말린 버섯을 방금 곱게 간 가루와 계량 숟가락", "Alex Ex", "CC BY-SA 4.0", "Mushroom_powder,_Boletus_edulis,_dried_and_freshly_ground.jpg"),
+  'gosari-yukgaejang': _product("gosari-yukgaejang", "고사리가 듬뿍 든 육개장과 밥·반찬 한 상", "HEEYON KIM", "CC BY 2.0", "%EC%9C%A1%EA%B0%9C%EC%9E%A5.jpg"),
+};
+
+/// 첫 화면 배경 사진(귤나무에 달린 온주밀감, 퍼블릭 도메인).
+const heroPhoto = Photo(
+  path: '/photos/hero/tangerine-tree.jpg',
+  alt: '',
+  author: 'Batholith',
+  license: '퍼블릭 도메인',
+  page: '${_commons}Citrus_unshiu_20101127_b.jpg',
+);

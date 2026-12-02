@@ -1,11 +1,6 @@
-/// 서비스 이름과 화면 문구. 수강생이 자기 서비스로 바꿀 때 여기만 고치면 됩니다.
+/// 서비스 이름. 화면 문구는 언어마다 달라서 i18n.dart 의 brand 에 있고,
+/// 여기에는 언어를 고르기 전(앱 제목 등)에 쓰는 기본 이름만 둡니다. 웹의 brand.ts 와 같습니다.
 class Brand {
-  static const String name = '제주 한 바퀴';
-  static const String greeting = '어디로 한 바퀴 돌까요?';
-  static const String searchHint = '가고 싶은 곳, 하고 싶은 것을 검색해 보세요';
-  static const String aiCardTitle = 'AI에게 일정 맡기기';
-  static const String aiCardBody = '누구와, 며칠, 어떤 여행인지만 알려 주세요.\n하루하루 코스를 짜 드려요.';
-  static const String loginNeedTitle = '로그인이 필요해요';
-  static const String loginNeedBody = '찜하기와 일정 저장은 로그인 후에 쓸 수 있어요.\n"내 여행" 탭에서 구글로 로그인해 주세요.';
-  static const String loginNotReady = '로그인 설정이 아직 없어요';
+  static const String name = '제주 곳간';
+  static const String tagline = '지역마다 다른 제주의 맛';
 }
