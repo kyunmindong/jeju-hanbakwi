@@ -62,6 +62,7 @@ class MapScreen extends StatelessWidget {
                       PlaceCard(
                         place: guide.place!,
                         regions: guide.regions,
+                        today: guide.today,
                         onSelectSpecialty: (id) => openSpecialty(context, id),
                         onClose: guide.closePlace,
                         t: t,

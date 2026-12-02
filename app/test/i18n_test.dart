@@ -35,7 +35,7 @@ void main() {
     expect(shortName('오메기떡'), '오메기떡');
   });
 
-  test('네 언어 모두 서버의 분류 · 장소 종류를 번역해 둔다', () {
+  test('네 언어 모두 서버의 분류 · 장소 종류 · 가는 방법 · 자라는 까닭을 번역해 둔다', () {
     for (final lang in Lang.values) {
       final t = messagesOf(lang);
       for (final c in categories) {
@@ -43,6 +43,12 @@ void main() {
       }
       for (final k in placeKinds) {
         expect(t.kinds.containsKey(k), isTrue, reason: '${lang.code} 종류 $k');
+      }
+      for (final m in travelModes) {
+        expect(t.travel.modes.containsKey(m), isTrue, reason: '${lang.code} 가는 방법 $m');
+      }
+      for (final f in envFactors) {
+        expect(t.life.factors.containsKey(f), isTrue, reason: '${lang.code} 자라는 까닭 $f');
       }
       expect(t.brand.name, isNotEmpty);
     }

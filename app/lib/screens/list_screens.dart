@@ -1,4 +1,4 @@
-// 목록 탭 세 개: 이달의 제철 · 모든 특산물 · 만날 수 있는 곳.
+// 목록 탭 세 개: 이달의 제철(+축제 달력) · 모든 특산물 · 만날 수 있는 곳.
 // 특산물을 누르면 상세로, 장소를 누르면 지도 탭에서 그 핀을 고릅니다. (웹의 SeasonBand · AllSpecialties · AllPlaces)
 // Flutter 3.47 부터 material_ui 로 옮기라는 안내가 나오지만, 수업의 이전 Flutter 에서도 돌도록 그대로 씁니다.
 // ignore: deprecated_member_use
@@ -7,30 +7,35 @@ import 'package:flutter/material.dart';
 import '../app_scope.dart';
 import '../guide.dart';
 import '../theme.dart';
+import '../travel.dart';
+import '../widgets/festival_calendar.dart';
 import '../widgets/guide_parts.dart';
 import '../widgets/season_tag.dart';
 import '../widgets/state_views.dart';
+import '../widgets/travel_parts.dart';
 import 'navigation.dart';
 
-/// "이달의 제철" — 현무암색 바탕. 이번 달에 나는 특산물(일 년 내내 나는 것은 빼고)을 보여 줍니다.
+/// "이달의 제철" — 현무암색 바탕. 이번 달에 나는 특산물(일 년 내내 나는 것은 빼고)을 보여 주고,
+/// 그 아래 밝은 바탕에 축제 달력을 둡니다. (웹은 제철 띠 바로 아래에 축제 달력이 있습니다)
 class SeasonScreen extends StatelessWidget {
   const SeasonScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final guide = AppScope.of(context).guide;
+    final scope = AppScope.of(context);
+    final guide = scope.guide;
     return ListenableBuilder(
       listenable: guide,
       builder: (context, _) {
         final t = guide.t.season;
         final items = inSeason(guide.regions, guide.month);
         final faint = AppColors.sand.withValues(alpha: 0.65);
-        return ColoredBox(
-          color: AppColors.basalt,
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 28, 16, 32),
-            children: [
-              CenteredBody(
+        return ListView(
+          children: [
+            Container(
+              color: AppColors.basalt,
+              padding: const EdgeInsets.fromLTRB(16, 28, 16, 32),
+              child: CenteredBody(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -78,8 +83,21 @@ class SeasonScreen extends StatelessWidget {
                   ],
                 ),
               ),
-            ],
-          ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 32, 16, 32),
+              child: CenteredBody(
+                child: FestivalCalendar(
+                  events: scope.events,
+                  regions: guide.regions,
+                  today: guide.today,
+                  lang: guide.lang,
+                  onSelectSpecialty: (id) => openSpecialty(context, id),
+                  onShowOnMap: (regionId, placeId) => showRegionOnMap(context, regionId, placeId),
+                ),
+              ),
+            ),
+          ],
         );
       },
     );
@@ -156,7 +174,7 @@ class AllSpecialtiesScreen extends StatelessWidget {
   }
 }
 
-/// 만날 수 있는 곳 전체 목록. 범례와 같은 종류 거르기를 쓰고, 누르면 지도에서 그 핀을 고릅니다.
+/// 만날 수 있는 곳 전체 목록. 범례와 같은 종류 거르기와 "차 없이 갈 수 있는 곳만" 거르기를 쓰고, 누르면 지도에서 그 핀을 고릅니다.
 class PlacesScreen extends StatelessWidget {
   const PlacesScreen({super.key});
 
@@ -167,7 +185,7 @@ class PlacesScreen extends StatelessWidget {
       listenable: guide,
       builder: (context, _) {
         final t = guide.t;
-        final shown = placesOfKind(guide.places, guide.kind);
+        final shown = placesWithoutCar(placesOfKind(guide.places, guide.kind), guide.carFreeOnly);
         return ListView(
           padding: const EdgeInsets.fromLTRB(16, 28, 16, 32),
           children: [
@@ -178,7 +196,15 @@ class PlacesScreen extends StatelessWidget {
                   SectionHeader(title: t.placesTitle, trailing: t.placesCount(shown.length)),
                   const SizedBox(height: 14),
                   MapLegend(kind: guide.kind, onToggle: guide.toggleKind, t: t),
-                  const SizedBox(height: 6),
+                  CheckboxListTile(
+                    value: guide.carFreeOnly,
+                    onChanged: (_) => guide.toggleCarFree(),
+                    title: Text(t.travel.carFreeOnly, style: const TextStyle(fontSize: 14)),
+                    controlAffinity: ListTileControlAffinity.leading,
+                    contentPadding: EdgeInsets.zero,
+                    dense: true,
+                    activeColor: AppColors.secondary,
+                  ),
                   for (final p in shown)
                     InkWell(
                       onTap: () => showPlaceOnMap(context, p.id),
@@ -205,6 +231,8 @@ class PlacesScreen extends StatelessWidget {
                               p.specialtyIds.map((id) => specialtyName(guide.regions, id)).join(' · '),
                               style: const TextStyle(fontSize: 12, color: AppColors.secondary),
                             ),
+                            const SizedBox(height: 8),
+                            PlaceAccessView(place: p, today: guide.today, t: t, compact: true),
                           ],
                         ),
                       ),

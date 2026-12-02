@@ -8,6 +8,7 @@ import '../i18n.dart';
 import '../models/gotgan.dart';
 import '../theme.dart';
 import 'season_tag.dart';
+import 'travel_parts.dart';
 import 'state_views.dart';
 
 /// 지도 핀 범례 겸 거르기. 종류를 누르면 그 종류의 핀만 보이고, 다시 누르면 전부 보입니다.
@@ -84,12 +85,14 @@ class PlaceCard extends StatelessWidget {
     super.key,
     required this.place,
     required this.regions,
+    required this.today,
     required this.onSelectSpecialty,
     required this.onClose,
     required this.t,
   });
   final Place place;
   final List<Region> regions;
+  final DateTime today; // 오일장 다음 장날을 셀 기준 날
   final ValueChanged<String> onSelectSpecialty;
   final VoidCallback onClose;
   final Messages t;
@@ -162,6 +165,7 @@ class PlaceCard extends StatelessWidget {
                 ),
             ],
           ),
+          PlaceAccessView(place: place, today: today, t: t),
         ],
       ),
     );
@@ -321,6 +325,9 @@ class RegionPanel extends StatelessWidget {
           ),
           const Divider(),
         ],
+        // 왜 여기서 잘 자랄까(바람 · 흙 · 바다 · 지형) · 해녀 · 오일장 같은 마을 이야기
+        const SizedBox(height: 24),
+        RegionLifeView(region: r, t: t),
       ],
     );
   }

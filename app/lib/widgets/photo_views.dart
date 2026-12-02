@@ -1,14 +1,13 @@
 // Flutter 3.47 부터 material_ui 로 옮기라는 안내가 나오지만, 수업의 이전 Flutter 에서도 돌도록 그대로 씁니다.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../config.dart';
 import '../i18n.dart';
 import '../models/gotgan.dart';
 import '../photos.dart';
 import '../theme.dart';
+import 'links.dart';
 
 /// 사진이 없을 때 쓰는 대체 그림: 분류별 색 바탕 + 가운데 아이콘. 남의 사진을 쓰지 않으려고 직접 그린 그림만 씁니다.
 class ProductArt extends StatelessWidget {
@@ -73,7 +72,7 @@ class PhotoCredit extends StatelessWidget {
     final t = messagesOf(lang);
     final style = TextStyle(fontSize: 11, color: color);
     return InkWell(
-      onTap: () => _open(context, photo.page),
+      onTap: () => openExternal(photo.page),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),
         child: Text.rich(
@@ -88,12 +87,6 @@ class PhotoCredit extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  static Future<void> _open(BuildContext context, String url) async {
-    final ok = await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication).catchError((_) => false);
-    // 브라우저를 열 수 없는 기기(테스트 등)에서는 주소를 복사해 두어 직접 열 수 있게 합니다.
-    if (!ok) await Clipboard.setData(ClipboardData(text: url));
   }
 }
 

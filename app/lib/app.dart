@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'api/api_client.dart';
 import 'app_scope.dart';
 import 'brand.dart';
+import 'controllers/events_controller.dart';
 import 'controllers/guide_controller.dart';
 import 'i18n.dart';
 import 'screens/home_shell.dart';
@@ -25,10 +26,22 @@ class JejuApp extends StatefulWidget {
 class _JejuAppState extends State<JejuApp> {
   late final ShellController _shell = ShellController();
   late final GuideController _guide = GuideController(api: widget.api, lang: widget.lang)..load();
+  late final EventsController _events = EventsController(api: widget.api, lang: widget.lang)..load();
+
+  @override
+  void initState() {
+    super.initState();
+    // 언어는 머리말에서 GuideController 로 바꿉니다. 축제 달력도 같은 언어로 따라 바꿔 받습니다.
+    _guide.addListener(_followLang);
+  }
+
+  void _followLang() => _events.setLang(_guide.lang);
 
   @override
   void dispose() {
+    _guide.removeListener(_followLang);
     _guide.dispose();
+    _events.dispose();
     _shell.dispose();
     super.dispose();
   }
@@ -38,6 +51,7 @@ class _JejuAppState extends State<JejuApp> {
     return AppScope(
       api: widget.api,
       guide: _guide,
+      events: _events,
       shell: _shell,
       child: MaterialApp(
         title: Brand.name,

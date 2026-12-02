@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jeju_hanbakwi/app.dart';
 import 'package:jeju_hanbakwi/screens/specialty_detail_screen.dart';
+import 'package:jeju_hanbakwi/widgets/festival_calendar.dart';
 
 import 'support.dart';
 
@@ -85,6 +86,88 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('1곳'), findsOneWidget);
     expect(find.text('동문재래시장'), findsNothing);
+  });
+
+  Future<void> tapVisible(WidgetTester tester, Finder f) async {
+    await tester.scrollUntilVisible(f, 200);
+    await tester.ensureVisible(f);
+    await tester.pumpAndSettle();
+    await tester.tap(f);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('제철·축제 탭: 4월을 고르면 축제 카드(날짜 · 장소 · 체험 · 공식 링크 · 확인한 날)', (tester) async {
+    await pumpApp(tester, FakeApi());
+    await tester.tap(find.text('제철·축제'));
+    await tester.pumpAndSettle();
+
+    final april = find.descendant(of: find.byType(FestivalCalendar), matching: find.text('4월'));
+    await tapVisible(tester, april);
+    await tester.scrollUntilVisible(find.text('귤꽃 축제'), 200);
+    expect(find.text('4월의 축제'), findsOneWidget);
+    expect(find.text('확인한 최근 일정: 2026 · 4월 18일 (토) – 4월 19일 (일)'), findsOneWidget);
+    expect(find.text('체험 있음'), findsOneWidget);
+    expect(find.text('구경·맛보기'), findsOneWidget); // 체험 없는 축제
+    expect(find.text('날짜를 확인하지 못했어요'), findsOneWidget);
+    expect(find.text('공식 홈페이지'), findsOneWidget); // 공식 주소가 없는 축제는 출처만
+    expect(find.text('일정 출처'), findsNWidgets(2));
+    expect(find.text('2026-12-02 확인'), findsNWidgets(2));
+  });
+
+  testWidgets('축제의 "지도에서 보기" → 지도 탭에서 그 지역 설명과 장소의 가는 길', (tester) async {
+    await pumpApp(tester, FakeApi());
+    await tester.tap(find.text('제철·축제'));
+    await tester.pumpAndSettle();
+    await tapVisible(tester, find.descendant(of: find.byType(FestivalCalendar), matching: find.text('4월')));
+    await tapVisible(tester, find.text('지도에서 보기').first);
+
+    expect(find.text('귤밭 안의 카페'), findsOneWidget); // 장소 안내 카드
+    expect(find.text('가는 길'), findsOneWidget);
+    expect(find.text('버스가 드물어 차로 가는 편이 좋아요'), findsOneWidget);
+    // 지역 설명: 왜 여기서 잘 자랄까 · 마을 이야기
+    await tester.scrollUntilVisible(find.text('해녀의 마을'), 300);
+    expect(find.text('왜 여기서 잘 자랄까'), findsOneWidget);
+    expect(find.text('한라산이 북풍을 막아 따뜻해요'), findsOneWidget);
+  });
+
+  testWidgets('만날 곳 탭: 차 없이 갈 수 있는 곳만 · 가는 방법과 장날', (tester) async {
+    await pumpApp(tester, FakeApi());
+    await tester.tap(find.text('만날 곳'));
+    await tester.pumpAndSettle();
+    expect(find.text('3곳'), findsOneWidget);
+    expect(find.text('걸어서'), findsOneWidget);
+    expect(find.textContaining('2·7일장'), findsOneWidget);
+
+    await tester.tap(find.text('차 없이 갈 수 있는 곳만'));
+    await tester.pumpAndSettle();
+    expect(find.text('1곳'), findsOneWidget);
+    expect(find.text('귤밭 카페'), findsNothing);
+  });
+
+  testWidgets('축제만 못 받아도 지도는 그대로, 달력 자리에 다시 시도', (tester) async {
+    final api = FakeApi(failEvents: true);
+    await pumpApp(tester, api);
+    expect(find.text('지도로 보는 특산물'), findsOneWidget);
+    await tester.tap(find.text('제철·축제'));
+    await tester.pumpAndSettle();
+
+    final retry = find.descendant(of: find.byType(FestivalCalendar), matching: find.text('다시 시도'));
+    api.failEvents = false;
+    await tapVisible(tester, retry);
+    await tapVisible(tester, find.descendant(of: find.byType(FestivalCalendar), matching: find.text('4월')));
+    await tester.scrollUntilVisible(find.text('귤꽃 축제'), 200);
+    expect(find.text('귤꽃 축제'), findsOneWidget);
+  });
+
+  testWidgets('언어를 바꾸면 축제 달력도 그 언어로 다시 받는다', (tester) async {
+    final api = FakeApi();
+    await pumpApp(tester, api);
+    await tester.tap(find.text('한국어'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('日本語').last);
+    await tester.pumpAndSettle();
+    expect(api.eventCalls.last.code, 'ja');
+    expect(find.text('旬・祭り'), findsOneWidget);
   });
 
   testWidgets('언어를 English 로 바꾸면 메뉴와 내용이 영어로', (tester) async {

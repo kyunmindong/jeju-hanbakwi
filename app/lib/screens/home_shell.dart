@@ -10,7 +10,7 @@ import '../widgets/state_views.dart';
 import 'list_screens.dart';
 import 'map_screen.dart';
 
-/// 머리말(서비스 이름 · 언어 고르기)과 하단 탭 4개(지도 · 제철 · 모든 특산물 · 만날 곳)를 담는 틀.
+/// 머리말(서비스 이름 · 언어 고르기)과 하단 탭 4개(지도 · 제철·축제 · 모든 특산물 · 만날 곳)를 담는 틀.
 /// 탭은 웹 머리말의 메뉴와 같은 차례입니다.
 class HomeShell extends StatelessWidget {
   const HomeShell({super.key});
@@ -39,7 +39,7 @@ class HomeShell extends StatelessWidget {
               };
         final tabs = [
           (icon: Icons.map_outlined, selected: Icons.map, label: t.nav.map),
-          (icon: Icons.wb_sunny_outlined, selected: Icons.wb_sunny, label: t.nav.season),
+          (icon: Icons.wb_sunny_outlined, selected: Icons.wb_sunny, label: t.nav.seasonTab),
           (icon: Icons.format_list_bulleted, selected: Icons.format_list_bulleted, label: t.nav.all),
           (icon: Icons.storefront_outlined, selected: Icons.storefront, label: t.nav.places),
         ];

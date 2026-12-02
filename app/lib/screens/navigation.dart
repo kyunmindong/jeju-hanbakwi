@@ -15,9 +15,19 @@ void openSpecialty(BuildContext context, String id) {
 
 /// 장소를 지도에서 보여 줍니다: 지도 탭으로 옮기고, 그 장소를 고르고, 지도가 보이게 화면을 올립니다.
 void showPlaceOnMap(BuildContext context, String placeId) {
+  AppScope.of(context).guide.showPlace(placeId);
+  _goToMap(context);
+}
+
+/// 축제 달력의 "지도에서 보기": 축제가 열리는 지역을 고르고(장소가 있으면 그 핀도) 지도로 갑니다.
+void showRegionOnMap(BuildContext context, String regionId, String? placeId) {
+  AppScope.of(context).guide.showOnMap(regionId, placeId);
+  _goToMap(context);
+}
+
+void _goToMap(BuildContext context) {
   final scope = AppScope.of(context);
-  scope.guide.showPlace(placeId);
-  scope.shell.goTab(0);
+  scope.shell.goTab(ShellController.mapTab);
   Navigator.of(context).popUntil((route) => route.isFirst);
   // 탭이 바뀌어 지도 화면이 그려진 다음에 옮겨야 지도의 자리를 알 수 있습니다.
   WidgetsBinding.instance.addPostFrameCallback((_) {

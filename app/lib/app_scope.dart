@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 
 import 'api/api_client.dart';
+import 'controllers/events_controller.dart';
 import 'controllers/guide_controller.dart';
 
 /// 하단 탭 이동을 맡는 작은 컨트롤러. (다른 탭에서 "지도에서 보기"를 누르면 지도 탭으로 옮기려고)
@@ -18,13 +19,21 @@ class ShellController extends ChangeNotifier {
   }
 }
 
-/// 화면 어디서든 api · 특산물 안내 상태 · 탭 컨트롤러를 꺼내 쓰게 해 주는 통로.
+/// 화면 어디서든 api · 특산물 안내 상태 · 축제 달력 상태 · 탭 컨트롤러를 꺼내 쓰게 해 주는 통로.
 /// (provider 같은 패키지 없이 Flutter 기본 InheritedWidget 만 씁니다.)
 class AppScope extends InheritedWidget {
-  const AppScope({super.key, required this.api, required this.guide, required this.shell, required super.child});
+  const AppScope({
+    super.key,
+    required this.api,
+    required this.guide,
+    required this.events,
+    required this.shell,
+    required super.child,
+  });
 
   final ApiClient api;
   final GuideController guide;
+  final EventsController events;
   final ShellController shell;
 
   static AppScope of(BuildContext context) {
