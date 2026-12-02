@@ -74,6 +74,19 @@ void main() {
     expect(find.byType(SpecialtyDetailScreen), findsNothing);
     expect(find.text('귤밭 안의 카페'), findsOneWidget); // 장소 안내 카드
     expect(find.text('만날 수 있는 특산물'), findsOneWidget);
+    // 카카오맵 링크가 없는 장소(옛 서버)는 버튼을 숨김
+    expect(find.text('카카오맵에서 보기'), findsNothing);
+  });
+
+  testWidgets('장소 안내 카드: 카카오맵 링크가 있으면 "카카오맵에서 보기" 버튼', (tester) async {
+    await pumpApp(tester, FakeApi());
+    await tester.tap(find.text('만날 곳'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('동문재래시장'));
+    await tester.pumpAndSettle();
+    expect(find.text('제주에서 가장 오래된 상설 시장'), findsWidgets);
+    await tester.scrollUntilVisible(find.text('카카오맵에서 보기'), 200);
+    expect(find.text('카카오맵에서 보기'), findsOneWidget);
   });
 
   testWidgets('만날 곳 탭: 종류 거르기', (tester) async {

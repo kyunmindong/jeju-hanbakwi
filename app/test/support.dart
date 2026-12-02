@@ -107,6 +107,7 @@ List<Map<String, dynamic>> placesJson() => [
         'walk_tip': '산지천을 따라 바다까지 걸어요',
         'olle': ['17', '18'],
         'market_days': [2, 7],
+        'map_url': 'https://map.kakao.com/link/search/%EB%8F%99%EB%AC%B8',
       },
       {
         'id': 'namwon-cafe',
