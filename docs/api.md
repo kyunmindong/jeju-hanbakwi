@@ -203,7 +203,7 @@
 
 - 응답 모양은 언어와 상관없이 같습니다. 글(이름 · 소개 · 역사 · 성분 · 특산품 · 체험 이름과 시간 · 지역의 `city` · 장소의 `area`)만 그 언어로 바뀝니다.
 - `id`, `category`, `kind`, `season_months`, 숫자(가격 · 공공데이터 · 지도 자리)는 바뀌지 않습니다. `category`, `kind` 는 화면이 언어에 맞게 보여 줍니다.
-- 같은 까닭으로 장소의 `modes` · `olle` · `market_days`, 지역 `environment` 의 `factor`, 축제의 `months` · 날짜 · 링크도 바뀌지 않습니다.
+- 같은 까닭으로 장소의 `modes` · `olle` · `market_days` · `map_url`, 지역 `environment` 의 `factor`, 축제의 `months` · 날짜 · 링크도 바뀌지 않습니다.
 - 번역이 없는 글은 한국어로 옵니다. 목록에 없는 `lang`(예: `fr`)은 `422`.
 - 번역은 DB 의 `translations` 칸(jsonb)에 있고, 원본은 `web/src/lib/content/{en,ja,zh}.json` 입니다.
 
@@ -273,7 +273,8 @@
   "how_to_get": "버스 정류장 '동문시장'에서 내리면 바로예요.",
   "walk_tip": "산지천을 따라 걸으면 흑돼지 거리까지 10분쯤이에요.",
   "olle": ["17", "18"],
-  "market_days": []
+  "market_days": [],
+  "map_url": "https://map.kakao.com/link/search/제주%20동문재래시장"
 }
 ```
 
@@ -285,6 +286,7 @@
 - `olle`: 근처를 지나는 제주올레 코스 번호(예: `"1-1"`). 없으면 `[]`.
 - `market_days`: 오일장이면 장이 서는 날의 끝자리(예: `[2, 7]` → 2·7·12·17·22·27일). 오일장이 아니면 `[]`.
 - 버스 노선·시간은 바뀔 수 있어, 정류장 이름과 큰 줄기만 적고 화면에 "방문 전 확인" 안내를 함께 보여 줍니다.
+- `map_url`: 카카오맵에서 이 장소를 찾는 링크(`https://map.kakao.com/link/search/검색어`). 우리 지도는 그림이라 정확한 좌표가 없어, 카카오맵 검색 첫 결과가 그 장소인 검색어를 사람이 확인해 넣었습니다. 없으면 `""`(화면은 버튼을 숨김).
 
 ### Event (축제)
 
