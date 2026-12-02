@@ -55,7 +55,7 @@ const placeRows = PLACES.map((p, i) => [
   text(p.id), num(i + 1), text(p.name), text(p.kind), text(p.area), text(p.description),
   textArray(p.specialtyIds), num(p.at[0]), num(p.at[1]),
   textArray(p.access.modes), bool(p.access.carFree), text(p.access.howToGet), text(p.access.walkTip),
-  textArray(p.access.olle), intArray(p.access.marketDays), json(translations("places", p.id)),
+  textArray(p.access.olle), intArray(p.access.marketDays), text(p.mapUrl), json(translations("places", p.id)),
 ]);
 
 const eventRows = EVENTS.map((e, i) => [
@@ -74,7 +74,7 @@ ${upsert("regions", ["id", "sort_order", "name", "city", "summary", "angles", "c
 
 ${upsert("specialties", ["id", "region_id", "sort_order", "name", "category", "feel", "season_months", "story", "history", "nutrients", "products", "experiences", "translations"], specialtyRows)}
 
-${upsert("places", ["id", "sort_order", "name", "kind", "area", "description", "specialty_ids", "map_angle", "map_distance", "modes", "car_free", "how_to_get", "walk_tip", "olle", "market_days", "translations"], placeRows)}
+${upsert("places", ["id", "sort_order", "name", "kind", "area", "description", "specialty_ids", "map_angle", "map_distance", "modes", "car_free", "how_to_get", "walk_tip", "olle", "market_days", "map_url", "translations"], placeRows)}
 
 ${upsert("events", ["id", "sort_order", "name", "months", "region_id", "place_id", "venue", "summary", "specialty_ids", "has_experience", "experience", "schedule", "last_start", "last_end", "official_url", "source_url", "checked_on", "translations"], eventRows)}
 `;

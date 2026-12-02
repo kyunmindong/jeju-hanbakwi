@@ -76,7 +76,8 @@ export type Messages = {
     pinNote: string;
     feelAria: string;
   };
-  place: { close: string; specialties: string };
+  /** kakaoMap: 카카오맵에서 이 장소를 여는 링크 이름 (newTab: 화면 읽기용 "새 창") */
+  place: { close: string; specialties: string; kakaoMap: string; newTab: string };
   all: { title: string; count: (n: number) => string };
   places: { title: string; count: (n: number) => string; note: string };
   categories: Record<Category, string>;
@@ -209,7 +210,7 @@ export const MESSAGES: Record<Lang, Messages> = {
       pinNote: "핀 위치는 그림 지도 위 대략적인 자리예요. 영업 여부는 방문 전에 확인하세요.",
       feelAria: "맛과 느낌",
     },
-    place: { close: "장소 안내 닫기", specialties: "만날 수 있는 특산물" },
+    place: { close: "장소 안내 닫기", specialties: "만날 수 있는 특산물", kakaoMap: "카카오맵에서 보기", newTab: "새 창에서 열려요" },
     all: { title: "모든 특산물", count: (n) => `${n}가지` },
     places: { title: "만날 수 있는 곳", count: (n) => `${n}곳`, note: "이름난 시장·식당가·카페·박물관만 골랐어요. 영업 시간과 휴무는 방문 전에 확인하세요." },
     categories: { 과일: "과일", 채소: "채소", 곡물: "곡물", 수산물: "수산물", 축산물: "축산물", 임산물: "임산물", 차: "차", "전통 음식": "전통 음식" },
@@ -334,7 +335,7 @@ export const MESSAGES: Record<Lang, Messages> = {
       pinNote: "Pins mark approximate spots on an illustrated map. Please check opening hours before you visit.",
       feelAria: "Taste and texture",
     },
-    place: { close: "Close place info", specialties: "Specialties here" },
+    place: { close: "Close place info", specialties: "Specialties here", kakaoMap: "Open in Kakao Map", newTab: "opens in a new tab" },
     all: { title: "All specialties", count: (n) => `${n}` },
     places: { title: "Where to try them", count: (n) => `${n} places`, note: "Only well-known markets, food streets, cafés and museums. Please check opening hours and closing days before you visit." },
     categories: { 과일: "Fruit", 채소: "Vegetables", 곡물: "Grains", 수산물: "Seafood", 축산물: "Meat", 임산물: "Forest produce", 차: "Tea", "전통 음식": "Traditional food" },
@@ -459,7 +460,7 @@ export const MESSAGES: Record<Lang, Messages> = {
       pinNote: "ピンの位置はイラスト地図上のおおよその場所です。営業状況は訪問前にご確認ください。",
       feelAria: "味と食感",
     },
-    place: { close: "場所の案内を閉じる", specialties: "ここで出会える特産品" },
+    place: { close: "場所の案内を閉じる", specialties: "ここで出会える特産品", kakaoMap: "カカオマップで見る", newTab: "新しいタブで開きます" },
     all: { title: "すべての特産品", count: (n) => `${n}種` },
     places: { title: "出会える場所", count: (n) => `${n}か所`, note: "有名な市場・飲食店街・カフェ・博物館だけを選びました。営業時間と定休日は訪問前にご確認ください。" },
     categories: { 과일: "果物", 채소: "野菜", 곡물: "穀物", 수산물: "水産物", 축산물: "畜産物", 임산물: "林産物", 차: "お茶", "전통 음식": "伝統料理" },
@@ -584,7 +585,7 @@ export const MESSAGES: Record<Lang, Messages> = {
       pinNote: "图钉位置是插画地图上的大致位置。营业情况请在前往前确认。",
       feelAria: "味道与口感",
     },
-    place: { close: "关闭地点介绍", specialties: "这里能品尝到的特产" },
+    place: { close: "关闭地点介绍", specialties: "这里能品尝到的特产", kakaoMap: "在Kakao地图中查看", newTab: "在新标签页中打开" },
     all: { title: "全部特产", count: (n) => `${n}种` },
     places: { title: "能品尝到的地方", count: (n) => `${n}处`, note: "只挑选了知名的市场、美食街、咖啡馆和博物馆。营业时间和休息日请在前往前确认。" },
     categories: { 과일: "水果", 채소: "蔬菜", 곡물: "谷物", 수산물: "水产", 축산물: "畜产", 임산물: "林产", 차: "茶", "전통 음식": "传统美食" },
