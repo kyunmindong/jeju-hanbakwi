@@ -67,6 +67,19 @@ String formatSeasonIn(List<int> months, Lang lang) {
 String licenseName(String license, Lang lang) =>
     license == '퍼블릭 도메인' ? messagesOf(lang).photoPublicDomain : license;
 
+/// 사진 저작자 중 기관 이름(과 한글로 옮겨 적은 외국 화가 이름)을 그 언어로. 사진 표는 한국어로 그대로 둡니다.
+/// 사람이 직접 올린 사진의 이름(신동혁 · 세미짱 같은 위키미디어 사용자 이름)은 본인이 쓴 이름이라 바꾸지 않습니다. (웹의 authorName 과 같음)
+const _authorNames = <String, Map<Lang, String>>{
+  '대한민국 정부(Korea.net)': {Lang.en: 'Government of the Republic of Korea (Korea.net)', Lang.ja: '大韓民国政府（Korea.net）', Lang.zh: '大韩民国政府（Korea.net）'},
+  'Korea.net(해외문화홍보원)': {Lang.en: 'Korea.net (Korean Culture and Information Service)', Lang.ja: 'Korea.net（海外文化広報院）', Lang.zh: 'Korea.net（海外文化宣传院）'},
+  '국립국어원': {Lang.en: 'National Institute of Korean Language', Lang.ja: '国立国語院', Lang.zh: '国立国语院'},
+  '미국 농무부': {Lang.en: 'U.S. Department of Agriculture', Lang.ja: 'アメリカ合衆国農務省', Lang.zh: '美国农业部'},
+  'Peggy Greb (미국 농무부)': {Lang.en: 'Peggy Greb (U.S. Department of Agriculture)', Lang.ja: 'Peggy Greb（アメリカ合衆国農務省）', Lang.zh: 'Peggy Greb（美国农业部）'},
+  '가와하라 게이가 (시볼트 수집품)': {Lang.en: 'Kawahara Keiga (Siebold Collection)', Lang.ja: '川原慶賀（シーボルト・コレクション）', Lang.zh: '川原庆贺（西博尔德收藏）'},
+};
+
+String authorName(String author, Lang lang) => _authorNames[author]?[lang] ?? author;
+
 /// 괄호 속 풀이를 뺀 짧은 이름. "Omegi-tteok (millet rice cake)" → "Omegi-tteok".
 /// 그림 지도처럼 자리가 좁은 곳에 씁니다. 한국어 이름에는 괄호가 없어 그대로입니다.
 String shortName(String name) {

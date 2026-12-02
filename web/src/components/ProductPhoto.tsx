@@ -8,7 +8,7 @@ import { ProductArt } from "./ProductArt";
 import { PRODUCT_PHOTOS } from "@/lib/photos";
 import type { Category } from "@/lib/specialties";
 import { useLang } from "@/hooks/useLang";
-import { licenseName } from "@/lib/i18n";
+import { authorName, licenseName } from "@/lib/i18n";
 
 export function ProductPhoto({ productId, category }: { productId: string; category: Category }) {
   const photo = PRODUCT_PHOTOS[productId];
@@ -30,7 +30,7 @@ export function ProductPhoto({ productId, category }: { productId: string; categ
         />
       </div>
       <figcaption className="text-[11px] text-muted">
-        {t.photo.by}: {photo.author} ·{" "}
+        {t.photo.by}: {authorName(photo.author, lang)} ·{" "}
         <a href={photo.page} target="_blank" rel="noreferrer" className="underline hover:text-primary">
           {licenseName(photo.license, lang)}
         </a>{" "}

@@ -3,7 +3,7 @@ import en from "./content/en.json";
 import ja from "./content/ja.json";
 import ko from "./content/ko.json";
 import zh from "./content/zh.json";
-import { LANGS, MESSAGES, detectLang, formatSeasonIn, formatWon, isLang, licenseName, shortName } from "./i18n";
+import { LANGS, MESSAGES, authorName, detectLang, formatSeasonIn, formatWon, isLang, licenseName, shortName } from "./i18n";
 import { HERO_PHOTO, PRODUCT_PHOTOS, SPECIALTY_PHOTOS } from "./photos";
 import { PLACES } from "./places";
 import { REGIONS } from "./specialties";
@@ -48,6 +48,20 @@ describe("언어별 표기", () => {
     const all = [HERO_PHOTO, ...Object.values(SPECIALTY_PHOTOS), ...Object.values(PRODUCT_PHOTOS)];
     for (const lang of ["en", "ja", "zh"] as const) {
       expect(all.filter((p) => /[가-힣]/.test(licenseName(p.license, lang))), lang).toEqual([]);
+    }
+  });
+
+  it("사진 저작자: 기관 이름은 그 언어로, 사람이 쓴 이름은 그대로", () => {
+    expect(authorName("미국 농무부", "en")).toBe("U.S. Department of Agriculture");
+    expect(authorName("국립국어원", "ja")).toBe("国立国語院");
+    expect(authorName("가와하라 게이가 (시볼트 수집품)", "zh")).toBe("川原庆贺（西博尔德收藏）");
+    expect(authorName("미국 농무부", "ko")).toBe("미국 농무부");
+    expect(authorName("Batholith", "en")).toBe("Batholith");
+    // 영어·일본어·중국어 화면에 한글로 남는 저작자는 본인이 쓴 위키미디어 사용자 이름뿐
+    const all = [HERO_PHOTO, ...Object.values(SPECIALTY_PHOTOS), ...Object.values(PRODUCT_PHOTOS)];
+    for (const lang of ["en", "ja", "zh"] as const) {
+      const left = new Set(all.map((p) => authorName(p.author, lang)).filter((a) => /[가-힣]/.test(a)));
+      expect([...left].sort(), lang).toEqual(["공석배", "세미짱", "신동혁"]);
     }
   });
 

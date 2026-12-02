@@ -43,6 +43,20 @@ void main() {
     }
   });
 
+  test('authorName: 기관 이름은 그 언어로, 사람이 쓴 이름은 그대로 (웹과 같은 결과)', () {
+    expect(authorName('미국 농무부', Lang.en), 'U.S. Department of Agriculture');
+    expect(authorName('국립국어원', Lang.ja), '国立国語院');
+    expect(authorName('가와하라 게이가 (시볼트 수집품)', Lang.zh), '川原庆贺（西博尔德收藏）');
+    expect(authorName('미국 농무부', Lang.ko), '미국 농무부');
+    expect(authorName('Batholith', Lang.en), 'Batholith');
+    final all = [heroPhoto, ...specialtyPhotos.values, ...productPhotos.values];
+    for (final lang in [Lang.en, Lang.ja, Lang.zh]) {
+      final left = {for (final p in all) authorName(p.author, lang)}.where((a) => RegExp('[가-힣]').hasMatch(a)).toList()
+        ..sort();
+      expect(left, ['공석배', '세미짱', '신동혁'], reason: lang.code);
+    }
+  });
+
   test('shortName: 괄호 속 풀이를 뺀다 (전각 괄호도)', () {
     expect(shortName('Omegi-tteok (millet rice cake)'), 'Omegi-tteok');
     expect(shortName('オメギトック（粟の餅）'), 'オメギトック');

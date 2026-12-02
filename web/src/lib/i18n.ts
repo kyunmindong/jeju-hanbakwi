@@ -640,6 +640,21 @@ export function licenseName(license: string, lang: Lang): string {
   return license === "퍼블릭 도메인" ? MESSAGES[lang].photo.publicDomain : license;
 }
 
+/** 사진 저작자 중 기관 이름(과 한글로 옮겨 적은 외국 화가 이름)을 그 언어로. 사진 표는 한국어로 그대로 둡니다.
+ *  사람이 직접 올린 사진의 이름(신동혁 · 세미짱 같은 위키미디어 사용자 이름)은 본인이 쓴 이름이라 바꾸지 않습니다. */
+const AUTHOR_NAMES: Record<string, Record<Exclude<Lang, "ko">, string>> = {
+  "대한민국 정부(Korea.net)": { en: "Government of the Republic of Korea (Korea.net)", ja: "大韓民国政府（Korea.net）", zh: "大韩民国政府（Korea.net）" },
+  "Korea.net(해외문화홍보원)": { en: "Korea.net (Korean Culture and Information Service)", ja: "Korea.net（海外文化広報院）", zh: "Korea.net（海外文化宣传院）" },
+  "국립국어원": { en: "National Institute of Korean Language", ja: "国立国語院", zh: "国立国语院" },
+  "미국 농무부": { en: "U.S. Department of Agriculture", ja: "アメリカ合衆国農務省", zh: "美国农业部" },
+  "Peggy Greb (미국 농무부)": { en: "Peggy Greb (U.S. Department of Agriculture)", ja: "Peggy Greb（アメリカ合衆国農務省）", zh: "Peggy Greb（美国农业部）" },
+  "가와하라 게이가 (시볼트 수집품)": { en: "Kawahara Keiga (Siebold Collection)", ja: "川原慶賀（シーボルト・コレクション）", zh: "川原庆贺（西博尔德收藏）" },
+};
+
+export function authorName(author: string, lang: Lang): string {
+  return lang === "ko" ? author : (AUTHOR_NAMES[author]?.[lang] ?? author);
+}
+
 export function formatWon(won: number, lang: Lang): string {
   return lang === "ko" ? `${won.toLocaleString("ko-KR")}원` : `₩${won.toLocaleString("en-US")}`;
 }
