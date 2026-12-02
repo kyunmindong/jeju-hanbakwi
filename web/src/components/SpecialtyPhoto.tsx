@@ -8,7 +8,7 @@ import { ProductArt } from "./ProductArt";
 import { SPECIALTY_PHOTOS } from "@/lib/photos";
 import type { Specialty } from "@/lib/specialties";
 import { useLang } from "@/hooks/useLang";
-import { licenseName } from "@/lib/i18n";
+import { authorName, licenseName } from "@/lib/i18n";
 
 export function SpecialtyPhoto({ specialty }: { specialty: Specialty }) {
   const photo = SPECIALTY_PHOTOS[specialty.id];
@@ -43,7 +43,7 @@ export function SpecialtyPhoto({ specialty }: { specialty: Specialty }) {
       </div>
       {photo && !failed && (
         <figcaption className="text-[11px] text-muted">
-          {t.photo.by}: {photo.author} ·{" "}
+          {t.photo.by}: {authorName(photo.author, lang)} ·{" "}
           <a href={photo.page} target="_blank" rel="noreferrer" className="underline hover:text-primary">
             {licenseName(photo.license, lang)}
           </a>{" "}
