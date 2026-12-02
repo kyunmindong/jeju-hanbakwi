@@ -65,7 +65,8 @@
 | GET | `/regions?lang=` | - | 제주 곳간: 지역 10곳과 지역별 특산물 (언어 선택) |
 | GET | `/specialties?lang=` | - | 제주 곳간: 특산물 목록 (분류·제철 달로 거르기, 언어 선택) |
 | GET | `/specialties/{id}?lang=` | - | 제주 곳간: 특산물 하나 (없으면 404, 언어 선택) |
-| GET | `/places?lang=` | - | 제주 곳간: 특산물을 만나는 곳 (특산물로 거르기, 언어 선택) |
+| GET | `/places?lang=` | - | 제주 곳간: 특산물을 만나는 곳 (특산물로 거르기, 가는 길 · 오일장 날, 언어 선택) |
+| GET | `/events?lang=` | - | 제주 곳간: 특산물 축제 달력 (달로 거르기, 언어 선택) |
 | GET | `/weather` | - | 제주시·서귀포시 오늘부터 4일 날씨 |
 | POST | `/agent/plan` | - | AI 일정 짜기 |
 | GET | `/me` | 필요 | 로그인한 사용자 |
@@ -191,7 +192,7 @@
 
 ### 언어 (`lang`)
 
-네 주소(`/regions`, `/specialties`, `/specialties/{id}`, `/places`) 모두 쿼리 `lang` 을 받습니다.
+다섯 주소(`/regions`, `/specialties`, `/specialties/{id}`, `/places`, `/events`) 모두 쿼리 `lang` 을 받습니다.
 
 | 값 | 언어 |
 |---|---|
@@ -202,6 +203,7 @@
 
 - 응답 모양은 언어와 상관없이 같습니다. 글(이름 · 소개 · 역사 · 성분 · 특산품 · 체험 이름과 시간 · 지역의 `city` · 장소의 `area`)만 그 언어로 바뀝니다.
 - `id`, `category`, `kind`, `season_months`, 숫자(가격 · 공공데이터 · 지도 자리)는 바뀌지 않습니다. `category`, `kind` 는 화면이 언어에 맞게 보여 줍니다.
+- 같은 까닭으로 장소의 `modes` · `olle` · `market_days`, 지역 `environment` 의 `factor`, 축제의 `months` · 날짜 · 링크도 바뀌지 않습니다.
 - 번역이 없는 글은 한국어로 옵니다. 목록에 없는 `lang`(예: `fr`)은 `422`.
 - 번역은 DB 의 `translations` 칸(jsonb)에 있고, 원본은 `web/src/lib/content/{en,ja,zh}.json` 입니다.
 
@@ -238,6 +240,13 @@
   "citrus_tons": null,
   "citrus_farms": null,
   "facilities": 70,
+  "environment": [
+    { "factor": "흙", "text": "화산재가 쌓인 가벼운 검은 흙이라 뿌리가 곧게 뻗어요." },
+    { "factor": "바다", "text": "…" }
+  ],
+  "stories": [
+    { "title": "해녀의 마을", "text": "…" }
+  ],
   "specialties": [ Specialty, ... ]
 }
 ```
@@ -245,6 +254,8 @@
 - `angles`: 그린 지도 위 구역의 각도 `[시작, 끝]`(0 = 동쪽, 90 = 남쪽). 한라산처럼 가운데 원인 구역은 `null`.
 - `citrus_tons`, `citrus_farms`: 2022년 감귤 생산량(톤)·농가 수(공공데이터). 자료가 없는 지역은 `null`.
 - `facilities`: 농산물 가공시설 수(공공데이터). 없으면 `null`.
+- `environment`: 이 지역에서 특산물이 잘 자라거나 잡히는 까닭. `factor` 는 `바람` · `흙` · `바다` · `지형` · `햇볕` · `물` 중 하나(화면이 언어에 맞게 이름과 그림을 붙임), `text` 는 설명. 없으면 `[]`.
+- `stories`: 해녀 · 오일장 · 밭담처럼 지역 생활과 이어지는 이야기 `{title, text}`. 없으면 `[]`.
 
 ### Place (만나는 곳)
 
@@ -256,12 +267,56 @@
   "area": "제주시 이도1동",
   "description": "…",
   "specialty_ids": ["omegi", "tangerine"],
-  "at": [270, 0.9]
+  "at": [270, 0.9],
+  "modes": ["버스", "도보"],
+  "car_free": true,
+  "how_to_get": "버스 정류장 '동문시장'에서 내리면 바로예요.",
+  "walk_tip": "산지천을 따라 걸으면 흑돼지 거리까지 10분쯤이에요.",
+  "olle": ["17", "18"],
+  "market_days": []
 }
 ```
 
 - `kind`: 시장 · 식당 · 카페 · 체험·전시
 - `at`: 그린 지도 위 대략적인 자리 `[섬 가운데에서 본 각도, 해안까지를 1 로 본 거리]`. 정확한 좌표가 아닙니다.
+- `modes`: 갈 수 있는 방법 — `버스` · `도보` · `배` · `차` (화면이 언어에 맞게 보여 줌). 없으면 `[]`.
+- `car_free`: 차 없이(버스·걷기·배로) 다녀오기 쉬우면 `true`. 화면의 "차 없이 갈 수 있는 곳" 거르기에 씁니다.
+- `how_to_get`: 가는 길 안내 글. `walk_tip`: 걸어서 이어 가기 좋은 길·곳. 없으면 `""`.
+- `olle`: 근처를 지나는 제주올레 코스 번호(예: `"1-1"`). 없으면 `[]`.
+- `market_days`: 오일장이면 장이 서는 날의 끝자리(예: `[2, 7]` → 2·7·12·17·22·27일). 오일장이 아니면 `[]`.
+- 버스 노선·시간은 바뀔 수 있어, 정류장 이름과 큰 줄기만 적고 화면에 "방문 전 확인" 안내를 함께 보여 줍니다.
+
+### Event (축제)
+
+```json
+{
+  "id": "bangeo-festival",
+  "name": "최남단 방어축제",
+  "months": [11],
+  "region_id": "daejeong",
+  "place_id": "moseulpo-port",
+  "venue": "모슬포항 일대",
+  "summary": "제철 대방어를 주제로 한 항구 축제예요.",
+  "specialty_ids": ["yellowtail"],
+  "has_experience": true,
+  "experience": "맨손 방어잡기 …",
+  "schedule": "해마다 11월 중순, 나흘쯤",
+  "last_start": "2025-11-20",
+  "last_end": "2025-11-23",
+  "official_url": "https://…",
+  "source_url": "https://…",
+  "checked_on": "2026-12-02"
+}
+```
+
+- `months`: 보통 열리는 달(1~12). 달력에 이 달마다 표시합니다.
+- `region_id`: 지도에서 고를 지역. `place_id`: 지도의 장소 핀과 이어지면 그 id, 없으면 `null`.
+- `specialty_ids`: 이 축제의 주제 특산물(특산물 상세로 이어짐).
+- `has_experience` · `experience`: 방문객이 해 볼 수 있는 체험이 있는지와 그 내용.
+- `schedule`: 해마다 열리는 때를 글로. `last_start` · `last_end`: 확인한 가장 최근 회차의 날짜(`YYYY-MM-DD`), 모르면 `null`.
+- `official_url`: 공식 홈페이지(없으면 주최 기관 안내 쪽). 찾지 못했으면 `""`.
+- `source_url`: 날짜를 확인한 기사·안내 쪽. 공식 홈페이지에 날짜가 없을 때 씁니다. 없으면 `""`.
+- `checked_on`: 날짜와 링크를 사람이 확인한 날. 일정이 바뀔 수 있어 화면에 함께 보여 줍니다.
 
 ### GET /regions
 
@@ -282,3 +337,9 @@
 쿼리(선택): `specialty_id`(예: `omegi`, 그 특산물을 만날 수 있는 곳만).
 
 `{ "items": [ Place, ... ] }`
+
+### GET /events
+
+쿼리(선택): `month`(1~12, 그 달에 열리는 축제만). 범위를 벗어난 `month` 는 `422`.
+
+`{ "items": [ Event, ... ] }` — 한 해의 차례(1월 → 12월)대로 옵니다.

@@ -10,6 +10,7 @@
   list_specialties(category=None, month=None) → 특산물 목록 (차례대로)
   get_specialty(specialty_id) → 특산물 하나 또는 None
   list_places(specialty_id=None) → 만나는 곳 목록 (차례대로)
+  list_events(month=None) → 축제 목록 (차례대로)
 """
 
 from functools import lru_cache
@@ -64,6 +65,12 @@ class SupabaseRepo:
         query = self.db.table("places").select("*")
         if specialty_id:
             query = query.contains("specialty_ids", [specialty_id])
+        return query.order("sort_order").execute().data
+
+    def list_events(self, month=None):
+        query = self.db.table("events").select("*")
+        if month:
+            query = query.contains("months", [month])
         return query.order("sort_order").execute().data
 
 

@@ -90,3 +90,57 @@ def test_places_and_specialty_list_follow_lang(client):
 def test_unknown_lang_is_rejected(client):
     assert client.get("/regions", params={"lang": "fr"}).status_code == 422
     assert client.get("/specialties/omegi", params={"lang": "xx"}).status_code == 422
+
+
+# ---------- 가는 길 · 지역 이야기 · 축제 달력 ----------
+
+def test_place_has_travel_info_and_old_rows_get_defaults(client):
+    dongmun, pork = client.get("/places").json()["items"]
+    assert dongmun["modes"] == ["버스", "도보"] and dongmun["car_free"] is True
+    assert dongmun["olle"] == ["17", "18"] and dongmun["market_days"] == []
+    assert dongmun["how_to_get"] == "정류장에서 걸어서 3분."
+    # 새 칸이 없는 옛 줄도 기본값으로 나갑니다(배포를 먼저 해도 화면이 죽지 않게)
+    assert (pork["modes"], pork["car_free"], pork["how_to_get"], pork["olle"], pork["market_days"]) == ([], False, "", [], [])
+
+
+def test_place_travel_text_is_translated_but_values_stay(client):
+    dongmun = client.get("/places", params={"lang": "zh"}).json()["items"][0]
+    assert dongmun["how_to_get"] == "从车站步行3分钟。" and dongmun["walk_tip"] == "沿山地川走10分钟。"
+    assert dongmun["modes"] == ["버스", "도보"] and dongmun["olle"] == ["17", "18"]
+
+
+def test_region_environment_and_stories(client):
+    city, halla = client.get("/regions").json()["items"]
+    assert city["environment"][0] == {"factor": "물", "text": "물이 빠지는 땅."}
+    assert city["stories"] == [{"title": "오일장", "text": "닷새마다 서요."}]
+    assert halla["environment"] == [] and halla["stories"] == []
+    english = client.get("/regions", params={"lang": "en"}).json()["items"][0]
+    # factor 는 화면이 그림을 고르는 값이라 그대로, 설명만 영어로
+    assert english["environment"] == [{"factor": "물", "text": "Water drains away."},
+                                      {"factor": "바다", "text": "Near the port."}]
+    assert english["stories"] == [{"title": "Five-day market", "text": "Every five days."}]
+
+
+def test_events_shape_and_dates_as_text(client):
+    items = client.get("/events").json()["items"]
+    assert [e["id"] for e in items] == ["bracken-festival", "market-day"]
+    bracken = items[0]
+    assert set(bracken) == {"id", "name", "months", "region_id", "place_id", "venue", "summary", "specialty_ids",
+                            "has_experience", "experience", "schedule", "last_start", "last_end", "official_url",
+                            "source_url", "checked_on"}
+    assert (bracken["last_start"], bracken["checked_on"]) == ("2026-04-25", "2026-12-02")
+    # DB 가 날짜를 date 로 주어도 같은 글자 모양
+    market = items[1]
+    assert market["checked_on"] == "2026-12-02" and market["last_start"] is None
+    assert market["place_id"] == "dongmun-market"
+
+
+def test_events_filter_by_month_and_translate(client):
+    assert [e["id"] for e in client.get("/events", params={"month": 12}).json()["items"]] == ["market-day"]
+    assert client.get("/events", params={"month": 7}).json()["items"] == []
+    assert client.get("/events", params={"month": 13}).status_code == 422
+    bracken = client.get("/events", params={"lang": "en", "month": 4}).json()["items"][0]
+    assert (bracken["name"], bracken["experience"], bracken["schedule"]) == ("Bracken Festival", "Pick bracken", "Every April")
+    # 번역이 없는 글 · 링크 · 날짜는 그대로
+    assert bracken["venue"] == "한라산 자락" and bracken["official_url"] == "https://example.org/bracken"
+    assert bracken["months"] == [4] and bracken["last_end"] == "2026-04-26"

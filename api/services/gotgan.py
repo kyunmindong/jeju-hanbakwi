@@ -42,7 +42,12 @@ def _merge_list(items: list[dict], tr_items, fields: tuple[str, ...]) -> list[di
 
 
 def localize_region(row: dict, lang: str) -> dict:
-    return _pick(_without_translations(row), _translation(row, lang), ("name", "city", "summary"))
+    tr = _translation(row, lang)
+    out = _pick(_without_translations(row), tr, ("name", "city", "summary"))
+    # 까닭의 factor(바람·흙…)는 화면이 그림을 고르는 값이라 그대로 두고 설명만 바꿉니다.
+    out["environment"] = _merge_list(row.get("environment") or [], tr.get("environment"), ("text",))
+    out["stories"] = _merge_list(row.get("stories") or [], tr.get("stories"), ("title", "text"))
+    return out
 
 
 def localize_specialty(row: dict, lang: str) -> dict:
@@ -66,7 +71,13 @@ def localize_specialty(row: dict, lang: str) -> dict:
 
 
 def localize_place(row: dict, lang: str) -> dict:
-    return _pick(_without_translations(row), _translation(row, lang), ("name", "area", "description"))
+    # 갈 수 있는 방법(modes) · 올레 번호 · 장날은 값이라 그대로, 안내 글만 바꿉니다.
+    return _pick(_without_translations(row), _translation(row, lang), ("name", "area", "description", "how_to_get", "walk_tip"))
+
+
+def localize_event(row: dict, lang: str) -> dict:
+    # 달 · 날짜 · 링크 · 확인한 날은 그대로, 글만 바꿉니다.
+    return _pick(_without_translations(row), _translation(row, lang), ("name", "venue", "summary", "experience", "schedule"))
 
 
 def regions_with_specialties(repo, lang: str = DEFAULT_LANG) -> list[dict]:
@@ -97,3 +108,21 @@ def to_place(row: dict) -> dict:
 
 def list_places(repo, specialty_id: str | None = None, lang: str = DEFAULT_LANG) -> list[dict]:
     return [to_place(localize_place(row, lang)) for row in repo.list_places(specialty_id=specialty_id)]
+
+
+def _iso_date(value) -> str | None:
+    """DB 의 날짜를 'YYYY-MM-DD' 글자로. (Supabase 는 글자로, 다른 DB 연결은 date 로 줄 수 있어 둘 다 받습니다)"""
+    if value is None:
+        return None
+    return value.isoformat() if hasattr(value, "isoformat") else str(value)[:10]
+
+
+def to_event(row: dict) -> dict:
+    event = {k: v for k, v in row.items() if k != "sort_order"}
+    for key in ("last_start", "last_end", "checked_on"):
+        event[key] = _iso_date(row.get(key))
+    return event
+
+
+def list_events(repo, month: int | None = None, lang: str = DEFAULT_LANG) -> list[dict]:
+    return [to_event(localize_event(row, lang)) for row in repo.list_events(month=month)]
