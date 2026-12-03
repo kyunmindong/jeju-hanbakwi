@@ -70,6 +70,32 @@ export type Messages = {
     explain: string;
     none: string;
   };
+  /** 퀴즈 탭: 재료와 음식 · 지역과 특산물 · 제철 감각 · 제주 생활 이야기 (lib/quizDeck.ts) */
+  deck: {
+    title: string;
+    body: string;
+    types: Record<"food" | "region" | "season" | "life", string>;
+    progress: (n: number, total: number) => string;
+    optionsAria: string;
+    correct: string;
+    wrong: (answer: string) => string;
+    open: (name: string) => string;
+    next: string;
+    seeResult: string;
+    roundTitle: string;
+    roundScore: (correct: number, total: number) => string;
+    totalScore: (correct: number, total: number) => string;
+    nextRound: string;
+    doneTitle: string;
+    doneBody: (correct: number, total: number) => string;
+    again: string;
+    empty: string;
+    askRegion: (region: string) => string;
+    explainRegion: (region: string, names: string[]) => string;
+    askSeason: (month: number, season: string) => string;
+    explainSeason: (name: string, range: string) => string;
+    seasons: { spring: string; summer: string; autumn: string; winter: string };
+  };
   /** 특산물 학습 안내자(챗봇). 답은 서버가 사이트 자료로만 만들고(Gemini), 퀴즈 문제는 lib/quiz.ts 가 만듭니다. */
   chat: {
     open: string;
@@ -362,6 +388,31 @@ export const MESSAGES: Record<Lang, Messages> = {
       todayMarket: "오늘 장이 서요",
       note: "버스 노선과 시간은 바뀔 수 있어요. 출발 전에 제주버스정보(bus.jeju.go.kr)에서 확인하세요.",
     },
+    deck: {
+      title: "둘러보고 알아차리기",
+      body: "외운 것을 묻기보다, 사이트를 둘러보며 \"그래서 이 지역과 이어지는구나\"를 알아차리는 퀴즈예요. 한 번에 3문제, 답을 고르면 짧은 풀이가 나와요.",
+      types: { food: "재료와 음식", region: "지역과 특산물", season: "제철 감각", life: "제주 생활 이야기" },
+      progress: (n, total) => `${n} / ${total}`,
+      optionsAria: "보기",
+      correct: "맞았어요!",
+      wrong: (answer) => `아쉬워요. 정답은 「${answer}」예요.`,
+      open: (name) => `${name} 자세히 보기`,
+      next: "다음 문제",
+      seeResult: "이번에 알게 된 것 보기",
+      roundTitle: "이번에 새로 알게 된 것",
+      roundScore: (c, n) => `${n}문제 중 ${c}개를 맞혔어요.`,
+      totalScore: (c, n) => `지금까지 ${n}문제 중 ${c}개`,
+      nextRound: "다음 3문제 풀기",
+      doneTitle: "준비한 문제를 모두 풀었어요",
+      doneBody: (c, n) => `모두 ${n}문제 중 ${c}개를 맞혔어요. 처음부터 다시 풀어 볼까요?`,
+      again: "다시 풀기",
+      empty: "지금은 문제를 만들 자료가 없어요.",
+      askRegion: (r) => `${r}에서 만날 수 있는 특산물은 무엇일까요?`,
+      explainRegion: (r, names) => `${r}에서는 ${names.join(", ")}${objectParticle(names.at(-1) ?? "")} 만날 수 있어요.`,
+      askSeason: (m, season) => `지금은 ${m}월, ${season}이에요. 이맘때 제철로 소개되는 특산물은 무엇일까요?`,
+      explainSeason: (name, range) => `${name}의 제철은 ${range}이에요.`,
+      seasons: { spring: "봄", summer: "여름", autumn: "가을", winter: "겨울" },
+    },
     chat: {
       open: "안내자에게 묻기",
       title: "학습 안내자",
@@ -573,6 +624,31 @@ export const MESSAGES: Record<Lang, Messages> = {
       nextMarket: (d) => `Next market day: ${d}`,
       todayMarket: "Market day today",
       note: "Bus routes and times can change. Check Jeju Bus Information (bus.jeju.go.kr) before you set out.",
+    },
+    deck: {
+      title: "Look around and connect",
+      body: "Not a memory test: these questions help you notice how each region and its specialties connect. Three questions at a time, with a short explanation after each answer.",
+      types: { food: "Ingredients & dishes", region: "Regions & specialties", season: "Feel the season", life: "Jeju life stories" },
+      progress: (n, total) => `${n} / ${total}`,
+      optionsAria: "Options",
+      correct: "Correct!",
+      wrong: (answer) => `Not quite. The answer is "${answer}".`,
+      open: (name) => `Open ${name}`,
+      next: "Next question",
+      seeResult: "See what you learned",
+      roundTitle: "What you just learned",
+      roundScore: (c, n) => `You got ${c} of ${n} right.`,
+      totalScore: (c, n) => `So far: ${c} of ${n}`,
+      nextRound: "Next 3 questions",
+      doneTitle: "You've finished all the questions",
+      doneBody: (c, n) => `You got ${c} of ${n} right in total. Want to start again?`,
+      again: "Start again",
+      empty: "There is no data to make questions from right now.",
+      askRegion: (r) => `Which specialty can you find in ${r}?`,
+      explainRegion: (r, names) => `In ${r} you can find ${names.join(", ")}.`,
+      askSeason: (m, season) => `It's ${EN_MONTH_FULL[m - 1]}, ${season} in Jeju. Which specialty is in season around now?`,
+      explainSeason: (name, range) => `${name} is in season ${range}.`,
+      seasons: { spring: "spring", summer: "summer", autumn: "autumn", winter: "winter" },
     },
     chat: {
       open: "Ask the guide",
@@ -786,6 +862,31 @@ export const MESSAGES: Record<Lang, Messages> = {
       todayMarket: "今日は市が立ちます",
       note: "バス路線と時刻は変わることがあります。出発前に済州バス情報(bus.jeju.go.kr)でご確認ください。",
     },
+    deck: {
+      title: "見て回って気づく",
+      body: "覚えたことを問うのではなく、サイトを見て回りながら「だからこの地域とつながるんだ」と気づくクイズです。1回3問、答えを選ぶと短い解説が出ます。",
+      types: { food: "材料と料理", region: "地域と特産品", season: "旬の感覚", life: "済州の暮らしの話" },
+      progress: (n, total) => `${n} / ${total}`,
+      optionsAria: "選択肢",
+      correct: "正解です！",
+      wrong: (answer) => `残念。正解は「${answer}」です。`,
+      open: (name) => `${name}をくわしく見る`,
+      next: "次の問題",
+      seeResult: "今回わかったことを見る",
+      roundTitle: "今回新しくわかったこと",
+      roundScore: (c, n) => `${n}問中${c}問正解しました。`,
+      totalScore: (c, n) => `これまで${n}問中${c}問`,
+      nextRound: "次の3問を解く",
+      doneTitle: "用意した問題をすべて解きました",
+      doneBody: (c, n) => `全部で${n}問中${c}問正解しました。最初からもう一度解いてみますか？`,
+      again: "もう一度解く",
+      empty: "いまは問題を作るための情報がありません。",
+      askRegion: (r) => `${r}で出会える特産品はどれでしょう？`,
+      explainRegion: (r, names) => `${r}では${names.join("、")}に出会えます。`,
+      askSeason: (m, season) => `いまは${m}月、${season}です。この時期に旬として紹介されている特産品はどれでしょう？`,
+      explainSeason: (name, range) => `${name}の旬は${range}です。`,
+      seasons: { spring: "春", summer: "夏", autumn: "秋", winter: "冬" },
+    },
     chat: {
       open: "ガイドに聞く",
       title: "学びのガイド",
@@ -997,6 +1098,31 @@ export const MESSAGES: Record<Lang, Messages> = {
       nextMarket: (d) => `下次集日 ${d}`,
       todayMarket: "今天开集",
       note: "公交线路和时间可能变动。出发前请在济州公交信息(bus.jeju.go.kr)确认。",
+    },
+    deck: {
+      title: "边看边发现",
+      body: "不是考你记住了多少，而是在浏览网站时发现\u201c原来它和这个地区是这样联系的\u201d。每次 3 题，选好答案后会有简短说明。",
+      types: { food: "食材与美食", region: "地区与特产", season: "时令感觉", life: "济州生活故事" },
+      progress: (n, total) => `${n} / ${total}`,
+      optionsAria: "选项",
+      correct: "答对了！",
+      wrong: (answer) => `差一点。正确答案是\u201c${answer}\u201d。`,
+      open: (name) => `查看${name}详情`,
+      next: "下一题",
+      seeResult: "看看这次学到了什么",
+      roundTitle: "这次新学到的",
+      roundScore: (c, n) => `${n} 题中答对了 ${c} 题。`,
+      totalScore: (c, n) => `目前 ${n} 题中答对 ${c} 题`,
+      nextRound: "再做 3 题",
+      doneTitle: "准备的题目都做完了",
+      doneBody: (c, n) => `一共 ${n} 题，答对了 ${c} 题。要从头再做一遍吗？`,
+      again: "重新开始",
+      empty: "现在没有可以出题的资料。",
+      askRegion: (r) => `在${r}可以见到哪种特产？`,
+      explainRegion: (r, names) => `在${r}可以见到${names.join("、")}。`,
+      askSeason: (m, season) => `现在是${m}月，${season}。这个时候当季的特产是哪一种？`,
+      explainSeason: (name, range) => `${name}的时令是${range}。`,
+      seasons: { spring: "春天", summer: "夏天", autumn: "秋天", winter: "冬天" },
     },
     chat: {
       open: "问问向导",
