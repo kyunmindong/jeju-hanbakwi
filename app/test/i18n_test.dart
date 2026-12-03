@@ -22,6 +22,24 @@ void main() {
     expect(messagesOf(Lang.en).learn.quiz.ask(QuizKind.season, '3'), 'Which specialty is in season in March?');
   });
 
+  test('상세 단계 제목은 종류에 맞게: 원재료는 자랄까 · 잡힐까, 음식은 이 지역 음식 · 상품', () {
+    expect(stepGroupOf('과일'), StepGroup.grown);
+    expect(stepGroupOf('수산물'), StepGroup.caught);
+    expect(stepGroupOf('축산물'), StepGroup.raised);
+    expect(stepGroupOf('전통 음식'), StepGroup.food);
+    final ko = messagesOf(Lang.ko).learn.detailSteps;
+    expect(ko[StepGroup.caught]![0], '어디서 잡힐까');
+    expect(ko[StepGroup.food]![1], '어떻게 이 지역 음식이 되었을까');
+    expect(ko[StepGroup.food]![3], '어떻게 상품으로 이어졌을까');
+    for (final lang in Lang.values) {
+      for (final g in StepGroup.values) {
+        final titles = messagesOf(lang).learn.detailSteps[g]!;
+        expect(titles.length, 4, reason: '${lang.code} $g');
+        expect(titles.every((x) => x.trim().isNotEmpty), isTrue);
+      }
+    }
+  });
+
   test('detectLang: 기기 언어로 고르고, 한·일·중이 아니면 영어', () {
     expect(detectLang(['ja-JP', 'en-US']), Lang.ja);
     expect(detectLang(['zh-Hans-CN']), Lang.zh);

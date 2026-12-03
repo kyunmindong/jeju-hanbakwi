@@ -102,6 +102,8 @@ export type Messages = {
     pending: string;
     nutrientsMore: string;
     quizLink: string;
+    /** 상세 다섯 단계 중 ①~④ 제목. 원재료(기르는 것 · 잡는 것 · 치는 것)와 음식마다 자연스러운 물음이 달라요. */
+    steps: Record<StepGroup, [string, string, string, string]>;
   };
   /** kakaoMap: 카카오맵에서 이 장소를 여는 링크 이름 (newTab: 화면 읽기용 "새 창") */
   place: { close: string; specialties: string; kakaoMap: string; newTab: string };
@@ -264,6 +266,12 @@ export const MESSAGES: Record<Lang, Messages> = {
       pending: "정보 준비 중이에요.",
       nutrientsMore: "참고: 들어 있는 성분 보기",
       quizLink: "이 특산물 퀴즈로 확인하기",
+      steps: {
+        grown: ["어디서 자랄까", "왜 거기서 잘 자랄까", "어떻게 써 왔을까", "오늘은 무엇이 될까"],
+        caught: ["어디서 잡힐까", "왜 거기서 잘 잡힐까", "어떻게 먹어 왔을까", "오늘은 무엇이 될까"],
+        raised: ["어디서 기를까", "어떻게 이 지역 특산물이 되었을까", "어떻게 먹어 왔을까", "오늘은 무엇이 될까"],
+        food: ["어느 지역 음식일까", "어떻게 이 지역 음식이 되었을까", "어떻게 먹어 왔을까", "어떻게 상품으로 이어졌을까"],
+      },
     },
     place: { close: "장소 안내 닫기", specialties: "만날 수 있는 특산물", kakaoMap: "카카오맵에서 보기", newTab: "새 창에서 열려요" },
     all: { title: "모든 특산물", count: (n) => `${n}가지` },
@@ -416,6 +424,12 @@ export const MESSAGES: Record<Lang, Messages> = {
       pending: "Information coming soon.",
       nutrientsMore: "For reference: what it contains",
       quizLink: "Check yourself with a quiz",
+      steps: {
+        grown: ["Where does it grow?", "Why does it grow well there?", "How was it used?", "What is it today?"],
+        caught: ["Where is it caught?", "Why is it caught there?", "How was it eaten?", "What is it today?"],
+        raised: ["Where is it raised?", "How did it become a local specialty?", "How was it eaten?", "What is it today?"],
+        food: ["Which region is it from?", "How did it become a local dish?", "How was it eaten?", "How did it become a product?"],
+      },
     },
     place: { close: "Close place info", specialties: "Specialties here", kakaoMap: "Open in Kakao Map", newTab: "opens in a new tab" },
     all: { title: "All specialties", count: (n) => `${n}` },
@@ -568,6 +582,12 @@ export const MESSAGES: Record<Lang, Messages> = {
       pending: "情報は準備中です。",
       nutrientsMore: "参考：含まれる成分を見る",
       quizLink: "クイズで確かめる",
+      steps: {
+        grown: ["どこで育つ？", "なぜそこでよく育つ？", "どう使ってきた？", "今は何になる？"],
+        caught: ["どこで獲れる？", "なぜそこでよく獲れる？", "どう食べてきた？", "今は何になる？"],
+        raised: ["どこで育てる？", "どうしてこの地域の特産になった？", "どう食べてきた？", "今は何になる？"],
+        food: ["どこの料理？", "どうしてこの地域の料理になった？", "どう食べてきた？", "どう商品につながった？"],
+      },
     },
     place: { close: "場所の案内を閉じる", specialties: "ここで出会える特産品", kakaoMap: "カカオマップで見る", newTab: "新しいタブで開きます" },
     all: { title: "すべての特産品", count: (n) => `${n}種` },
@@ -720,6 +740,12 @@ export const MESSAGES: Record<Lang, Messages> = {
       pending: "信息准备中。",
       nutrientsMore: "参考：查看所含成分",
       quizLink: "用测验检验一下",
+      steps: {
+        grown: ["在哪里生长？", "为什么在那里长得好？", "如何利用？", "如今变成什么？"],
+        caught: ["在哪里捕获？", "为什么在那里捕得多？", "过去怎么吃？", "如今变成什么？"],
+        raised: ["在哪里饲养？", "怎样成为当地特产？", "过去怎么吃？", "如今变成什么？"],
+        food: ["是哪里的料理？", "怎样成为当地料理？", "过去怎么吃？", "怎样变成商品？"],
+      },
     },
     place: { close: "关闭地点介绍", specialties: "这里能品尝到的特产", kakaoMap: "在Kakao地图中查看", newTab: "在新标签页中打开" },
     all: { title: "全部特产", count: (n) => `${n}种` },
@@ -813,6 +839,15 @@ export function formatSeasonIn(months: number[], lang: Lang): string {
 
 /** 괄호 속 풀이를 뺀 짧은 이름. "Omegi-tteok (millet rice cake)" → "Omegi-tteok", 「オメギトック（粟の餅）」→「オメギトック」.
  *  그림 지도처럼 자리가 좁은 곳에 씁니다. 한국어 이름에는 괄호가 없어 그대로입니다. */
+/** 상세 단계 제목을 고르는 묶음: 기르는 것 · 잡는 것 · 치는 것(가축) · 음식 */
+export type StepGroup = "grown" | "caught" | "raised" | "food";
+export function stepGroupOf(category: Category): StepGroup {
+  if (category === "수산물") return "caught";
+  if (category === "축산물") return "raised";
+  if (category === "전통 음식") return "food";
+  return "grown";
+}
+
 export function shortName(name: string): string {
   return name.replace(/\s*[（(][^)）]*[)）]/g, "").trim() || name;
 }
