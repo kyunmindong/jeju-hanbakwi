@@ -193,7 +193,8 @@ web 화면은 `lib/api.ts` 로 `/regions`·`/places` 를 불러옵니다(위 표
 | 조각 | 한 일 | 검사 | 확인 |
 |---|---|---|---|
 | 1. 서버 `/guide/chat` | `docs/api.md` 약속 → `services/gemini.py`(httpx 로 REST, 새 패키지 없음, 키는 머리글로) · `services/guide.py`(자료 정리 · 지시문 · 답 모양 · 동작 검사 · 주소별 횟수 제한 20회/5분) · `routers/guide.py` · `deps.get_llm`(키 없으면 503) | pytest **44건**(챗봇 20건: 없는 id 버림 · 동작 최대 4개 · 지시문에 자료와 규칙 · 영어 자료 · 대화 12개로 자름 · 퀴즈 고르기 전 정답 숨김 · 잘못된 요청 422 · Gemini 실패 502 · 횟수 429) | ⏳ 진짜 Gemini 호출은 키를 넣은 뒤 |
-| 2. 웹 `lib/chat.ts` · `lib/api.ts` | 서버 동작 읽기(`toGuideActions`) · 보낼 대화 고르기(퀴즈 칸 빼고 최근 12개, 글자 수 제한) · 대화 속 퀴즈(`chatQuestion`, 문제는 `lib/quiz.ts` 규칙) · 힌트용 퀴즈 정보(`quizForServer`) · 오류 종류(503/429) · `postGuideChat` | vitest **105건**(챗봇 8건) · lint · tsc · build | ⏳ 화면은 다음 조각 |
+| 2. 웹 `lib/chat.ts` · `lib/api.ts` | 서버 동작 읽기(`toGuideActions`) · 보낼 대화 고르기(퀴즈 칸 빼고 최근 12개, 글자 수 제한) · 대화 속 퀴즈(`chatQuestion`, 문제는 `lib/quiz.ts` 규칙) · 힌트용 퀴즈 정보(`quizForServer`) · 오류 종류(503/429) · `postGuideChat` | vitest **105건**(챗봇 8건) · lint · tsc · build | ✅ (순수 함수 · 가짜 fetch) |
+| 3. 웹 화면 `ChatGuide` · `hooks/useChat` | 오른쪽 아래 "안내자에게 묻기" → 대화 창(휴대폰은 아래에서 올라오는 창). AI 안내 문구 늘 표시 · 예시 질문 · 쉽게/더 자세히 · 새 대화 · 기다림/오류(503 준비 중 · 429 너무 빠름 · 실패 다시 시도). 답의 동작을 바로 적용(지역 고르기 · 상세 열기 · 장소 거르기 · 제철 달 바꾸기)하고 버튼으로 그 자리로 이동. 대화 속 퀴즈(lib/quiz.ts 문제 · 힌트 줘 / 왜 그게 정답이야? · 특산물 보러 가기 · 다음 문제). 제철 띠는 고른 달이면 "n월이 제철" + "이번 달로 돌아가기" | vitest 105 · lint · tsc · build. 로컬 크롬(1280 · 375): 키 없을 때 503 안내, 가짜 답으로 구좌 고르기 · 당근 상세 열림 · 차 없이+시장 거르기 · 3월 제철 · 퀴즈 풀이, 콘솔 오류 없음 | ⏳ 진짜 Gemini 답은 키를 넣은 뒤 |
 
 ## 일하는 순서 (기능 하나마다)
 

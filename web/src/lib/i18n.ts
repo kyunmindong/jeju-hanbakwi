@@ -57,6 +57,36 @@ export type Messages = {
     explain: string;
     none: string;
   };
+  /** 특산물 학습 안내자(챗봇). 답은 서버가 사이트 자료로만 만들고(Gemini), 퀴즈 문제는 lib/quiz.ts 가 만듭니다. */
+  chat: {
+    open: string;
+    title: string;
+    close: string;
+    intro: string;
+    /** AI 답이 틀릴 수 있다는 안내 (늘 보이게) */
+    notice: string;
+    placeholder: string;
+    send: string;
+    thinking: string;
+    reset: string;
+    examples: string[];
+    examplesAria: string;
+    levelAria: string;
+    level: Record<"easy" | "deep", string>;
+    errors: Record<"notReady" | "tooFast" | "failed", string>;
+    retry: string;
+    you: string;
+    guide: string;
+    showRegion: (name: string) => string;
+    openSpecialty: (name: string) => string;
+    openPlace: (name: string) => string;
+    /** kind: 그 언어의 장소 종류 이름(없으면 전체) */
+    filterPlaces: (kind: string | null, carFree: boolean) => string;
+    showSeason: (month: number) => string;
+    hint: string;
+    why: string;
+    quizTitle: string;
+  };
   /** publicDomain: 사진 표의 "퍼블릭 도메인"을 그 언어로 (CC 라이선스 이름은 어느 언어든 그대로) */
   photo: { by: string; commons: string; publicDomain: string };
   load: { loading: string; wait: string; errorTitle: string; errorBody: string; retry: string; emptyTitle: string; emptyBody: string };
@@ -82,6 +112,10 @@ export type Messages = {
     yearRound: string;
     month: (month: number) => string;
     rangeSep: string;
+    /** 안내자가 다른 달을 골라 보여 줄 때의 제목 · 설명 · 이번 달로 돌아가기 */
+    pickedTitle: (month: number) => string;
+    pickedBody: string;
+    backToNow: string;
   };
   detail: {
     close: string;
@@ -251,6 +285,9 @@ export const MESSAGES: Record<Lang, Messages> = {
       yearRound: "일 년 내내",
       month: (m) => `${m}월`,
       rangeSep: "~",
+      pickedTitle: (m) => `${m}월이 제철`,
+      pickedBody: "안내자가 고른 달의 제철 특산물이에요. 누르면 어디서 나고 어떻게 쓰이는지 볼 수 있어요.",
+      backToNow: "이번 달로 돌아가기",
     },
     detail: {
       close: "상세 닫기",
@@ -296,6 +333,37 @@ export const MESSAGES: Record<Lang, Messages> = {
       nextMarket: (d) => `다음 장날 ${d}`,
       todayMarket: "오늘 장이 서요",
       note: "버스 노선과 시간은 바뀔 수 있어요. 출발 전에 제주버스정보(bus.jeju.go.kr)에서 확인하세요.",
+    },
+    chat: {
+      open: "안내자에게 묻기",
+      title: "학습 안내자",
+      close: "닫기",
+      intro: "제주 특산물을 함께 찾아봐요. 지역 · 제철 · 맛으로 묻거나, 퀴즈를 내 달라고 해 보세요.",
+      notice: "이 사이트의 자료로만 답해요. AI 답이라 틀릴 수 있으니 화면의 자료로 한 번 더 확인해 주세요. 대화는 저장하지 않아요.",
+      placeholder: "궁금한 것을 적어 주세요",
+      send: "보내기",
+      thinking: "자료를 찾는 중…",
+      reset: "새 대화",
+      examples: ["겨울에 제주에서 나는 채소 알려줘", "오메기떡으로 어떤 걸 만들 수 있어?", "구좌 당근과 대정 마늘을 비교해줘", "구좌 당근에 대해 퀴즈 내줘", "차 없이 갈 수 있는 시장만 보여줘"],
+      examplesAria: "물어볼 거리",
+      levelAria: "설명 수준",
+      level: { easy: "쉽게", deep: "더 자세히" },
+      errors: {
+        notReady: "안내자가 아직 준비 중이에요. 잠시 뒤에 다시 와 주세요.",
+        tooFast: "질문이 조금 빨라요. 잠시 쉬었다가 다시 물어봐 주세요.",
+        failed: "답을 받지 못했어요. 다시 시도해 주세요.",
+      },
+      retry: "다시 시도",
+      you: "나",
+      guide: "안내자",
+      showRegion: (n) => `지도에서 ${n} 보기`,
+      openSpecialty: (n) => `${n} 자세히 보기`,
+      openPlace: (n) => `${n} 지도에서 보기`,
+      filterPlaces: (k, c) => `${c ? "차 없이 갈 수 있는 " : ""}${k ?? (c ? "곳" : "만날 수 있는 곳")} 보기`,
+      showSeason: (m) => `${m}월 제철 보기`,
+      hint: "힌트 줘",
+      why: "왜 그게 정답이야?",
+      quizTitle: "퀴즈",
     },
     life: {
       why: "왜 여기서 잘 자랄까",
@@ -412,6 +480,9 @@ export const MESSAGES: Record<Lang, Messages> = {
       yearRound: "all year",
       month: (m) => EN_MONTHS[m - 1],
       rangeSep: "–",
+      pickedTitle: (m) => `In season in ${EN_MONTH_FULL[m - 1]}`,
+      pickedBody: "Specialties in season in the month the guide picked. Tap one to see where it comes from and how it is used.",
+      backToNow: "Back to this month",
     },
     detail: {
       close: "Close details",
@@ -457,6 +528,37 @@ export const MESSAGES: Record<Lang, Messages> = {
       nextMarket: (d) => `Next market day: ${d}`,
       todayMarket: "Market day today",
       note: "Bus routes and times can change. Check Jeju Bus Information (bus.jeju.go.kr) before you set out.",
+    },
+    chat: {
+      open: "Ask the guide",
+      title: "Learning guide",
+      close: "Close",
+      intro: "Let's explore Jeju specialties together. Ask by region, season or taste, or ask for a quiz.",
+      notice: "Answers use only this site's data. AI can be wrong, so please check the details on the page. Chats are not saved.",
+      placeholder: "Ask about Jeju specialties",
+      send: "Send",
+      thinking: "Looking through the data…",
+      reset: "New chat",
+      examples: ["Which vegetables grow in Jeju in winter?", "What can be made from omegi-tteok?", "Compare Gujwa carrots and Daejeong garlic", "Give me a quiz about Gujwa carrots", "Show only markets I can reach without a car"],
+      examplesAria: "Things to ask",
+      levelAria: "Explanation level",
+      level: { easy: "Simple", deep: "More detail" },
+      errors: {
+        notReady: "The guide isn't ready yet. Please come back a little later.",
+        tooFast: "That was a bit fast. Please wait a moment and ask again.",
+        failed: "Couldn't get an answer. Please try again.",
+      },
+      retry: "Try again",
+      you: "You",
+      guide: "Guide",
+      showRegion: (n) => `Show ${n} on the map`,
+      openSpecialty: (n) => `Open ${n}`,
+      openPlace: (n) => `Show ${n} on the map`,
+      filterPlaces: (k, c) => `Show ${k ?? "places"}${c ? " reachable without a car" : ""}`,
+      showSeason: (m) => `In season in ${EN_MONTH_FULL[m - 1]}`,
+      hint: "Give me a hint",
+      why: "Why is that the answer?",
+      quizTitle: "Quiz",
     },
     life: {
       why: "Why it grows well here",
@@ -573,6 +675,9 @@ export const MESSAGES: Record<Lang, Messages> = {
       yearRound: "通年",
       month: (m) => `${m}月`,
       rangeSep: "〜",
+      pickedTitle: (m) => `${m}月が旬`,
+      pickedBody: "ガイドが選んだ月に旬を迎える特産品です。押すと、どこで採れてどう使われるかを見られます。",
+      backToNow: "今月に戻る",
     },
     detail: {
       close: "詳細を閉じる",
@@ -618,6 +723,37 @@ export const MESSAGES: Record<Lang, Messages> = {
       nextMarket: (d) => `次の市の日 ${d}`,
       todayMarket: "今日は市が立ちます",
       note: "バス路線と時刻は変わることがあります。出発前に済州バス情報(bus.jeju.go.kr)でご確認ください。",
+    },
+    chat: {
+      open: "ガイドに聞く",
+      title: "学びのガイド",
+      close: "閉じる",
+      intro: "済州の特産物を一緒に探しましょう。地域・旬・味で聞いたり、クイズを頼んだりしてみてください。",
+      notice: "このサイトの情報だけで答えます。AIの答えは間違うことがあるので、画面の情報でも確かめてください。会話は保存しません。",
+      placeholder: "知りたいことを書いてください",
+      send: "送信",
+      thinking: "情報を探しています…",
+      reset: "新しい会話",
+      examples: ["冬に済州でとれる野菜を教えて", "オメギトックで何が作れる？", "旧左のニンジンと大静のニンニクを比べて", "旧左のニンジンのクイズを出して", "車なしで行ける市場だけ見せて"],
+      examplesAria: "質問の例",
+      levelAria: "説明のくわしさ",
+      level: { easy: "やさしく", deep: "くわしく" },
+      errors: {
+        notReady: "ガイドはまだ準備中です。しばらくしてからまた来てください。",
+        tooFast: "質問が少し速すぎます。少し待ってからもう一度どうぞ。",
+        failed: "答えを受け取れませんでした。もう一度お試しください。",
+      },
+      retry: "もう一度",
+      you: "あなた",
+      guide: "ガイド",
+      showRegion: (n) => `地図で${n}を見る`,
+      openSpecialty: (n) => `${n}をくわしく見る`,
+      openPlace: (n) => `地図で${n}を見る`,
+      filterPlaces: (k, c) => `${c ? "車なしで行ける" : ""}${k ?? "場所"}を見る`,
+      showSeason: (m) => `${m}月の旬を見る`,
+      hint: "ヒントをちょうだい",
+      why: "どうしてそれが正解？",
+      quizTitle: "クイズ",
     },
     life: {
       why: "なぜここでよく育つのか",
@@ -734,6 +870,9 @@ export const MESSAGES: Record<Lang, Messages> = {
       yearRound: "全年",
       month: (m) => `${m}月`,
       rangeSep: "~",
+      pickedTitle: (m) => `${m}月当季`,
+      pickedBody: "向导所选月份的当季特产。点击可了解它产自哪里、如何利用。",
+      backToNow: "回到本月",
     },
     detail: {
       close: "关闭详情",
@@ -779,6 +918,37 @@ export const MESSAGES: Record<Lang, Messages> = {
       nextMarket: (d) => `下次集日 ${d}`,
       todayMarket: "今天开集",
       note: "公交线路和时间可能变动。出发前请在济州公交信息(bus.jeju.go.kr)确认。",
+    },
+    chat: {
+      open: "问问向导",
+      title: "学习向导",
+      close: "关闭",
+      intro: "一起来探索济州特产吧。可以按地区、时令或口味提问，也可以让我出题。",
+      notice: "只根据本网站的资料回答。AI 可能出错，请再对照页面上的资料确认。对话不会保存。",
+      placeholder: "写下你想知道的",
+      send: "发送",
+      thinking: "正在查找资料…",
+      reset: "新对话",
+      examples: ["告诉我冬天济州产的蔬菜", "用 Omegi 糕能做什么？", "比较旧左胡萝卜和大静大蒜", "出一道关于旧左胡萝卜的题", "只显示不开车也能去的市场"],
+      examplesAria: "可以问的问题",
+      levelAria: "讲解深度",
+      level: { easy: "简单", deep: "更详细" },
+      errors: {
+        notReady: "向导还在准备中，请稍后再来。",
+        tooFast: "提问有点快，请稍等再问。",
+        failed: "没能收到回答，请再试一次。",
+      },
+      retry: "再试一次",
+      you: "我",
+      guide: "向导",
+      showRegion: (n) => `在地图上看${n}`,
+      openSpecialty: (n) => `查看${n}详情`,
+      openPlace: (n) => `在地图上看${n}`,
+      filterPlaces: (k, c) => `查看${c ? "不开车也能去的" : ""}${k ?? "地点"}`,
+      showSeason: (m) => `查看${m}月时令`,
+      hint: "给个提示",
+      why: "为什么那是正确答案？",
+      quizTitle: "测验",
     },
     life: {
       why: "为什么在这里长得好",
