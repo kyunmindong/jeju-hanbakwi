@@ -54,6 +54,22 @@ class GuideUnavailable(Exception):
     """키가 없어 챗봇을 쓸 수 없음 (→ 503)"""
 
 
+class LoginOrKeyRequired(Exception):
+    """로그인도 안 했고 본인 키도 없음 → 401"""
+
+
+class FreeUsedUp(Exception):
+    """오늘 무료 횟수를 다 씀 → 402 (본인 키를 넣으면 계속 쓸 수 있음)"""
+
+
+class BadUserKey(Exception):
+    """본인 키를 Gemini 가 받아 주지 않음(틀린 키 · 권한 없음) → 400"""
+
+
+class UserKeyLimited(Exception):
+    """본인 키의 Gemini 사용량이 다 참 → 429"""
+
+
 class TooManyRequests(Exception):
     """짧은 시간에 너무 많이 부름 (→ 429)"""
 
@@ -327,3 +343,46 @@ def chat(repo, llm, request: dict, lang: str, client_key: str) -> dict:
     if asks_car_free(last_user):
         actions = [{**a, "car_free": True} if a["type"] == "filter_places" else a for a in actions]
     return {"reply": tidy_reply(reply), "level": new_level, "actions": actions}
+
+
+# ── 누구의 키로 답할지 (로그인 · 하루 무료 횟수 · 본인 키) ──
+
+FREE_PER_DAY = 3  # 로그인한 사람마다 한국 날짜 하루 3번, 서버 키로 답한 것만 셉니다
+
+
+def today_kst() -> str:
+    return (datetime.now(timezone.utc) + timedelta(hours=9)).date().isoformat()
+
+
+def usage(repo, user_id: str) -> dict:
+    used = min(repo.guide_uses(user_id, today_kst()), FREE_PER_DAY)
+    return {"limit": FREE_PER_DAY, "used": used, "left": FREE_PER_DAY - used}
+
+
+def answer(repo, server_llm, user_llm, user_id: str | None, request: dict, lang: str, ip: str) -> dict:
+    """본인 키가 있으면 그 키로(횟수를 세지 않음), 없으면 로그인한 사람만 서버 키로 하루 FREE_PER_DAY 번.
+
+    본인 키는 이번 요청에만 쓰고 저장 · 기록하지 않습니다. 너무 빠른 요청은 로그인했으면 사람마다, 아니면 IP 마다 막습니다.
+    """
+    client_key = f"user:{user_id}" if user_id else f"ip:{ip}"
+    if user_llm is not None:
+        try:
+            return chat(repo, user_llm, request, lang, client_key)
+        except LLMError as e:
+            if e.status in (400, 401, 403):
+                raise BadUserKey() from None  # 원래 오류에는 키가 없지만, 혹시 몰라 이어 붙이지 않습니다
+            if e.status == 429:
+                raise UserKeyLimited() from None
+            raise
+    if not user_id:
+        raise LoginOrKeyRequired()
+    if server_llm is None:
+        raise GuideUnavailable()
+    day = today_kst()
+    if not repo.take_guide_use(user_id, day, FREE_PER_DAY):
+        raise FreeUsedUp()
+    try:
+        return chat(repo, server_llm, request, lang, client_key)
+    except Exception:
+        repo.give_back_guide_use(user_id, day)  # 답을 받지 못하면(빠름 · 실패) 세지 않습니다
+        raise

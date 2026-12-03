@@ -4,7 +4,10 @@ import httpx
 import pytest
 
 import main
+import auth
+from auth import get_optional_user
 from deps import get_llm
+from schemas import User
 from services import gemini, guide
 from services.gemini import GeminiClient, LLMError
 
@@ -27,10 +30,17 @@ class FakeLLM:
 @pytest.fixture(autouse=True)
 def fresh_limiter(monkeypatch):
     monkeypatch.setattr(guide, "limiter", guide.RateLimiter(limit=1000))
+    # 답의 모양을 보는 테스트는 횟수에 걸리지 않게 넉넉히. 횟수 테스트는 3 으로 다시 정합니다.
+    monkeypatch.setattr(guide, "FREE_PER_DAY", 1000)
 
 
-def use(llm):
+ME = User(id="u-1", email="me@example.com")
+
+
+def use(llm, user: User | None = ME):
+    """서버 키(llm)로 답하게 하고, 기본은 로그인한 사람(ME)으로 부릅니다."""
     main.app.dependency_overrides[get_llm] = lambda: llm
+    main.app.dependency_overrides[get_optional_user] = lambda: user
     return llm
 
 
@@ -291,3 +301,129 @@ def test_knowledge_lists_specialties_by_season():
     assert "당근(채소)" in winter and "마늘" not in winter
     spring = next(line for line in text.splitlines() if line.startswith("- 봄"))
     assert "당근" in spring and "마늘" in spring
+
+
+# ── 로그인 · 하루 무료 횟수 · 본인 키 ──
+
+USER_KEY = "AIzaTEST_user_key_0123456789abcdefghijk"
+
+
+def use_user_key(monkeypatch, llm):
+    """본인 키(X-Gemini-Key)로 만든 Gemini 대신 가짜를 돌려주고, 받은 키를 기록합니다."""
+    seen = []
+
+    def fake_client(key, model):
+        seen.append(key)
+        return llm
+
+    import deps
+    monkeypatch.setattr(deps, "GeminiClient", fake_client)
+    return seen
+
+
+def test_guest_without_key_is_401_and_server_key_is_not_used(client):
+    server = use(FakeLLM(), user=None)
+    res = ask(client)
+    assert res.status_code == 401
+    assert server.calls == []
+
+
+def test_logged_in_gets_three_free_per_day_then_402(client, repo, monkeypatch):
+    monkeypatch.setattr(guide, "FREE_PER_DAY", 3)
+    use(FakeLLM())
+    assert [ask(client).status_code for _ in range(4)] == [200, 200, 200, 402]
+    assert repo.guide_uses("u-1", guide.today_kst()) == 3
+    # 다른 날은 다시 3번
+    monkeypatch.setattr(guide, "today_kst", lambda: "2099-01-01")
+    assert ask(client).status_code == 200
+
+
+def test_free_use_is_given_back_when_no_answer(client, repo, monkeypatch):
+    monkeypatch.setattr(guide, "FREE_PER_DAY", 3)
+    use(FakeLLM(error=LLMError("down")))
+    assert ask(client).status_code == 502
+    monkeypatch.setattr(guide, "limiter", guide.RateLimiter(limit=0))
+    use(FakeLLM())
+    assert ask(client).status_code == 429
+    assert repo.guide_uses("u-1", guide.today_kst()) == 0
+
+
+def test_usage_needs_login_and_counts_only_mine(client, repo, monkeypatch):
+    monkeypatch.setattr(guide, "FREE_PER_DAY", 3)
+    assert client.get("/guide/usage").status_code == 401
+    repo.guide_usage[("someone-else", guide.today_kst())] = 3
+    repo.guide_usage[("u-1", guide.today_kst())] = 1
+    main.app.dependency_overrides[auth.get_current_user] = lambda: ME
+    assert client.get("/guide/usage").json() == {"limit": 3, "used": 1, "left": 2}
+
+
+def test_own_key_works_for_guests_and_is_not_counted(client, repo, monkeypatch):
+    monkeypatch.setattr(guide, "FREE_PER_DAY", 3)
+    server = use(FakeLLM(), user=None)
+    mine = FakeLLM({"reply": "내 키로 답해요", "level": "easy", "actions": []})
+    seen = use_user_key(monkeypatch, mine)
+    res = client.post("/guide/chat", json={"messages": [{"role": "user", "text": "안녕"}]}, headers={"X-Gemini-Key": f"  {USER_KEY} "})
+    assert res.status_code == 200 and res.json()["reply"] == "내 키로 답해요"
+    assert seen == [USER_KEY] and server.calls == []
+
+    # 로그인한 사람이 다 쓴 뒤에도 본인 키로는 계속, 횟수는 늘지 않음
+    use(FakeLLM())
+    repo.guide_usage[("u-1", guide.today_kst())] = 3
+    res = client.post("/guide/chat", json={"messages": [{"role": "user", "text": "안녕"}]}, headers={"X-Gemini-Key": USER_KEY})
+    assert res.status_code == 200
+    assert repo.guide_uses("u-1", guide.today_kst()) == 3
+
+
+@pytest.mark.parametrize("key", ["short-key", "a b c d e f g h i j k l m n o p", "x" * 201, "key;drop" + "x" * 20])
+def test_odd_user_key_is_400_without_calling_gemini(client, monkeypatch, key):
+    use(FakeLLM(), user=None)
+    seen = use_user_key(monkeypatch, FakeLLM())
+    res = client.post("/guide/chat", json={"messages": [{"role": "user", "text": "안녕"}]}, headers={"X-Gemini-Key": key})
+    assert res.status_code == 400
+    assert seen == []
+
+
+@pytest.mark.parametrize("status,code", [(400, 400), (403, 400), (429, 429), (500, 502)])
+def test_user_key_errors_are_mapped_and_key_is_not_in_response_or_log(client, monkeypatch, caplog, status, code):
+    use(FakeLLM(), user=None)
+    use_user_key(monkeypatch, FakeLLM(error=LLMError(f"Gemini 응답 {status}", status)))
+    res = client.post("/guide/chat", json={"messages": [{"role": "user", "text": "안녕"}]}, headers={"X-Gemini-Key": USER_KEY})
+    assert res.status_code == code
+    assert USER_KEY not in res.text
+    assert USER_KEY not in caplog.text
+
+
+def test_rate_limit_is_per_user_when_logged_in(client, monkeypatch):
+    monkeypatch.setattr(guide, "limiter", guide.RateLimiter(limit=1))
+    use(FakeLLM())
+    assert ask(client).status_code == 200
+    assert ask(client).status_code == 429
+    use(FakeLLM(), user=User(id="u-2"))  # 같은 IP(학교)라도 다른 사람은 따로 셉니다
+    assert ask(client).status_code == 200
+
+
+def test_get_user_llm_uses_the_given_key_only_for_this_client():
+    from deps import get_user_llm
+    assert get_user_llm(None) is None
+    assert get_user_llm("   ") is None
+    llm = get_user_llm(USER_KEY)
+    assert isinstance(llm, GeminiClient) and llm.api_key == USER_KEY
+
+
+def test_verify_token_asks_supabase_and_never_trusts_body(monkeypatch):
+    from config import settings
+    monkeypatch.setattr(settings, "supabase_url", "https://example.supabase.co")
+    calls = []
+
+    def fake_get(url, headers):
+        calls.append((url, headers["Authorization"]))
+        if headers["Authorization"] == "Bearer good":
+            return httpx.Response(200, json={"id": "u-9", "email": "a@b.c"})
+        return httpx.Response(401, json={})
+
+    monkeypatch.setattr(auth._http, "get", fake_get)
+    assert auth.verify_token("good") == User(id="u-9", email="a@b.c")
+    assert auth.verify_token("bad") is None
+    assert auth.get_optional_user("Bearer bad") is None
+    assert auth.get_optional_user(None) is None
+    assert calls[0][0] == "https://example.supabase.co/auth/v1/user"

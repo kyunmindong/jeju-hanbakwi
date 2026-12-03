@@ -20,7 +20,11 @@ def thinking_config(model: str) -> dict:
 
 
 class LLMError(Exception):
-    """Gemini 가 답하지 못했거나 답이 약속한 모양(JSON)이 아닐 때"""
+    """Gemini 가 답하지 못했거나 답이 약속한 모양(JSON)이 아닐 때. status: Gemini 의 응답 번호(있으면)"""
+
+    def __init__(self, message: str, status: int | None = None):
+        super().__init__(message)
+        self.status = status
 
 
 class GeminiClient:
@@ -61,7 +65,7 @@ class GeminiClient:
                 reason = res.json().get("error", {}).get("status", "")
             except ValueError:
                 reason = ""
-            raise LLMError(f"Gemini 응답 {res.status_code} {reason}".strip())
+            raise LLMError(f"Gemini 응답 {res.status_code} {reason}".strip(), res.status_code)
         try:
             data = res.json()
             text = data["candidates"][0]["content"]["parts"][0]["text"]
