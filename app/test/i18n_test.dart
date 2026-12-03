@@ -25,6 +25,7 @@ void main() {
   test('상세 단계 제목은 종류에 맞게: 원재료는 자랄까 · 잡힐까, 음식은 이 지역 음식 · 상품', () {
     expect(stepGroupOf('과일'), StepGroup.grown);
     expect(stepGroupOf('수산물'), StepGroup.caught);
+    expect(stepGroupOf('수산물', 'agar-seaweed'), StepGroup.grown); // 우뭇가사리(바다풀)는 "어디서 자랄까"
     expect(stepGroupOf('축산물'), StepGroup.raised);
     expect(stepGroupOf('전통 음식'), StepGroup.food);
     final ko = messagesOf(Lang.ko).learn.detailSteps;

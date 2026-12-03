@@ -95,7 +95,7 @@ class _DetailBody extends StatelessWidget {
     final learn = t.learn;
     final s = specialty;
     // 단계 제목은 특산물 종류에 맞춰 고릅니다(예: 수산물은 "어디서 잡힐까", 음식은 "어떻게 이 지역 음식이 되었을까").
-    final steps = learn.detailSteps[stepGroupOf(s.category)]!;
+    final steps = learn.detailSteps[stepGroupOf(s.category, s.id)]!;
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
       children: [

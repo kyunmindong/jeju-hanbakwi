@@ -96,12 +96,18 @@ String objectParticle(String word) {
 /// 상세 단계 제목을 고르는 묶음: 기르는 것 · 잡는 것 · 가축 · 음식 (웹의 stepGroupOf)
 enum StepGroup { grown, caught, raised, food }
 
-StepGroup stepGroupOf(String category) => switch (category) {
-      '수산물' => StepGroup.caught,
-      '축산물' => StepGroup.raised,
-      '전통 음식' => StepGroup.food,
-      _ => StepGroup.grown,
-    };
+// 바다풀은 수산물이지만 물고기처럼 잡는 것이 아니라 바다에서 자라는 것이라 "어디서 자랄까"로 묻습니다.
+const _seaPlants = {'agar-seaweed'};
+
+StepGroup stepGroupOf(String category, [String specialtyId = '']) {
+  if (_seaPlants.contains(specialtyId)) return StepGroup.grown;
+  return switch (category) {
+    '수산물' => StepGroup.caught,
+    '축산물' => StepGroup.raised,
+    '전통 음식' => StepGroup.food,
+    _ => StepGroup.grown,
+  };
+}
 
 String shortName(String name) {
   final short = name.replaceAll(RegExp(r'\s*[（(][^)）]*[)）]'), '').trim();

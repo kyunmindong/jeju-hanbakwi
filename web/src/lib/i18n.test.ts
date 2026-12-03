@@ -124,6 +124,7 @@ describe("내용 번역 파일", () => {
   it("상세 단계 제목은 종류에 맞게: 원재료는 자랄까 · 잡힐까, 음식은 '이 지역 음식'과 '상품'", () => {
     expect(stepGroupOf("과일")).toBe("grown");
     expect(stepGroupOf("수산물")).toBe("caught");
+    expect(stepGroupOf("수산물", "agar-seaweed")).toBe("grown"); // 우뭇가사리(바다풀)는 "어디서 자랄까"
     expect(stepGroupOf("축산물")).toBe("raised");
     expect(stepGroupOf("전통 음식")).toBe("food");
     const ko = MESSAGES.ko.detail.steps;
