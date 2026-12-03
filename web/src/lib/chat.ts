@@ -57,6 +57,11 @@ export function toGuideActions(raw: unknown): GuideAction[] {
   return out;
 }
 
+/** 답이 올 때 화면에 바로 적용할 동작: 종류마다 첫 번째만(상세를 셋 열라 하면 첫 번째만 열고, 나머지는 버튼으로 남김). */
+export function actionsToApply(actions: GuideAction[]): GuideAction[] {
+  return actions.filter((a, i) => actions.findIndex((b) => b.type === a.type) === i);
+}
+
 /** 서버로 보낼 대화: 퀴즈 칸은 빼고 글만, 최근 12개, 안내자 답은 2000자까지. 마지막은 사용자 글이어야 합니다. */
 export function historyForServer(messages: ChatMessage[]): { role: "user" | "assistant"; text: string }[] {
   const texts = messages

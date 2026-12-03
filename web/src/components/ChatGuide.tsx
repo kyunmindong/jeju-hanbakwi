@@ -7,7 +7,7 @@ import { Check, MessageCircle, RotateCcw, Send, X } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useChat } from "@/hooks/useChat";
 import { useLang } from "@/hooks/useLang";
-import type { ChatQuiz, GuideAction } from "@/lib/chat";
+import { actionsToApply, type ChatQuiz, type GuideAction } from "@/lib/chat";
 import { findPlace, findRegion, findSpecialty } from "@/lib/guide";
 import { PLACE_KINDS, type Place, type PlaceKind } from "@/lib/places";
 import type { EnvFactor } from "@/lib/regionStories";
@@ -25,7 +25,7 @@ export function ChatGuide({ regions, places, month, onAction }: Props) {
   const { lang, t } = useLang();
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
-  const chat = useChat({ lang, t, regions, month, onActions: (actions) => actions.forEach((a) => onAction(a, false)) });
+  const chat = useChat({ lang, t, regions, month, onActions: (actions) => actionsToApply(actions).forEach((a) => onAction(a, false)) });
   const inputRef = useRef<HTMLInputElement>(null);
   const openButtonRef = useRef<HTMLButtonElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
