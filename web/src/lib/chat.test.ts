@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ApiError, postGuideChat } from "./api";
+import { ApiError, fetchGuideUsage, postGuideChat } from "./api";
 import { actionsToApply, chatErrorKind, chatQuestion, historyForServer, quizForServer, toGuideActions, type ChatMessage } from "./chat";
 import { REGIONS } from "./specialties";
 
@@ -133,5 +133,38 @@ describe("안내자 부르기", () => {
     expect(chatErrorKind(429)).toBe("tooFast");
     expect(chatErrorKind(502)).toBe("failed");
     expect(chatErrorKind(null)).toBe("failed");
+  });
+
+  it("기기 번호를 늘 보내고, 본인 키는 있을 때만 머리글로 보낸다(본문에는 넣지 않음)", async () => {
+    const ok = () => new Response(JSON.stringify({ reply: "네", level: "easy", actions: [] }), { status: 200 });
+    const fetchMock = vi.fn().mockImplementation(async () => ok());
+    vi.stubGlobal("fetch", fetchMock);
+    const body = { messages: [{ role: "user" as const, text: "a" }], level: "easy" as const, month: 1, quiz: null };
+    await postGuideChat(body, "ko", { deviceId: "dev-1", userKey: null });
+    expect(fetchMock.mock.calls[0][1].headers).toEqual({ "Content-Type": "application/json", "X-Device-Id": "dev-1" });
+    await postGuideChat(body, "ko", { deviceId: "dev-1", userKey: "MY_KEY_0123456789abcdef" });
+    const init = fetchMock.mock.calls[1][1];
+    expect(init.headers["X-Gemini-Key"]).toBe("MY_KEY_0123456789abcdef");
+    expect(init.body).not.toContain("MY_KEY");
+  });
+
+  it("무료를 다 쓰면(401 · 402) 키 넣기, 틀린 키 400, 키로 물을 때의 429 는 키 한도 안내", () => {
+    expect(chatErrorKind(401)).toBe("needKey");
+    expect(chatErrorKind(402)).toBe("needKey");
+    expect(chatErrorKind(400, true)).toBe("badKey");
+    expect(chatErrorKind(429, true)).toBe("keyLimited");
+    expect(chatErrorKind(429, false)).toBe("tooFast");
+  });
+
+  it("남은 무료 횟수는 기기 번호로 묻고, 이상한 값은 0~한도 안으로", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ limit: 3, used: 1, left: 2 }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    expect(await fetchGuideUsage("dev-1")).toEqual({ limit: 3, used: 1, left: 2 });
+    expect(fetchMock.mock.calls[0][0]).toMatch(/\/guide\/usage$/);
+    expect(fetchMock.mock.calls[0][1].headers).toEqual({ "X-Device-Id": "dev-1" });
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ limit: 3, left: 9 }), { status: 200 })));
+    expect((await fetchGuideUsage("d")).left).toBe(3);
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("{}", { status: 500 })));
+    await expect(fetchGuideUsage("d")).rejects.toBeInstanceOf(ApiError);
   });
 });

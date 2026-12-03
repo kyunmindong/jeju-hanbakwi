@@ -112,8 +112,10 @@ export function chatQuestion(regions: Region[], specialtyId: string | null, kind
 }
 
 /** 서버 오류 번호 → 화면 안내의 종류 */
-export function chatErrorKind(status: number | null): "notReady" | "tooFast" | "failed" {
+export function chatErrorKind(status: number | null, hasKey = false): "notReady" | "tooFast" | "failed" | "needKey" | "badKey" | "keyLimited" {
   if (status === 503) return "notReady";
-  if (status === 429) return "tooFast";
+  if (status === 401 || status === 402) return "needKey"; // 오늘 무료를 다 씀 → 본인 키
+  if (status === 400) return "badKey";
+  if (status === 429) return hasKey ? "keyLimited" : "tooFast";
   return "failed";
 }

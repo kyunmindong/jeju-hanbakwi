@@ -218,12 +218,22 @@ export type GuideChatRequest = {
 };
 export type GuideChatResult = { reply: string; level: ChatLevel; actions: GuideAction[] };
 
-/** 안내자에게 묻기. 화면은 Gemini 를 직접 부르지 않고 이 서버 주소만 부릅니다(키는 서버에만). */
-export async function postGuideChat(body: GuideChatRequest, lang: Lang = "ko"): Promise<GuideChatResult> {
+/** 누구 몫으로 묻나: 기기 번호(하루 무료 횟수) · 본인 Gemini 키(있으면 무료 횟수를 쓰지 않음). lib/guideAccess.ts */
+export type GuideAccess = { deviceId: string; userKey: string | null };
+
+function accessHeaders(access?: GuideAccess): Record<string, string> {
+  const headers: Record<string, string> = {};
+  if (access?.deviceId) headers["X-Device-Id"] = access.deviceId;
+  if (access?.userKey) headers["X-Gemini-Key"] = access.userKey;
+  return headers;
+}
+
+/** 안내자에게 묻기. 화면은 Gemini 를 직접 부르지 않고 이 서버 주소만 부릅니다(본인 키도 서버를 거쳐 그 요청에만 쓰임). */
+export async function postGuideChat(body: GuideChatRequest, lang: Lang = "ko", access?: GuideAccess): Promise<GuideChatResult> {
   const path = `/guide/chat?lang=${lang}`;
   const res = await fetch(`${API_URL}${path}`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...accessHeaders(access) },
     body: JSON.stringify(body),
   });
   if (!res.ok) throw new ApiError(res.status, path);
@@ -233,4 +243,17 @@ export async function postGuideChat(body: GuideChatRequest, lang: Lang = "ko"): 
     level: data.level === "deep" ? "deep" : "easy",
     actions: toGuideActions(data.actions),
   };
+}
+
+export type GuideUsage = { limit: number; used: number; left: number };
+
+/** 이 기기의 오늘 남은 무료 횟수 */
+export async function fetchGuideUsage(deviceId: string): Promise<GuideUsage> {
+  const path = "/guide/usage";
+  const res = await fetch(`${API_URL}${path}`, { headers: accessHeaders({ deviceId, userKey: null }) });
+  if (!res.ok) throw new ApiError(res.status, path);
+  const data = (await res.json()) as Partial<GuideUsage>;
+  const limit = Number(data.limit) || 0;
+  const left = Math.max(0, Math.min(limit, Number(data.left) || 0));
+  return { limit, used: limit - left, left };
 }
