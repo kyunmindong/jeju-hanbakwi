@@ -117,6 +117,7 @@ EVENTS = [
 class FakeRepo:
     def __init__(self):
         self.spots = [dict(spot) for spot in SPOTS]
+        self.guide_usage: dict[tuple[str, str], int] = {}  # (user_id, day) → 쓴 횟수
 
     def list_spots(self, page=1, size=20):
         start = (page - 1) * size
@@ -143,3 +144,18 @@ class FakeRepo:
 
     def list_events(self, month=None):
         return [dict(e) for e in EVENTS if not month or month in e["months"]]
+
+    # ---------- 학습 안내자 무료 이용 횟수 ----------
+    def guide_uses(self, user_id, day):
+        return self.guide_usage.get((user_id, day), 0)
+
+    def take_guide_use(self, user_id, day, limit):
+        used = self.guide_uses(user_id, day)
+        if used >= limit:
+            return False
+        self.guide_usage[(user_id, day)] = used + 1
+        return True
+
+    def give_back_guide_use(self, user_id, day):
+        if self.guide_uses(user_id, day) > 0:
+            self.guide_usage[(user_id, day)] -= 1

@@ -11,6 +11,9 @@
   get_specialty(specialty_id) → 특산물 하나 또는 None
   list_places(specialty_id=None) → 만나는 곳 목록 (차례대로)
   list_events(month=None) → 축제 목록 (차례대로)
+  guide_uses(user_id, day) → 그날 쓴 무료 횟수
+  take_guide_use(user_id, day, limit) → 한도 안이면 1 더하고 True, 다 썼으면 False
+  give_back_guide_use(user_id, day) → 가져간 1번을 돌려줌
 """
 
 from functools import lru_cache
@@ -72,6 +75,19 @@ class SupabaseRepo:
         if month:
             query = query.contains("months", [month])
         return query.order("sort_order").execute().data
+
+    # ---------- 학습 안내자 무료 이용 횟수 (늘 user_id 로 거릅니다) ----------
+    def guide_uses(self, user_id: str, day: str) -> int:
+        result = self.db.table("guide_usage").select("count").eq("user_id", user_id).eq("day", day).limit(1).execute()
+        return result.data[0]["count"] if result.data else 0
+
+    def take_guide_use(self, user_id: str, day: str, limit: int) -> bool:
+        # 세고 더하기를 DB 함수 한 번에 합니다(동시에 여러 번 눌러도 한도를 넘지 않게). 007_guide_usage.sql
+        result = self.db.rpc("take_guide_use", {"p_user": user_id, "p_day": day, "p_limit": limit}).execute()
+        return bool(result.data)
+
+    def give_back_guide_use(self, user_id: str, day: str) -> None:
+        self.db.rpc("give_back_guide_use", {"p_user": user_id, "p_day": day}).execute()
 
 
 def get_repo() -> SupabaseRepo:
