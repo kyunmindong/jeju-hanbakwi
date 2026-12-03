@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApiError, postGuideChat } from "./api";
-import { chatErrorKind, chatQuestion, historyForServer, quizForServer, toGuideActions, type ChatMessage } from "./chat";
+import { actionsToApply, chatErrorKind, chatQuestion, historyForServer, quizForServer, toGuideActions, type ChatMessage } from "./chat";
 import { REGIONS } from "./specialties";
 
 const factor = (f: string) => `[${f}]`;
@@ -31,6 +31,23 @@ describe("안내자 응답의 동작 읽기", () => {
       { type: "start_quiz", specialtyId: null, quizKind: null },
     ]);
     expect(toGuideActions(undefined)).toEqual([]);
+  });
+});
+
+describe("바로 적용할 동작", () => {
+  it("종류마다 첫 번째만 적용한다", () => {
+    expect(
+      actionsToApply([
+        { type: "open_specialty", id: "carrot" },
+        { type: "select_region", id: "gujwa" },
+        { type: "open_specialty", id: "radish" },
+        { type: "show_season", month: 12 },
+      ]),
+    ).toEqual([
+      { type: "open_specialty", id: "carrot" },
+      { type: "select_region", id: "gujwa" },
+      { type: "show_season", month: 12 },
+    ]);
   });
 });
 
