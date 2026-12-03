@@ -193,6 +193,7 @@ web 화면은 `lib/api.ts` 로 `/regions`·`/places` 를 불러옵니다(위 표
 | 조각 | 한 일 | 검사 | 확인 |
 |---|---|---|---|
 | 1. 서버 `/guide/chat` | `docs/api.md` 약속 → `services/gemini.py`(httpx 로 REST, 새 패키지 없음, 키는 머리글로) · `services/guide.py`(자료 정리 · 지시문 · 답 모양 · 동작 검사 · 주소별 횟수 제한 20회/5분) · `routers/guide.py` · `deps.get_llm`(키 없으면 503) | pytest **44건**(챗봇 20건: 없는 id 버림 · 동작 최대 4개 · 지시문에 자료와 규칙 · 영어 자료 · 대화 12개로 자름 · 퀴즈 고르기 전 정답 숨김 · 잘못된 요청 422 · Gemini 실패 502 · 횟수 429) | ⏳ 진짜 Gemini 호출은 키를 넣은 뒤 |
+| 2. 웹 `lib/chat.ts` · `lib/api.ts` | 서버 동작 읽기(`toGuideActions`) · 보낼 대화 고르기(퀴즈 칸 빼고 최근 12개, 글자 수 제한) · 대화 속 퀴즈(`chatQuestion`, 문제는 `lib/quiz.ts` 규칙) · 힌트용 퀴즈 정보(`quizForServer`) · 오류 종류(503/429) · `postGuideChat` | vitest **105건**(챗봇 8건) · lint · tsc · build | ⏳ 화면은 다음 조각 |
 
 ## 일하는 순서 (기능 하나마다)
 
