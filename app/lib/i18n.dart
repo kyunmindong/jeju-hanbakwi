@@ -251,6 +251,7 @@ class ChatText {
     required this.hint,
     required this.why,
     required this.quizTitle,
+    required this.key,
   });
   final String open, title, close, intro;
 
@@ -267,6 +268,30 @@ class ChatText {
   final String Function(String? kind, bool carFree) filterPlaces;
   final String Function(int month) showSeason;
   final String hint, why, quizTitle;
+
+  /// 하루 무료 횟수 · 본인 Gemini 키
+  final ChatKeyText key;
+}
+
+/// 학습 안내자의 하루 무료 횟수 · 본인 Gemini 키 칸 (웹 i18n.ts 의 chat.key 와 같은 글)
+class ChatKeyText {
+  const ChatKeyText({
+    required this.freeLeft,
+    required this.using,
+    required this.add,
+    required this.change,
+    required this.title,
+    required this.why,
+    required this.get,
+    required this.label,
+    required this.save,
+    required this.remove,
+    required this.invalid,
+    required this.shared,
+  });
+  final String Function(int left, int limit) freeLeft;
+  final String Function(String masked) using;
+  final String add, change, title, why, get, label, save, remove, invalid, shared;
 }
 
 class DetailText {
@@ -675,6 +700,9 @@ final _ko = Messages(
       ChatErrorKind.notReady: '안내자가 아직 준비 중이에요. 잠시 뒤에 다시 와 주세요.',
       ChatErrorKind.tooFast: '질문이 조금 빨라요. 잠시 쉬었다가 다시 물어봐 주세요.',
       ChatErrorKind.failed: '답을 받지 못했어요. 다시 시도해 주세요.',
+      ChatErrorKind.needKey: '오늘 무료 3번을 다 썼어요. 본인 Gemini API 키를 넣으면 계속 물을 수 있어요.',
+      ChatErrorKind.badKey: 'Gemini API 키가 맞지 않아요. 키를 다시 확인해 주세요.',
+      ChatErrorKind.keyLimited: '질문이 너무 빠르거나, 내 키의 Gemini 사용량이 다 찼어요. 잠시 뒤에 다시 시도해 주세요.',
     },
     retry: '다시 시도',
     showRegion: (n) => '지도에서 $n 보기',
@@ -685,6 +713,20 @@ final _ko = Messages(
     hint: '힌트 줘',
     why: '왜 그게 정답이야?',
     quizTitle: '퀴즈',
+    key: ChatKeyText(
+      freeLeft: (left, limit) => '오늘 무료 $left/$limit번 남음',
+      using: (m) => '내 키로 묻는 중 ($m)',
+      add: '내 키 넣기',
+      change: '키 바꾸기',
+      title: '내 Gemini API 키',
+      why: '무료 3번을 다 쓰면 본인 Gemini API 키로 계속 물을 수 있어요. 키는 이 기기에만 저장되고, 질문할 때만 우리 서버를 거쳐 Gemini 로 가요. 서버에는 남기지 않아요.',
+      get: 'Google AI Studio 에서 무료 키 만들기',
+      label: 'API 키',
+      save: '저장',
+      remove: '이 기기에서 키 지우기',
+      invalid: '키 모양이 아니에요. 영문 · 숫자로 된 키를 그대로 붙여 넣어 주세요.',
+      shared: '여럿이 함께 쓰는 기기라면 다 쓴 뒤 키를 지워 주세요.',
+    ),
   ),
   formatDay: (d) => '${d.month}월 ${d.day}일 (${_weekKo[d.weekday % 7]})',
 );
@@ -873,6 +915,9 @@ final _en = Messages(
       ChatErrorKind.notReady: "The guide isn't ready yet. Please come back a little later.",
       ChatErrorKind.tooFast: 'That was a bit fast. Please wait a moment and ask again.',
       ChatErrorKind.failed: "Couldn't get an answer. Please try again.",
+      ChatErrorKind.needKey: "You've used today's 3 free questions. Add your own Gemini API key to keep asking.",
+      ChatErrorKind.badKey: "That Gemini API key didn't work. Please check it again.",
+      ChatErrorKind.keyLimited: "Too many questions at once, or your key's Gemini quota is used up. Please try again later.",
     },
     retry: 'Try again',
     showRegion: (n) => 'Show $n on the map',
@@ -883,6 +928,20 @@ final _en = Messages(
     hint: 'Give me a hint',
     why: 'Why is that the answer?',
     quizTitle: 'Quiz',
+    key: ChatKeyText(
+      freeLeft: (left, limit) => '$left of $limit free questions left today',
+      using: (m) => 'Using your key ($m)',
+      add: 'Add my key',
+      change: 'Change key',
+      title: 'My Gemini API key',
+      why: 'After the 3 free questions, you can keep asking with your own Gemini API key. It is saved only on this device and passes through our server to Gemini only when you ask. Our server never keeps it.',
+      get: 'Create a free key in Google AI Studio',
+      label: 'API key',
+      save: 'Save',
+      remove: 'Remove the key from this device',
+      invalid: "That doesn't look like a key. Please paste the key exactly as shown.",
+      shared: "On a shared device, remove the key when you're done.",
+    ),
   ),
   formatDay: (d) => '${_weekEn[d.weekday % 7]}, ${_enMonths[d.month - 1]} ${d.day}',
 );
@@ -1071,6 +1130,9 @@ final _ja = Messages(
       ChatErrorKind.notReady: 'ガイドはまだ準備中です。しばらくしてからまた来てください。',
       ChatErrorKind.tooFast: '質問が少し速すぎます。少し待ってからもう一度どうぞ。',
       ChatErrorKind.failed: '答えを受け取れませんでした。もう一度お試しください。',
+      ChatErrorKind.needKey: '今日の無料3回を使い切りました。自分の Gemini API キーを入れると続けて質問できます。',
+      ChatErrorKind.badKey: 'Gemini API キーが正しくありません。もう一度確かめてください。',
+      ChatErrorKind.keyLimited: '質問が速すぎるか、自分のキーの Gemini 利用量が上限に達しました。しばらくしてからお試しください。',
     },
     retry: 'もう一度',
     showRegion: (n) => '地図で$nを見る',
@@ -1081,6 +1143,20 @@ final _ja = Messages(
     hint: 'ヒントをちょうだい',
     why: 'どうしてそれが正解？',
     quizTitle: 'クイズ',
+    key: ChatKeyText(
+      freeLeft: (left, limit) => '今日の無料 残り$left/$limit回',
+      using: (m) => '自分のキーで質問中 ($m)',
+      add: '自分のキーを入れる',
+      change: 'キーを変える',
+      title: '自分の Gemini API キー',
+      why: '無料3回を使い切ったら、自分の Gemini API キーで続けて質問できます。キーはこの端末にだけ保存され、質問するときだけ私たちのサーバーを通って Gemini に送られます。サーバーには残しません。',
+      get: 'Google AI Studio で無料のキーを作る',
+      label: 'API キー',
+      save: '保存',
+      remove: 'この端末からキーを消す',
+      invalid: 'キーの形ではありません。英数字のキーをそのまま貼り付けてください。',
+      shared: '共用の端末なら、使い終わったらキーを消してください。',
+    ),
   ),
   formatDay: (d) => '${d.month}月${d.day}日(${_weekJa[d.weekday % 7]})',
 );
@@ -1269,6 +1345,9 @@ final _zh = Messages(
       ChatErrorKind.notReady: '向导还在准备中，请稍后再来。',
       ChatErrorKind.tooFast: '提问有点快，请稍等再问。',
       ChatErrorKind.failed: '没能收到回答，请再试一次。',
+      ChatErrorKind.needKey: '今天的 3 次免费提问已用完。填入你自己的 Gemini API 密钥即可继续提问。',
+      ChatErrorKind.badKey: 'Gemini API 密钥不正确，请再检查一下。',
+      ChatErrorKind.keyLimited: '提问太快，或你的密钥的 Gemini 用量已用完。请稍后再试。',
     },
     retry: '再试一次',
     showRegion: (n) => '在地图上看$n',
@@ -1279,6 +1358,20 @@ final _zh = Messages(
     hint: '给个提示',
     why: '为什么那是正确答案？',
     quizTitle: '测验',
+    key: ChatKeyText(
+      freeLeft: (left, limit) => '今天还剩 $left/$limit 次免费提问',
+      using: (m) => '正在使用你的密钥 ($m)',
+      add: '填入我的密钥',
+      change: '更换密钥',
+      title: '我的 Gemini API 密钥',
+      why: '3 次免费提问用完后，可以用你自己的 Gemini API 密钥继续提问。密钥只保存在这台设备上，只在提问时经过我们的服务器发送给 Gemini，服务器不会保存。',
+      get: '在 Google AI Studio 免费创建密钥',
+      label: 'API 密钥',
+      save: '保存',
+      remove: '从这台设备删除密钥',
+      invalid: '这不像是密钥。请原样粘贴由字母和数字组成的密钥。',
+      shared: '如果是多人共用的设备，用完后请删除密钥。',
+    ),
   ),
   formatDay: (d) => '${d.month}月${d.day}日 (${_weekZh[d.weekday % 7]})',
 );

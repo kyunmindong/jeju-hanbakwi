@@ -1,6 +1,7 @@
 // 특산물 학습 안내자(챗봇) 화면: 하단 "안내자에게 묻기" 버튼으로 엽니다. (웹의 components/ChatGuide.tsx 와 같은 일)
 // 답은 서버(/guide/chat)가 사이트 자료로만 만들고, 답이 오면 지도 · 장소 · 제철 상태가 바로 바뀝니다(ChatController).
 // 답 아래 버튼을 누르면 그 화면으로 옮깁니다(navigation.dart 의 runGuideAction).
+// 기기마다 하루 무료 3번, 그 뒤는 본인 Gemini 키(이 휴대폰에만 저장)로 묻습니다.
 // Flutter 3.47 부터 material_ui 로 옮기라는 안내가 나오지만, 수업의 이전 Flutter 에서도 돌도록 그대로 씁니다.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
@@ -10,9 +11,11 @@ import '../chat.dart';
 import '../controllers/chat_controller.dart';
 import '../controllers/guide_controller.dart';
 import '../guide.dart';
+import '../guide_access.dart';
 import '../i18n.dart';
 import '../models/gotgan.dart';
 import '../theme.dart';
+import '../widgets/links.dart';
 import 'navigation.dart';
 
 class ChatScreen extends StatefulWidget {
@@ -25,12 +28,117 @@ class ChatScreen extends StatefulWidget {
 class _ChatScreenState extends State<ChatScreen> {
   final _input = TextEditingController();
   final _scroll = ScrollController();
+  final _keyInput = TextEditingController();
+  bool _keyOpen = false;
+  bool _keyInvalid = false;
+  bool _usageAsked = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // 화면을 열 때 한 번, 오늘 남은 무료 횟수를 묻습니다.
+    if (!_usageAsked) {
+      _usageAsked = true;
+      AppScope.of(context).chat.refreshUsage();
+    }
+  }
 
   @override
   void dispose() {
     _input.dispose();
     _scroll.dispose();
+    _keyInput.dispose();
     super.dispose();
+  }
+
+  Future<void> _saveKey(ChatController chat) async {
+    final ok = await chat.saveKey(_keyInput.text);
+    if (!mounted) return;
+    setState(() {
+      _keyInvalid = !ok;
+      if (ok) {
+        _keyInput.clear();
+        _keyOpen = false;
+      }
+    });
+  }
+
+  Widget _keyBar(ChatController chat, ChatKeyText k) {
+    final key = chat.userKey;
+    final status = key != null ? k.using(maskKey(key)) : (chat.freeLeft != null ? k.freeLeft(chat.freeLeft!, freePerDay) : '');
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 2, 8, 2),
+      decoration: const BoxDecoration(border: Border(top: BorderSide(color: AppColors.line), bottom: BorderSide(color: AppColors.line))),
+      child: Row(
+        children: [
+          Expanded(
+            child: Semantics(
+              liveRegion: true,
+              child: Text(status, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+            ),
+          ),
+          TextButton.icon(
+            onPressed: () => setState(() => _keyOpen = !_keyOpen),
+            icon: const Icon(Icons.key, size: 16),
+            label: Text(key != null ? k.change : k.add, style: const TextStyle(fontSize: 13)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _keyPanel(ChatController chat, ChatKeyText k) {
+    return Container(
+      width: double.infinity,
+      color: AppColors.sand,
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(k.title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 4),
+          Text(k.why, style: const TextStyle(fontSize: 12, height: 1.5, color: AppColors.muted)),
+          TextButton(
+            style: TextButton.styleFrom(padding: EdgeInsets.zero, alignment: Alignment.centerLeft),
+            onPressed: () => openExternal('https://aistudio.google.com/apikey'),
+            child: Text(k.get, style: const TextStyle(fontSize: 13, decoration: TextDecoration.underline)),
+          ),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  key: const ValueKey('chat-key-input'),
+                  controller: _keyInput,
+                  obscureText: true,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  decoration: InputDecoration(
+                    labelText: k.label,
+                    isDense: true,
+                    errorText: _keyInvalid ? k.invalid : null,
+                    errorMaxLines: 3,
+                  ),
+                  onChanged: (_) {
+                    if (_keyInvalid) setState(() => _keyInvalid = false);
+                  },
+                  onSubmitted: (_) => _saveKey(chat),
+                ),
+              ),
+              const SizedBox(width: 8),
+              FilledButton(onPressed: () => _saveKey(chat), child: Text(k.save)),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(k.shared, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+          if (chat.userKey != null)
+            TextButton(
+              style: TextButton.styleFrom(padding: EdgeInsets.zero, alignment: Alignment.centerLeft),
+              onPressed: chat.clearKey,
+              child: Text(k.remove, style: const TextStyle(fontSize: 13)),
+            ),
+        ],
+      ),
+    );
   }
 
   void _toBottom() {
@@ -68,6 +176,8 @@ class _ChatScreenState extends State<ChatScreen> {
           body: Column(
             children: [
               _LevelAndNotice(chat: chat, c: c),
+              _keyBar(chat, c.key),
+              if (_keyOpen) _keyPanel(chat, c.key),
               Expanded(
                 child: ListView(
                   controller: _scroll,
@@ -115,7 +225,12 @@ class _ChatScreenState extends State<ChatScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(c.errors[chat.error]!, style: const TextStyle(fontSize: 14)),
-                              if (chat.error != ChatErrorKind.notReady)
+                              if (chat.error == ChatErrorKind.needKey || chat.error == ChatErrorKind.badKey)
+                                TextButton(
+                                  onPressed: () => setState(() => _keyOpen = true),
+                                  child: Text(chat.userKey != null ? c.key.change : c.key.add),
+                                )
+                              else if (chat.error != ChatErrorKind.notReady)
                                 TextButton(onPressed: chat.retry, child: Text(c.retry)),
                             ],
                           ),

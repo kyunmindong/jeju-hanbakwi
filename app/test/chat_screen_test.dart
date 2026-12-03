@@ -121,4 +121,33 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('이제 답해요.'), findsOneWidget);
   });
+
+  testWidgets('남은 무료 줄 → 다 쓰면(402) 안내와 "내 키 넣기" → 키 칸에 넣고 저장하면 그 키로 바로 답, 줄은 "내 키로 묻는 중"', (tester) async {
+    final api = ChatApi()
+      ..replies.add(const ApiException('다 씀', statusCode: 402))
+      ..replies.add(answer('내 키로 답해요.'));
+    await pumpApp(tester, api);
+    await openChat(tester);
+    expect(find.text('오늘 무료 3/3번 남음'), findsOneWidget);
+
+    await tester.tap(find.text('오메기떡으로 어떤 걸 만들 수 있어?'));
+    await tester.pumpAndSettle();
+    expect(find.text('오늘 무료 3번을 다 썼어요. 본인 Gemini API 키를 넣으면 계속 물을 수 있어요.'), findsOneWidget);
+    expect(find.text('오늘 무료 0/3번 남음'), findsOneWidget);
+    expect(find.text('다시 시도'), findsNothing);
+
+    await tester.tap(find.widgetWithText(TextButton, '내 키 넣기').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('chat-key-input')), 'abc');
+    await tester.tap(find.text('저장'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('키 모양이 아니에요'), findsOneWidget);
+
+    await tester.enterText(find.byKey(const ValueKey('chat-key-input')), 'AIzaTEST_user_key_0123456789abcdefghijk');
+    await tester.tap(find.text('저장'));
+    await tester.pumpAndSettle();
+    expect(find.text('내 키로 답해요.'), findsOneWidget);
+    expect(find.text('내 키로 묻는 중 (AIza…hijk)'), findsOneWidget);
+    expect(api.requests.last['userKey'], 'AIzaTEST_user_key_0123456789abcdefghijk');
+  });
 }

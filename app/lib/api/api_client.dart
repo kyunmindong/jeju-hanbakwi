@@ -56,7 +56,13 @@ class ApiClient {
     return [for (final e in json['items'] as List) FestivalEvent.fromJson(e as Map<String, dynamic>)];
   }
 
-  /// 학습 안내자에게 묻기. 앱은 Gemini 를 직접 부르지 않고 이 서버 주소만 부릅니다(키는 서버에만).
+  /// 누구 몫으로 묻나: 기기 번호(하루 무료 횟수) · 본인 Gemini 키(있으면 무료 횟수를 쓰지 않음). guide_access.dart
+  static Map<String, String> accessHeaders({String? deviceId, String? userKey}) => {
+        if (deviceId != null && deviceId.isNotEmpty) 'X-Device-Id': deviceId,
+        if (userKey != null && userKey.isNotEmpty) 'X-Gemini-Key': userKey,
+      };
+
+  /// 학습 안내자에게 묻기. 앱은 Gemini 를 직접 부르지 않고 이 서버 주소만 부릅니다(본인 키도 서버를 거쳐 그 요청에만 쓰임).
   /// [messages] 는 chat.dart 의 historyForServer, [quiz] 는 quizForServer 로 만듭니다.
   Future<({String reply, ChatLevel level, List<GuideAction> actions})> postGuideChat({
     required List<Map<String, String>> messages,
@@ -64,6 +70,8 @@ class ApiClient {
     required int month,
     Map<String, Object?>? quiz,
     Lang lang = Lang.ko,
+    String? deviceId,
+    String? userKey,
   }) async {
     final path = '/guide/chat';
     final uri = Uri.parse('$baseUrl$path').replace(queryParameters: {'lang': lang.code});
@@ -72,7 +80,7 @@ class ApiClient {
       res = await _client
           .post(
             uri,
-            headers: {'Content-Type': 'application/json'},
+            headers: {'Content-Type': 'application/json', ...accessHeaders(deviceId: deviceId, userKey: userKey)},
             body: jsonEncode({'messages': messages, 'level': level.name, 'month': month, 'quiz': quiz}),
           )
           .timeout(const Duration(seconds: 40));
@@ -94,12 +102,19 @@ class ApiClient {
     }
   }
 
-  Future<Object?> _get(String path, {Map<String, String>? query}) async {
+  /// 이 기기의 오늘 남은 무료 횟수 (0~한도)
+  Future<int> getGuideUsageLeft(String deviceId) async {
+    final json = await _get('/guide/usage', headers: accessHeaders(deviceId: deviceId)) as Map<String, dynamic>;
+    final limit = (json['limit'] as num?)?.toInt() ?? 0;
+    return ((json['left'] as num?)?.toInt() ?? 0).clamp(0, limit);
+  }
+
+  Future<Object?> _get(String path, {Map<String, String>? query, Map<String, String>? headers}) async {
     final uri = Uri.parse('$baseUrl$path').replace(queryParameters: query);
     final http.Response res;
     try {
       // 서버가 꺼져 있거나 느릴 때 화면이 계속 "불러오는 중"에 머물지 않게 시간 제한을 둡니다.
-      res = await _client.get(uri).timeout(const Duration(seconds: 20));
+      res = await _client.get(uri, headers: headers).timeout(const Duration(seconds: 20));
     } catch (e) {
       throw ApiException('서버에 연결할 수 없어요 ($uri): $e');
     }

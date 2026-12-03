@@ -185,11 +185,13 @@ QuizQuestion? chatQuestion(List<Region> regions, String? specialtyId, QuizKind? 
   return null;
 }
 
-enum ChatErrorKind { notReady, tooFast, failed }
+enum ChatErrorKind { notReady, tooFast, failed, needKey, badKey, keyLimited }
 
-/// 서버 오류 번호 → 화면 안내의 종류
-ChatErrorKind chatErrorKind(int? status) => switch (status) {
+/// 서버 오류 번호 → 화면 안내의 종류. [hasKey]: 본인 키로 물었는지 (그때의 429 는 키 한도일 수 있음)
+ChatErrorKind chatErrorKind(int? status, {bool hasKey = false}) => switch (status) {
       503 => ChatErrorKind.notReady,
-      429 => ChatErrorKind.tooFast,
+      401 || 402 => ChatErrorKind.needKey, // 오늘 무료를 다 씀 → 본인 키
+      400 => ChatErrorKind.badKey,
+      429 => hasKey ? ChatErrorKind.keyLimited : ChatErrorKind.tooFast,
       _ => ChatErrorKind.failed,
     };

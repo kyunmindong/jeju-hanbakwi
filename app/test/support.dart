@@ -187,6 +187,10 @@ class FakeApi extends ApiClient {
   /// 정해 두면 응답을 이 Completer 가 끝날 때까지 미룹니다(늦게 온 응답 시험용).
   Completer<void>? hold;
 
+  // 진짜 서버를 부르지 않도록, 남은 무료 횟수는 늘 3번
+  @override
+  Future<int> getGuideUsageLeft(String deviceId) async => 3;
+
   @override
   Future<GuideData> getGuideData({Lang lang = Lang.ko}) async {
     calls.add(lang);
