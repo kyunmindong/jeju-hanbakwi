@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 
 import '../app_scope.dart';
+import '../chat.dart';
 import 'map_screen.dart';
 import 'specialty_detail_screen.dart';
 
@@ -27,6 +28,29 @@ void showRegionOnMap(BuildContext context, String regionId, String? placeId) {
 
 /// 특산물 상세의 "퀴즈로 확인하기": 첫 탭으로 돌아가 퀴즈가 보이게 화면을 올립니다.
 void showQuiz(BuildContext context) => _goToMap(context, MapScreen.quizKey);
+
+/// 학습 안내자 답 아래 버튼: 그 동작을 적용하고 그 화면으로 옮깁니다(대화 화면은 닫힘 · 상세는 대화 위에 열림).
+void runGuideAction(BuildContext context, GuideAction a) {
+  final scope = AppScope.of(context);
+  switch (a) {
+    case SelectRegion(:final id):
+      showRegionOnMap(context, id, null);
+    case OpenSpecialty(:final id):
+      openSpecialty(context, id);
+    case OpenPlace(:final id):
+      showPlaceOnMap(context, id);
+    case FilterPlaces():
+      scope.guide.applyGuideAction(a);
+      scope.shell.goTab(ShellController.placesTab);
+      Navigator.of(context).popUntil((route) => route.isFirst);
+    case ShowSeason():
+      scope.guide.applyGuideAction(a);
+      scope.shell.goTab(ShellController.seasonTab);
+      Navigator.of(context).popUntil((route) => route.isFirst);
+    case StartQuiz():
+      break;
+  }
+}
 
 void _goToMap(BuildContext context, [GlobalKey? target]) {
   final scope = AppScope.of(context);

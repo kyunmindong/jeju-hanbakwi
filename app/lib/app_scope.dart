@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 
 import 'api/api_client.dart';
+import 'controllers/chat_controller.dart';
 import 'controllers/events_controller.dart';
 import 'controllers/guide_controller.dart';
 
@@ -11,6 +12,8 @@ class ShellController extends ChangeNotifier {
   int tab = 0;
 
   static const mapTab = 0;
+  static const seasonTab = 1;
+  static const placesTab = 3;
 
   void goTab(int index) {
     if (index == tab) return;
@@ -28,6 +31,7 @@ class AppScope extends InheritedWidget {
     required this.guide,
     required this.events,
     required this.shell,
+    required this.chat,
     required super.child,
   });
 
@@ -35,6 +39,9 @@ class AppScope extends InheritedWidget {
   final GuideController guide;
   final EventsController events;
   final ShellController shell;
+
+  /// 학습 안내자 대화 (앱을 연 동안만 들고 있음)
+  final ChatController chat;
 
   static AppScope of(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<AppScope>();
