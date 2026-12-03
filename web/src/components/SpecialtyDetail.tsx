@@ -1,7 +1,12 @@
-// 특산물 상세: 사진(맛·느낌) → 소개 → 제주의 역사 → 몸에 좋은 성분 → 가공 특산품 → 체험 → 만날 수 있는 곳.
-// 판매 화면이 아니라 소개 화면이라 주문·담기 기능은 두지 않습니다.
-import { Clock, Landmark, MapPin, Sparkles, X } from "lucide-react";
+// 특산물 상세: 사진(맛·느낌) · 소개 다음에 배우는 순서대로 다섯 단계를 보여 줍니다.
+// ① 어디서 날까(지역 · 제철) → ② 왜 거기서 날까(지역의 자연환경) → ③ 어떻게 써 왔을까(제주의 생활과 역사)
+// → ④ 오늘은 무엇이 될까(음식 · 가공 특산품) → ⑤ 더 알아보기(체험 · 직접 만나 보는 곳 · 성분 참고).
+// 단계 제목은 첫 화면의 "이렇게 배워요"와 같은 글(t.path.steps)이라 두 곳이 늘 같습니다.
+// 데이터가 없는 단계는 지어내지 않고 "정보 준비 중"으로 둡니다. 판매 화면이 아니라 주문·담기 기능은 없습니다.
+import { Clock, MapPin, X } from "lucide-react";
+import type { ReactNode } from "react";
 import { ProductPhoto } from "./ProductPhoto";
+import { EnvironmentList } from "./RegionLife";
 import { PIN } from "./placeStyle";
 import { SeasonBar, SeasonTag } from "./SeasonTag";
 import { SpecialtyPhoto } from "./SpecialtyPhoto";
@@ -32,135 +37,191 @@ function NutrientList({ items, compact = false }: { items: Nutrient[]; compact?:
   );
 }
 
+/** 배우는 단계 하나: 번호 · 질문 제목 · 내용. 화면 읽기 프로그램도 "1 어디서 날까" 처럼 차례를 읽습니다. */
+function Step({ n, title, aside, children }: { n: number; title: string; aside?: ReactNode; children: ReactNode }) {
+  const id = `step-${n}-title`;
+  return (
+    <li>
+      <section className="space-y-5" aria-labelledby={id}>
+        <div className="flex items-baseline justify-between gap-4 border-b border-line pb-2">
+          <h4 id={id} className="flex items-baseline gap-3 font-serif text-2xl">
+            <span className="flex h-7 w-7 shrink-0 translate-y-[-2px] items-center justify-center self-center rounded-pill border border-ink font-sans text-sm font-semibold">
+              {n}
+            </span>
+            {title}
+          </h4>
+          {aside}
+        </div>
+        {children}
+      </section>
+    </li>
+  );
+}
+
+function Pending() {
+  const { t } = useLang();
+  return <p className="text-sm text-muted">{t.detail.pending}</p>;
+}
+
 export function SpecialtyDetail({ region, specialty, places, month, onSelectPlace, onClose }: Props) {
   const { lang, t } = useLang();
+  const [where, why, use, today] = t.path.steps.map(([title]) => title);
   return (
     <article className="space-y-12 border-t border-line pt-10" aria-labelledby="specialty-title">
       <SpecialtyPhoto specialty={specialty} />
 
-      {/* 소개: 왼쪽 이름·제철, 오른쪽 역사·성분 (참고 페이지의 편집형 좌우 배치) */}
-      <div className="grid gap-10 lg:grid-cols-12">
-        <div className="space-y-4 lg:col-span-4">
-          <div className="flex items-start justify-between gap-4">
-            <p className="text-xs uppercase tracking-widest text-muted">
-              {region.name} · {t.categories[specialty.category]}
-            </p>
-            <button type="button" onClick={onClose} className="text-muted hover:text-ink" aria-label={t.detail.close}>
-              <X size={18} />
-            </button>
-          </div>
-          <h3 id="specialty-title" className="flex flex-wrap items-center gap-3">
-            <span className="font-serif text-4xl">{specialty.name}</span>
-            <SeasonTag months={specialty.seasonMonths} month={month} />
-          </h3>
-          <p className="leading-relaxed">{specialty.story}</p>
-          <div className="space-y-2 pt-2">
-            <p className="text-xs text-muted">{t.detail.seasonLegend}</p>
-            <SeasonBar months={specialty.seasonMonths} month={month} />
-          </div>
+      <header className="max-w-3xl space-y-4">
+        <div className="flex items-start justify-between gap-4">
+          <p className="text-xs uppercase tracking-widest text-muted">
+            {region.name} · {t.categories[specialty.category]}
+          </p>
+          <button type="button" onClick={onClose} className="text-muted hover:text-ink" aria-label={t.detail.close}>
+            <X size={18} />
+          </button>
         </div>
+        <h3 id="specialty-title" className="flex flex-wrap items-center gap-3">
+          <span className="font-serif text-4xl">{specialty.name}</span>
+          <SeasonTag months={specialty.seasonMonths} month={month} />
+        </h3>
+        <p className="text-lg leading-relaxed">{specialty.story}</p>
+      </header>
 
-        <div className="grid gap-8 sm:grid-cols-2 lg:col-span-8">
-          <section className="space-y-3" aria-labelledby="history-title">
-            <h4 id="history-title" className="flex items-center gap-2 text-sm font-semibold">
-              <Landmark size={16} aria-hidden="true" />
-              {t.detail.history}
-            </h4>
-            <p className="font-serif text-lg leading-relaxed">{specialty.history}</p>
-          </section>
-          <section className="space-y-3" aria-labelledby="nutrient-title">
-            <h4 id="nutrient-title" className="flex items-center gap-2 text-sm font-semibold">
-              <Sparkles size={16} aria-hidden="true" />
-              {t.detail.nutrients}
-            </h4>
-            <NutrientList items={specialty.nutrients} />
-            <p className="text-[11px] text-muted">{t.detail.nutrientNote}</p>
-          </section>
-        </div>
-      </div>
+      <ol className="space-y-14">
+        <Step n={1} title={where}>
+          <dl className="grid gap-8 sm:grid-cols-2">
+            <div className="space-y-1">
+              <dt className="text-xs text-muted">{t.detail.whereLabel}</dt>
+              <dd className="font-serif text-2xl">
+                {region.name} <span className="text-base text-muted">· {region.city}</span>
+              </dd>
+              <dd className="text-sm leading-relaxed text-muted">{region.summary}</dd>
+            </div>
+            <div className="space-y-2">
+              <dt className="text-xs text-muted">{t.detail.seasonLegend}</dt>
+              <dd>
+                <SeasonBar months={specialty.seasonMonths} month={month} />
+              </dd>
+            </div>
+          </dl>
+        </Step>
 
-      {/* 가공 특산품 */}
-      <section className="space-y-5" aria-labelledby="products-title">
-        <div className="flex items-baseline justify-between border-b border-line pb-2">
-          <h4 id="products-title" className="font-serif text-2xl">
-            {t.detail.productsTitle(shortName(specialty.name))}
-          </h4>
-          <span className="text-sm text-muted">{t.detail.count(specialty.products.length)}</span>
-        </div>
-        <ul className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-          {specialty.products.map((p) => (
-            <li key={p.id} className="space-y-3">
-              <ProductPhoto productId={p.id} category={specialty.category} />
-              <p className="font-serif text-xl">{p.name}</p>
-              <p className="text-sm leading-relaxed">{p.description}</p>
-              <p className="border-l-2 border-line pl-3 text-sm leading-relaxed text-muted">{p.history}</p>
-              <NutrientList items={p.nutrients} compact />
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <div className="grid gap-10 lg:grid-cols-2">
-        {/* 체험 */}
-        <section className="space-y-4" aria-labelledby="exp-title">
-          <h4 id="exp-title" className="border-b border-line pb-2 font-serif text-2xl">
-            {t.detail.experience}
-          </h4>
-          {specialty.experiences.length === 0 ? (
-            <p className="text-sm text-muted">{t.detail.noExperience}</p>
+        <Step n={2} title={why}>
+          {region.environment.length === 0 ? (
+            <Pending />
           ) : (
-            <ul className="divide-y divide-line">
-              {specialty.experiences.map((e) => (
-                <li key={e.name} className="grid gap-1 py-3 sm:grid-cols-[1fr_auto] sm:gap-6">
-                  <div>
-                    <p className="font-serif text-lg">{e.name}</p>
-                    <p className="text-sm text-muted">{e.description}</p>
-                  </div>
-                  <div className="text-sm text-muted sm:text-right">
-                    <p>{t.detail.price(formatWon(e.price, lang))}</p>
-                    <p className="flex items-center gap-1 sm:justify-end">
-                      <Clock size={14} aria-hidden="true" />
-                      {e.duration}
-                    </p>
-                  </div>
+            <div className="max-w-3xl space-y-3">
+              <EnvironmentList items={region.environment} />
+              <p className="text-[11px] text-muted">{t.detail.whyNote(region.name)}</p>
+            </div>
+          )}
+        </Step>
+
+        <Step n={3} title={use}>
+          {specialty.history.trim() === "" ? <Pending /> : <p className="max-w-3xl font-serif text-lg leading-relaxed">{specialty.history}</p>}
+        </Step>
+
+        <Step n={4} title={today} aside={<span className="text-sm text-muted">{t.detail.count(specialty.products.length)}</span>}>
+          <p className="text-sm text-muted">{t.detail.productsTitle(shortName(specialty.name))}</p>
+          {specialty.products.length === 0 ? (
+            <Pending />
+          ) : (
+            <ul className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+              {specialty.products.map((p) => (
+                <li key={p.id} className="space-y-3">
+                  <ProductPhoto productId={p.id} category={specialty.category} />
+                  <p className="font-serif text-xl">{p.name}</p>
+                  <p className="text-sm leading-relaxed">{p.description}</p>
+                  <p className="border-l-2 border-line pl-3 text-sm leading-relaxed text-muted">{p.history}</p>
                 </li>
               ))}
             </ul>
           )}
-        </section>
+        </Step>
 
-        {/* 만날 수 있는 곳 */}
-        <section className="space-y-4" aria-labelledby="where-title">
-          <h4 id="where-title" className="border-b border-line pb-2 font-serif text-2xl">
-            {t.detail.places}
-          </h4>
-          {places.length === 0 ? (
-            <p className="text-sm text-muted">{t.detail.noPlaces}</p>
-          ) : (
-            <ul className="divide-y divide-line">
-              {places.map((pl) => (
-                <li key={pl.id}>
-                  <button
-                    type="button"
-                    onClick={() => onSelectPlace(pl.id)}
-                    className="flex w-full items-start gap-3 py-3 text-left hover:text-primary"
-                  >
-                    <span className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-pill ${PIN[pl.kind].bg}`} aria-hidden="true" />
-                    <span className="flex-1">
-                      <span className="block font-serif text-lg">{pl.name}</span>
-                      <span className="block text-xs text-muted">
-                        {t.kinds[pl.kind]} · {pl.area}
-                      </span>
-                    </span>
-                    <MapPin size={16} className="mt-1 text-muted" aria-label={t.detail.viewOnMap} />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-          <p className="text-[11px] text-muted">{t.detail.pinNote}</p>
-        </section>
-      </div>
+        <Step n={5} title={t.detail.more}>
+          <div className="grid gap-10 lg:grid-cols-2">
+            {/* 체험 */}
+            <section className="space-y-4" aria-labelledby="exp-title">
+              <h5 id="exp-title" className="font-serif text-xl">
+                {t.detail.experience}
+              </h5>
+              {specialty.experiences.length === 0 ? (
+                <p className="text-sm text-muted">{t.detail.noExperience}</p>
+              ) : (
+                <ul className="divide-y divide-line">
+                  {specialty.experiences.map((e) => (
+                    <li key={e.name} className="grid gap-1 py-3 sm:grid-cols-[1fr_auto] sm:gap-6">
+                      <div>
+                        <p className="font-serif text-lg">{e.name}</p>
+                        <p className="text-sm text-muted">{e.description}</p>
+                      </div>
+                      <div className="text-sm text-muted sm:text-right">
+                        <p>{t.detail.price(formatWon(e.price, lang))}</p>
+                        <p className="flex items-center gap-1 sm:justify-end">
+                          <Clock size={14} aria-hidden="true" />
+                          {e.duration}
+                        </p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+
+            {/* 직접 만나 보는 곳: 배운 재료를 실제로 보고 맛보는 방법 */}
+            <section className="space-y-4" aria-labelledby="where-title">
+              <h5 id="where-title" className="font-serif text-xl">
+                {t.detail.places}
+              </h5>
+              {places.length === 0 ? (
+                <p className="text-sm text-muted">{t.detail.noPlaces}</p>
+              ) : (
+                <ul className="divide-y divide-line">
+                  {places.map((pl) => (
+                    <li key={pl.id}>
+                      <button
+                        type="button"
+                        onClick={() => onSelectPlace(pl.id)}
+                        className="flex w-full items-start gap-3 py-3 text-left hover:text-primary"
+                      >
+                        <span className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-pill ${PIN[pl.kind].bg}`} aria-hidden="true" />
+                        <span className="flex-1">
+                          <span className="block font-serif text-lg">{pl.name}</span>
+                          <span className="block text-xs text-muted">
+                            {t.kinds[pl.kind]} · {pl.area}
+                          </span>
+                        </span>
+                        <MapPin size={16} className="mt-1 text-muted" aria-label={t.detail.viewOnMap} />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <p className="text-[11px] text-muted">{t.detail.pinNote}</p>
+            </section>
+          </div>
+
+          {/* 성분은 배우는 흐름의 중심이 아니라 참고 정보라, 접어 두고 "치료 효과가 아님" 안내를 함께 둡니다. */}
+          <details className="group max-w-3xl border-t border-line pt-4">
+            <summary className="cursor-pointer text-sm font-semibold hover:text-primary">{t.detail.nutrientsMore}</summary>
+            <div className="mt-4 space-y-5">
+              <div className="space-y-2">
+                <p className="text-xs text-muted">{t.detail.nutrients}</p>
+                <NutrientList items={specialty.nutrients} />
+              </div>
+              {specialty.products
+                .filter((p) => p.nutrients.length > 0)
+                .map((p) => (
+                  <div key={p.id} className="space-y-1">
+                    <p className="text-xs text-muted">{p.name}</p>
+                    <NutrientList items={p.nutrients} compact />
+                  </div>
+                ))}
+              <p className="text-[11px] text-muted">{t.detail.nutrientNote}</p>
+            </div>
+          </details>
+        </Step>
+      </ol>
     </article>
   );
 }

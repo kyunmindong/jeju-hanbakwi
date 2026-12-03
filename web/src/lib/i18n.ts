@@ -79,6 +79,12 @@ export type Messages = {
     viewOnMap: string;
     pinNote: string;
     feelAria: string;
+    /** 단계 5 제목 · 단계 1 의 "나는 곳" · 단계 2 아래 안내 · 데이터가 없을 때 */
+    more: string;
+    whereLabel: string;
+    whyNote: (region: string) => string;
+    pending: string;
+    nutrientsMore: string;
   };
   /** kakaoMap: 카카오맵에서 이 장소를 여는 링크 이름 (newTab: 화면 읽기용 "새 창") */
   place: { close: string; specialties: string; kakaoMap: string; newTab: string };
@@ -216,6 +222,11 @@ export const MESSAGES: Record<Lang, Messages> = {
       viewOnMap: "지도에서 보기",
       pinNote: "핀 위치는 그림 지도 위 대략적인 자리예요. 영업 여부는 방문 전에 확인하세요.",
       feelAria: "맛과 느낌",
+      more: "더 알아보기",
+      whereLabel: "나는 곳",
+      whyNote: (r) => `${r} 지역 전체의 자연환경이에요. 이 특산물 하나만의 까닭이라고 단정하지는 않아요.`,
+      pending: "정보 준비 중이에요.",
+      nutrientsMore: "참고: 들어 있는 성분 보기",
     },
     place: { close: "장소 안내 닫기", specialties: "만날 수 있는 특산물", kakaoMap: "카카오맵에서 보기", newTab: "새 창에서 열려요" },
     all: { title: "모든 특산물", count: (n) => `${n}가지` },
@@ -344,6 +355,11 @@ export const MESSAGES: Record<Lang, Messages> = {
       viewOnMap: "Show on map",
       pinNote: "Pins mark approximate spots on an illustrated map. Please check opening hours before you visit.",
       feelAria: "Taste and texture",
+      more: "Learn more",
+      whereLabel: "Grown in",
+      whyNote: (r) => `This is the natural setting of ${r} as a whole, not a claim about this specialty alone.`,
+      pending: "Information coming soon.",
+      nutrientsMore: "For reference: what it contains",
     },
     place: { close: "Close place info", specialties: "Specialties here", kakaoMap: "Open in Kakao Map", newTab: "opens in a new tab" },
     all: { title: "All specialties", count: (n) => `${n}` },
@@ -472,6 +488,11 @@ export const MESSAGES: Record<Lang, Messages> = {
       viewOnMap: "地図で見る",
       pinNote: "ピンの位置はイラスト地図上のおおよその場所です。営業状況は訪問前にご確認ください。",
       feelAria: "味と食感",
+      more: "もっと知る",
+      whereLabel: "産地",
+      whyNote: (r) => `${r}全体の自然環境です。この特産品だけの理由だと言い切るものではありません。`,
+      pending: "情報は準備中です。",
+      nutrientsMore: "参考：含まれる成分を見る",
     },
     place: { close: "場所の案内を閉じる", specialties: "ここで出会える特産品", kakaoMap: "カカオマップで見る", newTab: "新しいタブで開きます" },
     all: { title: "すべての特産品", count: (n) => `${n}種` },
@@ -600,6 +621,11 @@ export const MESSAGES: Record<Lang, Messages> = {
       viewOnMap: "在地图上查看",
       pinNote: "图钉位置是插画地图上的大致位置。营业情况请在前往前确认。",
       feelAria: "味道与口感",
+      more: "了解更多",
+      whereLabel: "产地",
+      whyNote: (r) => `这是${r}整体的自然环境，并不断定只是这种特产的原因。`,
+      pending: "信息准备中。",
+      nutrientsMore: "参考：查看所含成分",
     },
     place: { close: "关闭地点介绍", specialties: "这里能品尝到的特产", kakaoMap: "在Kakao地图中查看", newTab: "在新标签页中打开" },
     all: { title: "全部特产", count: (n) => `${n}种` },

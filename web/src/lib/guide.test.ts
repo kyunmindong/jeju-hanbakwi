@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { lifeOf } from "./regionStories";
 import {
   countByCategory,
   findPlace,
@@ -169,5 +170,20 @@ describe("특산물 20개", () => {
     const all = REGIONS.flatMap((r) => r.specialties);
     expect(all.length).toBe(20);
     for (const s of all) expect(s.feel.length).toBeGreaterThan(0);
+  });
+});
+
+// 특산물 상세는 ① 어디서 → ② 왜 거기서 → ③ 어떻게 써 왔나 → ④ 오늘은 무엇이 되나 순서입니다.
+// 빈 단계는 "정보 준비 중"으로 보이므로, 지금 원본 데이터에는 빈 단계가 없는지 지킵니다.
+describe("배우는 단계를 채울 데이터", () => {
+  it("모든 특산물에 지역 · 제철 · 자연환경 · 역사 · 특산품이 있다", () => {
+    for (const r of REGIONS) {
+      expect(lifeOf(r.id).environment.length, r.id).toBeGreaterThan(0);
+      for (const s of r.specialties) {
+        expect(s.seasonMonths.length, s.id).toBeGreaterThan(0);
+        expect(s.history.trim(), s.id).not.toBe("");
+        expect(s.products.length, s.id).toBeGreaterThan(0);
+      }
+    }
   });
 });
