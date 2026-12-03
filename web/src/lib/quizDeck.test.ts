@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { LANGS } from "./i18n";
-import { PER_ROUND, QUIZ_BANK, SEASON_MAX, deckIds, makeDeckQuestion, nextRound, shuffleDeck } from "./quizDeck";
+import { PER_ROUND, QUIZ_BANK, SEASON_MAX, advance, choose, deckIds, deckPhase, makeDeckQuestion, nextRound, playNextRound, shuffleDeck, startDeck } from "./quizDeck";
 import { REGIONS } from "./specialties";
 
 const all = REGIONS.flatMap((r) => r.specialties);
@@ -104,5 +104,35 @@ describe("3문제씩 내기", () => {
     }
     expect(seen).toEqual(order);
     expect(new Set(seen).size).toBe(ids.length);
+  });
+});
+
+describe("한 판씩 풀기 상태", () => {
+  const ids = ["a", "b", "c", "d", "e"];
+  it("3문제 → 판 결과 → 남은 2문제 → 덱 끝, 점수는 덱 전체로 센다", () => {
+    let s = startDeck(ids, 1);
+    expect(deckPhase(s)).toBe("question");
+    expect(s.round).toHaveLength(3);
+    for (const right of [true, false, true]) {
+      s = choose(s, 0, right);
+      s = choose(s, 1, !right); // 두 번 고를 수 없음
+      s = advance(s);
+    }
+    expect(deckPhase(s)).toBe("result");
+    expect(s.picks.map((p) => p.right)).toEqual([true, false, true]);
+    expect([s.correct, s.total]).toEqual([2, 3]);
+    s = playNextRound(s);
+    expect(s.round).toHaveLength(2);
+    expect(s.picks).toEqual([]);
+    s = advance(s); // 고르지 않으면 넘어가지 않음
+    expect(s.index).toBe(0);
+    for (const right of [false, true]) s = advance(choose(s, 2, right));
+    expect(deckPhase(s)).toBe("done");
+    expect([s.correct, s.total]).toEqual([3, 5]);
+    expect(playNextRound(s)).toBe(s);
+    expect(new Set([...startDeck(ids, 1).round, ...playNextRound({ ...startDeck(ids, 1), index: 3 }).round]).size).toBe(5);
+  });
+  it("덱이 비면 바로 끝", () => {
+    expect(deckPhase(startDeck([], 1))).toBe("done");
   });
 });
