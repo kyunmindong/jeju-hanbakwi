@@ -120,8 +120,8 @@ export function SpecialtyDetail({ region, specialty, places, month, onSelectPlac
           {specialty.history.trim() === "" ? <Pending /> : <p className="max-w-3xl font-serif text-lg leading-relaxed">{specialty.history}</p>}
         </Step>
 
-        <Step n={4} title={today} aside={<span className="text-sm text-muted">{t.detail.count(specialty.products.length)}</span>}>
-          <p className="text-sm text-muted">{t.detail.productsTitle(shortName(specialty.name))}</p>
+        <Step n={4} title={today}>
+          <p className="text-sm text-muted">{t.detail.productsTitle(shortName(specialty.name), specialty.products.length)}</p>
           {specialty.products.length === 0 ? (
             <Pending />
           ) : (
