@@ -34,5 +34,9 @@ class Settings:
     # 이 서버를 불러도 되는 화면 주소들(쉼표로 구분). 배포한 웹·앱 주소를 여기에 추가합니다.
     allowed_origins = [o.strip() for o in _env("ALLOWED_ORIGINS", "http://localhost:3000").split(",") if o.strip()]
 
+    # Gemini (특산물 학습 안내자 챗봇). 키가 비어 있으면 /guide/chat 은 503 으로 "준비 전"이라고 답합니다.
+    gemini_api_key = _key("GEMINI_API_KEY")
+    gemini_model = _env("GEMINI_MODEL") or "gemini-2.5-flash"  # .env 에 빈 줄로 있어도 기본값
+
 
 settings = Settings()

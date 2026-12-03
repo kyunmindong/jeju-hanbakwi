@@ -1,6 +1,8 @@
 """주고받는 자료의 모양. docs/api.md 와 같아야 합니다."""
 
-from pydantic import BaseModel, Field
+from typing import Literal
+
+from pydantic import BaseModel, Field, model_validator
 
 
 class Spot(BaseModel):
@@ -149,3 +151,58 @@ class Event(BaseModel):
 
 class EventList(BaseModel):
     items: list[Event]
+
+
+# ── 특산물 학습 안내자(챗봇) /guide/chat ──
+
+
+class GuideMessage(BaseModel):
+    role: Literal["user", "assistant"]
+    text: str = Field(min_length=1, max_length=2000)
+
+    @model_validator(mode="after")
+    def _user_text_short(self):
+        # 사용자 글은 500자까지(키 비용을 아끼고 엉뚱한 긴 글을 막으려고). 안내자 답은 2000자까지 받습니다.
+        if self.role == "user" and len(self.text) > 500:
+            raise ValueError("질문은 500자까지 쓸 수 있어요.")
+        return self
+
+
+class GuideQuiz(BaseModel):
+    """대화 속에서 풀고 있는 퀴즈. 문제는 화면(lib/quiz.ts)이 만들고, 서버는 힌트 · 해설에만 씁니다."""
+    question: str = Field(max_length=500)
+    options: list[str] = Field(default=[], max_length=6)
+    answer: str = Field(max_length=200)
+    explain: str = Field(default="", max_length=1000)
+    specialty_id: str | None = None
+    chosen: str | None = Field(default=None, max_length=200)
+
+
+class GuideChatRequest(BaseModel):
+    messages: list[GuideMessage] = Field(min_length=1, max_length=40)
+    level: Literal["easy", "deep"] = "easy"
+    month: int | None = Field(default=None, ge=1, le=12)
+    quiz: GuideQuiz | None = None
+
+    @model_validator(mode="after")
+    def _last_is_user(self):
+        if self.messages[-1].role != "user":
+            raise ValueError("마지막 글은 사용자의 질문이어야 해요.")
+        return self
+
+
+class GuideAction(BaseModel):
+    """화면이 실행할 동작 하나. type 에 따라 쓰는 칸이 다릅니다(docs/api.md 표)."""
+    type: Literal["select_region", "open_specialty", "open_place", "filter_places", "show_season", "start_quiz"]
+    id: str | None = None
+    kind: str | None = None
+    car_free: bool | None = None
+    month: int | None = None
+    specialty_id: str | None = None
+    quiz_kind: str | None = None
+
+
+class GuideChatResponse(BaseModel):
+    reply: str
+    level: Literal["easy", "deep"]
+    actions: list[GuideAction] = []
