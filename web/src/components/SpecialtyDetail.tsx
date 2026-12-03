@@ -201,6 +201,10 @@ export function SpecialtyDetail({ region, specialty, places, month, onSelectPlac
             </section>
           </div>
 
+          <a href="#quiz" className="inline-block border-b border-ink pb-0.5 text-sm hover:border-primary hover:text-primary">
+            {t.detail.quizLink}
+          </a>
+
           {/* 성분은 배우는 흐름의 중심이 아니라 참고 정보라, 접어 두고 "치료 효과가 아님" 안내를 함께 둡니다. */}
           <details className="group max-w-3xl border-t border-line pt-4">
             <summary className="cursor-pointer text-sm font-semibold hover:text-primary">{t.detail.nutrientsMore}</summary>

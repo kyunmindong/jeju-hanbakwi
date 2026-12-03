@@ -12,7 +12,7 @@ export function AllSpecialties({ regions, month, onSelectSpecialty }: Props) {
   const { t } = useLang();
 
   return (
-    <section id="all" className="scroll-mt-28 md:scroll-mt-16 space-y-8" aria-labelledby="all-title">
+    <section id="all" className="scroll-mt-28 xl:scroll-mt-16 space-y-8" aria-labelledby="all-title">
       <div className="flex items-baseline justify-between border-b border-ink pb-3">
         <h2 id="all-title" className="font-serif text-3xl">
           {t.all.title}

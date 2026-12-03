@@ -10,6 +10,7 @@ import { JejuMap } from "./JejuMap";
 import { LoadState } from "./LoadState";
 import { MapLegend } from "./MapLegend";
 import { PlaceCard } from "./PlaceCard";
+import { Quiz } from "./Quiz";
 import { RegionPanel } from "./RegionPanel";
 import { SeasonBand } from "./SeasonBand";
 import { SpecialtyDetail } from "./SpecialtyDetail";
@@ -43,7 +44,7 @@ export function SpecialtyExplorer() {
   // 서버에서 데이터를 받기 전·실패·빈 결과일 때는 지도 자리에 안내만 보여 줍니다.
   if (guide.status !== "ready" || guide.regions.length === 0) {
     return (
-      <section id="map" className="scroll-mt-28 md:scroll-mt-16" aria-label={t.map.title}>
+      <section id="map" className="scroll-mt-28 xl:scroll-mt-16" aria-label={t.map.title}>
         <LoadState status={guide.status} empty={guide.regions.length === 0} onRetry={guide.retry} />
       </section>
     );
@@ -51,7 +52,7 @@ export function SpecialtyExplorer() {
 
   return (
     <div className="space-y-20">
-      <section id="map" className="scroll-mt-28 md:scroll-mt-16 space-y-6" aria-labelledby="map-title">
+      <section id="map" className="scroll-mt-28 xl:scroll-mt-16 space-y-6" aria-labelledby="map-title">
         <div className="flex items-baseline justify-between border-b border-ink pb-3">
           <h2 id="map-title" className="font-serif text-3xl">
             {t.map.title}
@@ -66,7 +67,7 @@ export function SpecialtyExplorer() {
         <div className="grid gap-8 lg:grid-cols-12">
           {/* min-w-0: 그리드 칸은 기본으로 안의 가장 넓은 것(옆으로 미는 지역 이름 줄)만큼 넓어져
               휴대폰에서 화면 밖으로 넘칩니다. 칸이 화면 폭까지 줄고, 이름 줄은 그 안에서 밀리게 합니다. */}
-          <div ref={mapRef} className="min-w-0 scroll-mt-28 md:scroll-mt-20 space-y-4 lg:col-span-7">
+          <div ref={mapRef} className="min-w-0 scroll-mt-28 xl:scroll-mt-20 space-y-4 lg:col-span-7">
             <JejuMap
               regions={guide.regions}
               selectedId={guide.region?.id ?? null}
@@ -113,7 +114,7 @@ export function SpecialtyExplorer() {
           </div>
         </div>
 
-        <div ref={detailRef} className="scroll-mt-28 md:scroll-mt-20">
+        <div ref={detailRef} className="scroll-mt-28 xl:scroll-mt-20">
           {guide.region && guide.specialty && (
             <SpecialtyDetail
               region={guide.region}
@@ -128,6 +129,7 @@ export function SpecialtyExplorer() {
       </section>
 
       <AllSpecialties regions={guide.regions} month={month} onSelectSpecialty={openSpecialty} />
+      <Quiz regions={guide.regions} onSelectSpecialty={openSpecialty} />
 
       {/* 여기부터는 배운 것을 바탕으로 골라 보는 부분: 제철 · 축제와 체험 · 직접 만나 보는 곳 */}
       <div className="space-y-2 border-t-4 border-double border-line pt-10">

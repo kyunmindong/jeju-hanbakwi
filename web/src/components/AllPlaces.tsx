@@ -25,7 +25,7 @@ export function AllPlaces({ places, regions, kind, onChangeKind, carFreeOnly, on
   const nameOf = (id: string) => regions.flatMap((r) => r.specialties).find((s) => s.id === id)?.name ?? id;
 
   return (
-    <section id="places" className="scroll-mt-28 md:scroll-mt-16 space-y-6" aria-labelledby="places-title">
+    <section id="places" className="scroll-mt-28 xl:scroll-mt-16 space-y-6" aria-labelledby="places-title">
       <div className="flex items-baseline justify-between border-b border-ink pb-3">
         <h2 id="places-title" className="font-serif text-3xl">
           {t.places.title}

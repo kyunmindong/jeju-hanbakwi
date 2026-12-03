@@ -24,7 +24,7 @@ export function FestivalCalendar({ regions, today, onSelectSpecialty, onShowOnMa
   const experiences = experiencesInMonth(regions, cal.month);
 
   return (
-    <section id="calendar" className="scroll-mt-28 md:scroll-mt-16 space-y-6" aria-labelledby="calendar-title">
+    <section id="calendar" className="scroll-mt-28 xl:scroll-mt-16 space-y-6" aria-labelledby="calendar-title">
       <div className="space-y-2 border-b border-ink pb-3">
         <h2 id="calendar-title" className="font-serif text-3xl">
           {t.calendar.title}
