@@ -5,6 +5,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../chat.dart';
 import '../config.dart';
 import '../i18n.dart';
 import '../models/gotgan.dart';
@@ -53,6 +54,44 @@ class ApiClient {
   Future<List<FestivalEvent>> getEvents({Lang lang = Lang.ko}) async {
     final json = await _get('/events', query: {'lang': lang.code}) as Map<String, dynamic>;
     return [for (final e in json['items'] as List) FestivalEvent.fromJson(e as Map<String, dynamic>)];
+  }
+
+  /// 학습 안내자에게 묻기. 앱은 Gemini 를 직접 부르지 않고 이 서버 주소만 부릅니다(키는 서버에만).
+  /// [messages] 는 chat.dart 의 historyForServer, [quiz] 는 quizForServer 로 만듭니다.
+  Future<({String reply, ChatLevel level, List<GuideAction> actions})> postGuideChat({
+    required List<Map<String, String>> messages,
+    required ChatLevel level,
+    required int month,
+    Map<String, Object?>? quiz,
+    Lang lang = Lang.ko,
+  }) async {
+    final path = '/guide/chat';
+    final uri = Uri.parse('$baseUrl$path').replace(queryParameters: {'lang': lang.code});
+    final http.Response res;
+    try {
+      res = await _client
+          .post(
+            uri,
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({'messages': messages, 'level': level.name, 'month': month, 'quiz': quiz}),
+          )
+          .timeout(const Duration(seconds: 40));
+    } catch (e) {
+      throw ApiException('서버에 연결할 수 없어요 ($uri): $e');
+    }
+    if (res.statusCode >= 400) {
+      throw ApiException('$path → ${res.statusCode}', statusCode: res.statusCode);
+    }
+    try {
+      final json = jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>;
+      return (
+        reply: (json['reply'] as String?) ?? '',
+        level: json['level'] == 'deep' ? ChatLevel.deep : ChatLevel.easy,
+        actions: toGuideActions(json['actions']),
+      );
+    } on FormatException {
+      throw ApiException('$path → 응답이 JSON 이 아니에요', statusCode: res.statusCode);
+    }
   }
 
   Future<Object?> _get(String path, {Map<String, String>? query}) async {
