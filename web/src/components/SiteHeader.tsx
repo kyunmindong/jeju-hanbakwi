@@ -7,18 +7,19 @@
 import { Globe } from "lucide-react";
 import { useEffect } from "react";
 import { useLang } from "@/hooks/useLang";
+import { useTab } from "@/hooks/useTab";
 import { LANGS, isLang } from "@/lib/i18n";
+import { TAB_ANCHOR } from "@/lib/tabs";
 
 export function SiteHeader() {
   const { lang, t, setLang } = useLang();
+  const { tab } = useTab();
+  // 메뉴는 화면의 탭과 같습니다(지도 | 제철 · 축제 | 모든 특산물 · 만날 곳 | 퀴즈).
   const nav = [
-    // 배우는 부분(지도 · 모든 특산물) 다음에 더 탐색하는 부분(제철 · 축제 · 만날 곳). 화면의 구역 순서와 같습니다.
-    { href: "#map", label: t.nav.map },
-    { href: "#all", label: t.nav.all },
-    { href: "#quiz", label: t.nav.quiz },
-    { href: "#season", label: t.nav.season },
-    { href: "#calendar", label: t.nav.calendar },
-    { href: "#places", label: t.nav.places },
+    { tab: "map", href: `#${TAB_ANCHOR.map}`, label: t.nav.map },
+    { tab: "season", href: `#${TAB_ANCHOR.season}`, label: t.nav.seasonTab },
+    { tab: "explore", href: `#${TAB_ANCHOR.explore}`, label: t.nav.exploreTab },
+    { tab: "quiz", href: `#${TAB_ANCHOR.quiz}`, label: t.nav.quiz },
   ];
 
   // 화면 읽기 프로그램·번역기·글꼴이 언어를 알 수 있게 <html lang> 을 바꿉니다.
@@ -27,7 +28,12 @@ export function SiteHeader() {
   }, [t]);
 
   const menu = nav.map((item) => (
-    <a key={item.href} href={item.href} className="shrink-0 text-sand/85 hover:text-cat-fruit">
+    <a
+      key={item.href}
+      href={item.href}
+      aria-current={tab === item.tab ? "page" : undefined}
+      className={`shrink-0 hover:text-cat-fruit ${tab === item.tab ? "font-semibold text-cat-fruit" : "text-sand/85"}`}
+    >
       {item.label}
     </a>
   ));

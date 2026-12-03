@@ -1,8 +1,9 @@
 "use client";
 
-// 지도 · 지역 설명 · 장소 안내 · 특산물 상세 · 제철 · 축제 달력 · 모든 특산물 · 만날 수 있는 곳을 한 화면에 엮습니다.
-// 상태는 hooks/useGuide.ts 가 들고 있고, 여기서는 조각들을 배치만 합니다.
-import { useRef, useState } from "react";
+// 지도 · 지역 설명 · 장소 안내 · 특산물 상세 · 제철 · 축제 달력 · 모든 특산물 · 만날 수 있는 곳 · 퀴즈를 탭으로 나눠 엮습니다.
+// 탭: 지도 | 제철 · 축제 | 모든 특산물 · 만날 곳 | 퀴즈 (지금 탭은 주소의 #, hooks/useTab.ts)
+// 상태는 hooks/useGuide.ts 가 들고 있어 탭을 옮겨도 고른 지역 · 특산물이 그대로입니다. 여기서는 조각들을 배치만 합니다.
+import { useState } from "react";
 import { AllPlaces } from "./AllPlaces";
 import { AllSpecialties } from "./AllSpecialties";
 import { ChatGuide } from "./ChatGuide";
@@ -18,37 +19,36 @@ import { SpecialtyDetail } from "./SpecialtyDetail";
 import { chip } from "./ui";
 import { useGuide } from "@/hooks/useGuide";
 import { useLang } from "@/hooks/useLang";
+import { useTab } from "@/hooks/useTab";
 import type { GuideAction } from "@/lib/chat";
 import { placesFor } from "@/lib/guide";
 import { PLACE_KINDS, type PlaceKind } from "@/lib/places";
+import { TAB_ANCHOR, TABS, type Tab } from "@/lib/tabs";
 
 export function SpecialtyExplorer() {
   const { lang, t } = useLang();
   const guide = useGuide(lang);
-  const mapRef = useRef<HTMLDivElement>(null);
-  const detailRef = useRef<HTMLDivElement>(null);
+  const { tab, go } = useTab();
   const today = new Date();
   const month = today.getMonth() + 1;
   // 제철 띠에 보여 줄 달: 처음에는 이번 달, 안내자가 "n월 제철 보기"를 고르면 그 달
   const [seasonMonth, setSeasonMonth] = useState(month);
 
-  // 아래쪽에서 고르면 대상이 화면 밖에 있으므로 그 자리로 옮겨 줍니다.
+  // 특산물 상세와 장소 안내는 지도 탭에 있어서, 다른 탭에서 고르면 지도 탭의 그 자리로 옮겨 줍니다.
   function openSpecialty(id: string) {
     guide.selectSpecialty(id);
-    requestAnimationFrame(() => detailRef.current?.scrollIntoView({ block: "start" }));
+    go("map", "detail");
   }
   function showPlaceOnMap(id: string) {
     guide.selectPlace(id);
-    requestAnimationFrame(() => mapRef.current?.scrollIntoView({ block: "start" }));
+    go("map", "map-view");
   }
   function showEventOnMap(regionId: string, placeId: string | null) {
     guide.showOnMap(regionId, placeId);
-    requestAnimationFrame(() => mapRef.current?.scrollIntoView({ block: "start" }));
+    go("map", "map-view");
   }
 
-  function scrollToId(id: string) {
-    requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: "start" }));
-  }
+  const tabLabel: Record<Tab, string> = { map: t.nav.map, season: t.nav.seasonTab, explore: t.nav.exploreTab, quiz: t.nav.quiz };
 
   // 학습 안내자(챗봇)가 보낸 화면 동작. 답이 올 때는 상태만 바꾸고(scroll=false), 대화 속 버튼을 누르면 그 자리로 옮깁니다.
   function runGuideAction(a: GuideAction, scroll: boolean) {
@@ -56,7 +56,7 @@ export function SpecialtyExplorer() {
       case "select_region":
         // 다시 눌러도 풀리지 않게 showOnMap 으로 고릅니다(특산물을 함께 열면 아래 open_specialty 가 다시 엽니다).
         if (guide.region?.id !== a.id || guide.specialty) guide.showOnMap(a.id, null);
-        if (scroll) requestAnimationFrame(() => mapRef.current?.scrollIntoView({ block: "start" }));
+        if (scroll) go("map", "map-view");
         break;
       case "open_specialty":
         if (scroll) openSpecialty(a.id);
@@ -64,16 +64,16 @@ export function SpecialtyExplorer() {
         break;
       case "open_place":
         if (guide.place?.id !== a.id) guide.selectPlace(a.id);
-        if (scroll) requestAnimationFrame(() => mapRef.current?.scrollIntoView({ block: "start" }));
+        if (scroll) go("map", "map-view");
         break;
       case "filter_places":
         guide.setKind(PLACE_KINDS.includes(a.kind as PlaceKind) ? (a.kind as PlaceKind) : null);
         guide.setCarFreeOnly(a.carFree);
-        if (scroll) scrollToId("places");
+        if (scroll) go("explore", "places");
         break;
       case "show_season":
         setSeasonMonth(a.month);
-        if (scroll) scrollToId("season");
+        if (scroll) go("season", "season");
         break;
     }
   }
@@ -88,7 +88,16 @@ export function SpecialtyExplorer() {
   }
 
   return (
-    <div className="space-y-20">
+    <div className="space-y-12">
+      <nav aria-label={t.nav.tabsAria} className="flex flex-wrap gap-2 border-b border-line pb-4">
+        {TABS.map((k) => (
+          <a key={k} href={`#${TAB_ANCHOR[k]}`} aria-current={tab === k ? "page" : undefined} className={tabChip(tab === k)}>
+            {tabLabel[k]}
+          </a>
+        ))}
+      </nav>
+
+      {tab === "map" && (
       <section id="map" className="scroll-mt-28 xl:scroll-mt-16 space-y-6" aria-labelledby="map-title">
         <div className="flex items-baseline justify-between border-b border-ink pb-3">
           <h2 id="map-title" className="font-serif text-3xl">
@@ -104,7 +113,7 @@ export function SpecialtyExplorer() {
         <div className="grid gap-8 lg:grid-cols-12">
           {/* min-w-0: 그리드 칸은 기본으로 안의 가장 넓은 것(옆으로 미는 지역 이름 줄)만큼 넓어져
               휴대폰에서 화면 밖으로 넘칩니다. 칸이 화면 폭까지 줄고, 이름 줄은 그 안에서 밀리게 합니다. */}
-          <div ref={mapRef} className="min-w-0 scroll-mt-28 xl:scroll-mt-20 space-y-4 lg:col-span-7">
+          <div id="map-view" className="min-w-0 scroll-mt-28 xl:scroll-mt-20 space-y-4 lg:col-span-7">
             <JejuMap
               regions={guide.regions}
               selectedId={guide.region?.id ?? null}
@@ -151,7 +160,7 @@ export function SpecialtyExplorer() {
           </div>
         </div>
 
-        <div ref={detailRef} className="scroll-mt-28 xl:scroll-mt-20">
+        <div id="detail" className="scroll-mt-28 xl:scroll-mt-20">
           {guide.region && guide.specialty && (
             <SpecialtyDetail
               region={guide.region}
@@ -164,28 +173,41 @@ export function SpecialtyExplorer() {
           )}
         </div>
       </section>
+      )}
 
-      <AllSpecialties regions={guide.regions} month={month} onSelectSpecialty={openSpecialty} />
-      <Quiz regions={guide.regions} onSelectSpecialty={openSpecialty} />
+      {tab === "season" && (
+        <div className="space-y-20">
+          <SeasonBand regions={guide.regions} month={seasonMonth} thisMonth={month} onBackToNow={() => setSeasonMonth(month)} onSelectSpecialty={openSpecialty} />
+          <FestivalCalendar regions={guide.regions} today={today} onSelectSpecialty={openSpecialty} onShowOnMap={showEventOnMap} />
+        </div>
+      )}
 
-      {/* 여기부터는 배운 것을 바탕으로 골라 보는 부분: 제철 · 축제와 체험 · 직접 만나 보는 곳 */}
-      <div className="space-y-2 border-t-4 border-double border-line pt-10">
-        <h2 className="font-serif text-3xl">{t.explore.title}</h2>
-        <p className="max-w-3xl text-sm leading-relaxed text-muted">{t.explore.body}</p>
-      </div>
-      <SeasonBand regions={guide.regions} month={seasonMonth} thisMonth={month} onBackToNow={() => setSeasonMonth(month)} onSelectSpecialty={openSpecialty} />
-      <FestivalCalendar regions={guide.regions} today={today} onSelectSpecialty={openSpecialty} onShowOnMap={showEventOnMap} />
-      <AllPlaces
-        places={guide.places}
-        regions={guide.regions}
-        kind={guide.kind}
-        onChangeKind={guide.setKind}
-        carFreeOnly={guide.carFreeOnly}
-        onChangeCarFree={guide.setCarFreeOnly}
-        today={today}
-        onSelectPlace={showPlaceOnMap}
-      />
+      {tab === "explore" && (
+        <div className="space-y-20">
+          <AllSpecialties regions={guide.regions} month={month} onSelectSpecialty={openSpecialty} />
+          <AllPlaces
+            places={guide.places}
+            regions={guide.regions}
+            kind={guide.kind}
+            onChangeKind={guide.setKind}
+            carFreeOnly={guide.carFreeOnly}
+            onChangeCarFree={guide.setCarFreeOnly}
+            today={today}
+            onSelectPlace={showPlaceOnMap}
+          />
+        </div>
+      )}
+
+      {tab === "quiz" && <Quiz regions={guide.regions} onSelectSpecialty={openSpecialty} />}
+
       <ChatGuide regions={guide.regions} places={guide.places} month={month} onAction={runGuideAction} />
     </div>
   );
+}
+
+/** 탭 단추 모양: 고른 탭은 현무암색으로 채웁니다. */
+function tabChip(selected: boolean) {
+  return `inline-flex shrink-0 items-center rounded-pill border px-4 py-2 text-sm font-medium transition-colors ${
+    selected ? "border-ink bg-ink text-sand" : "border-line bg-surface text-ink hover:border-primary hover:text-primary"
+  }`;
 }

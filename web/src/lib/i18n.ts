@@ -32,7 +32,20 @@ export function detectLang(preferred: readonly string[]): Lang {
 export type Messages = {
   htmlLang: string;
   brand: { name: string; tagline: string; eyebrow: string; greeting: string; lead: string; sampleNotice: string; sampleBadge: string };
-  nav: { map: string; season: string; calendar: string; all: string; quiz: string; places: string; aria: string; language: string };
+  nav: {
+    map: string;
+    season: string;
+    calendar: string;
+    all: string;
+    quiz: string;
+    places: string;
+    aria: string;
+    language: string;
+    /** 탭 이름: 제철 · 축제 / 모든 특산물 · 만날 곳 */
+    seasonTab: string;
+    exploreTab: string;
+    tabsAria: string;
+  };
   hero: { viewMap: string; pause: string; resume: string };
   /** 첫 화면의 "이렇게 배워요" 네 단계: [제목, 설명] */
   path: { title: string; steps: [string, string][] };
@@ -227,7 +240,7 @@ export const MESSAGES: Record<Lang, Messages> = {
       sampleNotice: "학습용 샘플 — 내용은 참고용이에요. 성분 설명은 일반적인 영양 정보이며, 가게 영업 여부는 방문 전에 확인하세요.",
       sampleBadge: "학습용 샘플",
     },
-    nav: { map: "지도", season: "제철", calendar: "축제 달력", all: "모든 특산물", quiz: "퀴즈", places: "만날 곳", aria: "주요 메뉴", language: "언어" },
+    nav: { map: "지도", season: "제철", calendar: "축제 달력", all: "모든 특산물", quiz: "퀴즈", places: "만날 곳", aria: "주요 메뉴", language: "언어", seasonTab: "제철 · 축제", exploreTab: "특산물 · 만날 곳", tabsAria: "화면 고르기" },
     hero: { viewMap: "지역 고르고 배우기 시작", pause: "배경 움직임 멈추기", resume: "배경 움직임 다시 켜기" },
     path: { title: "이렇게 배워요", steps: [["어디서 날까", "특산물이 나는 지역과 제철"], ["왜 거기서 날까", "그 지역의 바람 · 흙 · 바다"], ["어떻게 써 왔을까", "제주 사람들의 음식과 생활"], ["오늘은 무엇이 될까", "음식과 가공 특산품"]] },
     explore: { title: "더 탐색하기", body: "배운 특산물을 제철 · 축제 · 체험, 그리고 시장 · 식당 · 카페 · 박물관에서 직접 만나 보세요." },
@@ -439,7 +452,7 @@ export const MESSAGES: Record<Lang, Messages> = {
       sampleNotice: "Learning sample — for reference only. Nutrition notes are general information; please check opening hours before you visit.",
       sampleBadge: "Learning sample",
     },
-    nav: { map: "Map", season: "In season", calendar: "Festivals", all: "Specialties", quiz: "Quiz", places: "Places", aria: "Main menu", language: "Language" },
+    nav: { map: "Map", season: "In season", calendar: "Festivals", all: "Specialties", quiz: "Quiz", places: "Places", aria: "Main menu", language: "Language", seasonTab: "Seasons & festivals", exploreTab: "Specialties & places", tabsAria: "Choose a view" },
     hero: { viewMap: "Pick a region and start", pause: "Pause background motion", resume: "Resume background motion" },
     path: { title: "How you learn", steps: [["Where is it from?", "The region and its season"], ["Why there?", "Wind, soil and sea of that region"], ["How was it used?", "Food and daily life in Jeju"], ["What is it today?", "Dishes and processed products"]] },
     explore: { title: "Explore further", body: "Meet what you learned in season, at festivals and hands-on programs, and at markets, restaurants, cafés and museums." },
@@ -651,7 +664,7 @@ export const MESSAGES: Record<Lang, Messages> = {
       sampleNotice: "学習用サンプルです。内容は参考程度にご覧ください。栄養の説明は一般的な情報で、お店の営業状況は訪問前にご確認ください。",
       sampleBadge: "学習用サンプル",
     },
-    nav: { map: "地図", season: "旬", calendar: "祭り", all: "特産品一覧", quiz: "クイズ", places: "出会える場所", aria: "メインメニュー", language: "言語" },
+    nav: { map: "地図", season: "旬", calendar: "祭り", all: "特産品一覧", quiz: "クイズ", places: "出会える場所", aria: "メインメニュー", language: "言語", seasonTab: "旬・祭り", exploreTab: "特産品・出会える場所", tabsAria: "画面を選ぶ" },
     hero: { viewMap: "地域を選んで学び始める", pause: "背景の動きを止める", resume: "背景の動きを再開" },
     path: { title: "学びの順番", steps: [["どこで採れる？", "産地と旬"], ["なぜそこで？", "その地域の風・土・海"], ["どう使ってきた？", "済州の人々の食と暮らし"], ["今は何になる？", "料理と加工特産品"]] },
     explore: { title: "さらに探す", body: "学んだ特産品に、旬・祭り・体験、そして市場・食堂・カフェ・博物館で実際に出会ってみましょう。" },
@@ -863,7 +876,7 @@ export const MESSAGES: Record<Lang, Messages> = {
       sampleNotice: "学习用示例——内容仅供参考。营养说明为一般信息，店铺营业情况请在前往前确认。",
       sampleBadge: "学习用示例",
     },
-    nav: { map: "地图", season: "当季", calendar: "节庆", all: "全部特产", quiz: "测验", places: "去哪里", aria: "主菜单", language: "语言" },
+    nav: { map: "地图", season: "当季", calendar: "节庆", all: "全部特产", quiz: "测验", places: "去哪里", aria: "主菜单", language: "语言", seasonTab: "时令 · 节庆", exploreTab: "特产 · 去哪里", tabsAria: "选择页面" },
     hero: { viewMap: "选择地区，开始学习", pause: "暂停背景动画", resume: "继续背景动画" },
     path: { title: "学习顺序", steps: [["产自哪里？", "产地与当季"], ["为什么在那里？", "当地的风、土壤与海洋"], ["如何利用？", "济州人的饮食与生活"], ["如今变成什么？", "料理与加工特产"]] },
     explore: { title: "继续探索", body: "在当季、节庆和体验活动中，以及市场、餐厅、咖啡馆和博物馆里，亲身认识学到的特产。" },
