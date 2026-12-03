@@ -11,6 +11,14 @@ import httpx
 API = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 
 
+def thinking_config(model: str) -> dict:
+    """생각하는 단계를 가장 짧게. 2.x 는 thinkingBudget 0, 3.x 부터는 thinkingLevel 로 정합니다
+    (3.x 에 thinkingBudget 0 을 보내면 400 이 나거나 무시되어 답이 20초 넘게 걸렸습니다, 2026-12-03 실측)."""
+    if model.startswith("gemini-2"):
+        return {"thinkingBudget": 0}
+    return {"thinkingLevel": "minimal"}
+
+
 class LLMError(Exception):
     """Gemini 가 답하지 못했거나 답이 약속한 모양(JSON)이 아닐 때"""
 
@@ -34,8 +42,8 @@ class GeminiClient:
                 "responseSchema": schema,
                 "temperature": 0.4,
                 "maxOutputTokens": 2048,
-                # 생각하는 단계를 끄면 답이 빨라 Vercel 함수 시간 안에 듭니다(자료를 함께 넘기므로 깊은 추론은 덜 필요).
-                "thinkingConfig": {"thinkingBudget": 0},
+                # 생각하는 단계를 줄이면 답이 빨라 Vercel 함수 시간 안에 듭니다(자료를 함께 넘기므로 깊은 추론은 덜 필요).
+                "thinkingConfig": thinking_config(self.model),
             },
         }
         try:
@@ -45,10 +53,15 @@ class GeminiClient:
                 json=body,
                 timeout=self.timeout,
             )
-        except httpx.HTTPError as e:
+        except httpx.HTTPError as e:  # 시간 초과도 여기(ReadTimeout)
             raise LLMError(f"연결 실패: {type(e).__name__}") from e
         if res.status_code != 200:
-            raise LLMError(f"Gemini 응답 {res.status_code}")
+            # 기록에는 상태 번호와 이유 낱말(예: RESOURCE_EXHAUSTED)만 남깁니다(받은 글 · 키는 남기지 않음).
+            try:
+                reason = res.json().get("error", {}).get("status", "")
+            except ValueError:
+                reason = ""
+            raise LLMError(f"Gemini 응답 {res.status_code} {reason}".strip())
         try:
             data = res.json()
             text = data["candidates"][0]["content"]["parts"][0]["text"]
