@@ -76,16 +76,19 @@ String specialtyName(List<Region> regions, String id) => findSpecialty(regions, 
 // ── 공공데이터로 본 지역 ──
 
 class RegionFact {
-  const RegionFact({required this.label, required this.value, this.note});
+  const RegionFact({required this.label, required this.value, this.note, required this.source});
   final String label;
   final String value;
   final String? note;
+
+  /// 그 숫자 하나의 기준 · 단위 · 출처. 여러 자료를 한 줄에 몰아 적지 않고 숫자 옆에 둡니다.
+  final String source;
 }
 
 /// 지역의 공공데이터 숫자를 "라벨 · 값" 줄로 바꿉니다. 자료에 없는 지역(한라산 등)은 빈 목록.
 List<RegionFact> regionFacts(Region region, FactsText t) => [
       if (region.citrusTons != null)
-        RegionFact(label: t.citrusLabel(citrusYear), value: t.tons(region.citrusTons!), note: t.citrusNote),
+        RegionFact(label: t.citrusLabel(citrusYear), value: t.tons(region.citrusTons!), note: t.citrusNote, source: t.citrusSource(citrusYear)),
       if (region.facilities != null && region.facilities! > 0)
-        RegionFact(label: t.facilitiesLabel, value: t.facilitiesValue(region.facilities!), note: t.facilitiesNote),
+        RegionFact(label: t.facilitiesLabel, value: t.facilitiesValue(region.facilities!), note: t.facilitiesNote, source: t.facilitiesSource),
     ];

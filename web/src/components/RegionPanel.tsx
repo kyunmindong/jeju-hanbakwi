@@ -38,12 +38,13 @@ export function RegionPanel({ region, selectedSpecialtyId, onSelectSpecialty, mo
       {facts.length > 0 && (
         <section aria-label={t.region.publicData} className="space-y-2 bg-surface p-4">
           <p className="text-[11px] uppercase tracking-widest text-muted">{t.region.publicData}</p>
-          <dl className="grid grid-cols-2 gap-3">
+          <dl className="grid gap-4 sm:grid-cols-2">
             {facts.map((f) => (
               <div key={f.label}>
                 <dt className="text-xs text-muted">{f.label}</dt>
                 <dd className="font-serif text-2xl">{f.value}</dd>
                 {f.note && <dd className="text-[11px] text-muted">{f.note}</dd>}
+                <dd className="mt-1 text-[11px] leading-snug text-muted">{f.source}</dd>
               </div>
             ))}
           </dl>
