@@ -153,12 +153,6 @@ class EventList(BaseModel):
     items: list[Event]
 
 
-class User(BaseModel):
-    """로그인한 사람. id 는 Supabase 가 토큰으로 확인해 준 값만 씁니다."""
-    id: str
-    email: str | None = None
-
-
 # ── 특산물 학습 안내자(챗봇) /guide/chat ──
 
 
@@ -215,7 +209,7 @@ class GuideChatResponse(BaseModel):
 
 
 class GuideUsage(BaseModel):
-    """오늘(한국 시간) 무료 이용 횟수. 서버 키로 답한 것만 셉니다."""
+    """이 기기의 오늘(한국 시간) 무료 이용 횟수. 서버 키로 답한 것만 셉니다."""
     limit: int
     used: int
     left: int

@@ -54,12 +54,16 @@ class GuideUnavailable(Exception):
     """키가 없어 챗봇을 쓸 수 없음 (→ 503)"""
 
 
-class LoginOrKeyRequired(Exception):
-    """로그인도 안 했고 본인 키도 없음 → 401"""
+class DeviceRequired(Exception):
+    """기기 번호도 본인 키도 없음 → 401 (무료로 쓸 수 없음)"""
 
 
 class FreeUsedUp(Exception):
-    """오늘 무료 횟수를 다 씀 → 402 (본인 키를 넣으면 계속 쓸 수 있음)"""
+    """이 기기의 오늘 무료 횟수를 다 씀 → 402 (본인 키를 넣으면 계속 쓸 수 있음)"""
+
+
+class FreeTotalUsedUp(Exception):
+    """사이트 전체의 오늘 무료 상한이 참 → 402"""
 
 
 class BadUserKey(Exception):
@@ -345,26 +349,30 @@ def chat(repo, llm, request: dict, lang: str, client_key: str) -> dict:
     return {"reply": tidy_reply(reply), "level": new_level, "actions": actions}
 
 
-# ── 누구의 키로 답할지 (로그인 · 하루 무료 횟수 · 본인 키) ──
+# ── 누구의 키로 답할지 (기기마다 하루 무료 횟수 · 본인 키) ──
 
-FREE_PER_DAY = 3  # 로그인한 사람마다 한국 날짜 하루 3번, 서버 키로 답한 것만 셉니다
+FREE_PER_DAY = 3  # 기기마다 한국 날짜 하루 3번, 서버 키로 답한 것만 셉니다
+
+# 같은 IP 전체의 느슨한 막이. 기기 번호는 바꿔 가며 보낼 수 있어서 IP 로도 한 번 더 막습니다(학교처럼 여럿이 함께 쓰는 것을 생각해 넉넉히).
+ip_limiter = RateLimiter(limit=120, window=300)
 
 
 def today_kst() -> str:
     return (datetime.now(timezone.utc) + timedelta(hours=9)).date().isoformat()
 
 
-def usage(repo, user_id: str) -> dict:
-    used = min(repo.guide_uses(user_id, today_kst()), FREE_PER_DAY)
+def usage(repo, device: str | None) -> dict:
+    used = min(repo.guide_uses(device, today_kst()), FREE_PER_DAY) if device else FREE_PER_DAY
     return {"limit": FREE_PER_DAY, "used": used, "left": FREE_PER_DAY - used}
 
 
-def answer(repo, server_llm, user_llm, user_id: str | None, request: dict, lang: str, ip: str) -> dict:
-    """본인 키가 있으면 그 키로(횟수를 세지 않음), 없으면 로그인한 사람만 서버 키로 하루 FREE_PER_DAY 번.
+def answer(repo, server_llm, user_llm, device: str | None, request: dict, lang: str, ip: str, total: int) -> dict:
+    """본인 키가 있으면 그 키로(횟수를 세지 않음), 없으면 서버 키로 기기마다 하루 FREE_PER_DAY 번(사이트 전체 total 번까지).
 
-    본인 키는 이번 요청에만 쓰고 저장 · 기록하지 않습니다. 너무 빠른 요청은 로그인했으면 사람마다, 아니면 IP 마다 막습니다.
+    본인 키는 이번 요청에만 쓰고 저장 · 기록하지 않습니다. 너무 빠른 요청은 기기마다, 그리고 IP 마다 넉넉하게 한 번 더 막습니다.
     """
-    client_key = f"user:{user_id}" if user_id else f"ip:{ip}"
+    ip_limiter.check(f"ip:{ip}")
+    client_key = f"dev:{device}" if device else f"ip:{ip}"
     if user_llm is not None:
         try:
             return chat(repo, user_llm, request, lang, client_key)
@@ -374,15 +382,18 @@ def answer(repo, server_llm, user_llm, user_id: str | None, request: dict, lang:
             if e.status == 429:
                 raise UserKeyLimited() from None
             raise
-    if not user_id:
-        raise LoginOrKeyRequired()
+    if not device:
+        raise DeviceRequired()
     if server_llm is None:
         raise GuideUnavailable()
     day = today_kst()
-    if not repo.take_guide_use(user_id, day, FREE_PER_DAY):
+    taken = repo.take_guide_use(device, day, FREE_PER_DAY, total)
+    if taken == "device":
         raise FreeUsedUp()
+    if taken != "ok":
+        raise FreeTotalUsedUp()
     try:
         return chat(repo, server_llm, request, lang, client_key)
     except Exception:
-        repo.give_back_guide_use(user_id, day)  # 답을 받지 못하면(빠름 · 실패) 세지 않습니다
+        repo.give_back_guide_use(device, day)  # 답을 받지 못하면(빠름 · 실패) 세지 않습니다
         raise

@@ -1,17 +1,17 @@
 """특산물 학습 안내자(챗봇) 주소. 받아 넘기고 돌려주기만 합니다(일은 services/guide.py).
 
 화면은 Gemini 를 직접 부르지 않고 이 주소만 부릅니다. 키는 서버의 api/.env 에만 있습니다.
-로그인한 사람은 서버 키로 하루 3번, 그 뒤(또는 로그인 없이)는 본인 키(X-Gemini-Key)로 묻습니다.
+기기(X-Device-Id)마다 서버 키로 하루 3번, 그 뒤는 본인 키(X-Gemini-Key)로 묻습니다. 로그인은 없습니다.
 """
 
 import logging
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 
-from auth import get_current_user, get_optional_user
-from deps import get_llm, get_user_llm
+from config import settings
+from deps import get_device, get_llm, get_user_llm
 from repo import get_repo
-from schemas import GuideChatRequest, GuideChatResponse, GuideUsage, User
+from schemas import GuideChatRequest, GuideChatResponse, GuideUsage
 from services import guide
 from services.gemini import LLMError
 from services.gotgan import DEFAULT_LANG, Lang
@@ -29,9 +29,9 @@ def _client_key(request: Request) -> str:
 
 
 @router.get("/guide/usage", response_model=GuideUsage)
-def guide_usage(user: User = Depends(get_current_user), repo=Depends(get_repo)):
-    """오늘 남은 무료 횟수 (로그인 필요)"""
-    return guide.usage(repo, user.id)
+def guide_usage(device: str | None = Depends(get_device), repo=Depends(get_repo)):
+    """이 기기의 오늘 남은 무료 횟수 (기기 번호가 없으면 0번 남음)"""
+    return guide.usage(repo, device)
 
 
 @router.post("/guide/chat", response_model=GuideChatResponse, response_model_exclude_none=True)
@@ -42,14 +42,18 @@ def guide_chat(
     repo=Depends(get_repo),
     llm=Depends(get_llm),
     user_llm=Depends(get_user_llm),
-    user: User | None = Depends(get_optional_user),
+    device: str | None = Depends(get_device),
 ):
     try:
-        return guide.answer(repo, llm, user_llm, user.id if user else None, body.model_dump(), lang, _client_key(request))
-    except guide.LoginOrKeyRequired:
-        raise HTTPException(status_code=401, detail="로그인하면 하루 3번 무료로 쓸 수 있어요. 또는 본인 Gemini API 키를 넣어 주세요.")
+        return guide.answer(
+            repo, llm, user_llm, device, body.model_dump(), lang, _client_key(request), settings.guide_free_daily_total
+        )
+    except guide.DeviceRequired:
+        raise HTTPException(status_code=401, detail="무료로 쓸 수 없는 요청이에요. 본인 Gemini API 키를 넣어 주세요.")
     except guide.FreeUsedUp:
-        raise HTTPException(status_code=402, detail="오늘 무료 횟수를 다 썼어요. 본인 Gemini API 키를 넣으면 계속 쓸 수 있어요.")
+        raise HTTPException(status_code=402, detail="오늘 무료 3번을 다 썼어요. 본인 Gemini API 키를 넣으면 계속 쓸 수 있어요.")
+    except guide.FreeTotalUsedUp:
+        raise HTTPException(status_code=402, detail="오늘 사이트 전체 무료 이용이 다 찼어요. 본인 Gemini API 키를 넣으면 계속 쓸 수 있어요.")
     except guide.BadUserKey:
         raise HTTPException(status_code=400, detail="Gemini API 키가 맞지 않아요. 키를 다시 확인해 주세요.")
     except guide.UserKeyLimited:

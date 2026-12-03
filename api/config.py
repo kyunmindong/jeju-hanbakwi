@@ -38,6 +38,8 @@ class Settings:
     gemini_api_key = _key("GEMINI_API_KEY")
     # .env 에 빈 줄로 있어도 기본값. 2.5-flash 는 새 사용자에게 막혀(404) 3.5-flash-lite 로 (2026-12-03 실측: 17문항 17/18 · 약 3.4초)
     gemini_model = _env("GEMINI_MODEL") or "gemini-3.5-flash-lite"
+    # 서버 키로 답하는 무료 이용의 사이트 전체 하루 상한(기기마다 3번과 별개). 기기 번호를 바꿔 가며 쓰는 것을 막는 마지막 둑.
+    guide_free_daily_total = int(_env("GUIDE_FREE_DAILY_TOTAL") or 300)
 
 
 settings = Settings()

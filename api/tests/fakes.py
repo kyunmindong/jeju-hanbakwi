@@ -117,7 +117,7 @@ EVENTS = [
 class FakeRepo:
     def __init__(self):
         self.spots = [dict(spot) for spot in SPOTS]
-        self.guide_usage: dict[tuple[str, str], int] = {}  # (user_id, day) → 쓴 횟수
+        self.guide_usage: dict[tuple[str, str], int] = {}  # (기기 또는 '*', day) → 쓴 횟수
 
     def list_spots(self, page=1, size=20):
         start = (page - 1) * size
@@ -145,17 +145,20 @@ class FakeRepo:
     def list_events(self, month=None):
         return [dict(e) for e in EVENTS if not month or month in e["months"]]
 
-    # ---------- 학습 안내자 무료 이용 횟수 ----------
-    def guide_uses(self, user_id, day):
-        return self.guide_usage.get((user_id, day), 0)
+    # ---------- 학습 안내자 무료 이용 횟수 (007_guide_usage.sql 과 같은 규칙) ----------
+    def guide_uses(self, device, day):
+        return self.guide_usage.get((device, day), 0)
 
-    def take_guide_use(self, user_id, day, limit):
-        used = self.guide_uses(user_id, day)
-        if used >= limit:
-            return False
-        self.guide_usage[(user_id, day)] = used + 1
-        return True
+    def take_guide_use(self, device, day, limit, total):
+        if self.guide_uses(device, day) >= limit:
+            return "device"
+        if self.guide_uses("*", day) >= total:
+            return "total"
+        for k in (device, "*"):
+            self.guide_usage[(k, day)] = self.guide_uses(k, day) + 1
+        return "ok"
 
-    def give_back_guide_use(self, user_id, day):
-        if self.guide_uses(user_id, day) > 0:
-            self.guide_usage[(user_id, day)] -= 1
+    def give_back_guide_use(self, device, day):
+        for k in (device, "*"):
+            if self.guide_uses(k, day) > 0:
+                self.guide_usage[(k, day)] -= 1
