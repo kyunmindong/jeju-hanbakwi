@@ -6,6 +6,7 @@ FastAPI 의 Depends(...) 에 넣는 함수입니다. 주소는 "무엇이 필요
   DB  → repo.get_repo
   AI  → deps.get_llm (Gemini. 키가 없으면 None → 챗봇 주소가 503)
   AI  → deps.get_user_llm (사용자가 X-Gemini-Key 로 보낸 본인 키. 이번 요청에만 쓰고 버림)
+  기기 → deps.get_device (X-Device-Id. 무료 횟수를 기기마다 세는 무작위 번호)
 
 앞으로 주소들이 함께 쓸 것이 생기면 여기에 함수를 더합니다.
 """
@@ -40,3 +41,13 @@ def get_user_llm(x_gemini_key: str | None = Header(default=None)) -> GeminiClien
     if not USER_KEY_PATTERN.fullmatch(key):
         raise HTTPException(status_code=400, detail="Gemini API 키 모양이 아니에요. 다시 확인해 주세요.")
     return GeminiClient(key, settings.gemini_model)
+
+
+# 화면이 처음 열 때 만든 무작위 UUID. 누구인지 알 수 없는 번호라 무료 횟수를 세는 데만 씁니다.
+DEVICE_PATTERN = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
+
+
+def get_device(x_device_id: str | None = Header(default=None)) -> str | None:
+    """기기 번호(머리글 X-Device-Id). 없거나 UUID 모양이 아니면 None(무료로는 못 씀)."""
+    device = (x_device_id or "").strip().lower()
+    return device if DEVICE_PATTERN.fullmatch(device) else None

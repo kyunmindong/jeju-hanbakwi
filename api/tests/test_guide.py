@@ -4,10 +4,7 @@ import httpx
 import pytest
 
 import main
-import auth
-from auth import get_optional_user
-from deps import get_llm
-from schemas import User
+from deps import get_device, get_llm
 from services import gemini, guide
 from services.gemini import GeminiClient, LLMError
 
@@ -32,15 +29,16 @@ def fresh_limiter(monkeypatch):
     monkeypatch.setattr(guide, "limiter", guide.RateLimiter(limit=1000))
     # 답의 모양을 보는 테스트는 횟수에 걸리지 않게 넉넉히. 횟수 테스트는 3 으로 다시 정합니다.
     monkeypatch.setattr(guide, "FREE_PER_DAY", 1000)
+    monkeypatch.setattr(guide, "ip_limiter", guide.RateLimiter(limit=1000))
 
 
-ME = User(id="u-1", email="me@example.com")
+DEVICE = "0f8fad5b-d9cb-469f-a165-70867728950e"
 
 
-def use(llm, user: User | None = ME):
-    """서버 키(llm)로 답하게 하고, 기본은 로그인한 사람(ME)으로 부릅니다."""
+def use(llm, device: str | None = DEVICE):
+    """서버 키(llm)로 답하게 하고, 기본은 기기 번호(DEVICE)가 있는 요청으로 부릅니다."""
     main.app.dependency_overrides[get_llm] = lambda: llm
-    main.app.dependency_overrides[get_optional_user] = lambda: user
+    main.app.dependency_overrides[get_device] = lambda: device
     return llm
 
 
@@ -303,7 +301,7 @@ def test_knowledge_lists_specialties_by_season():
     assert "당근" in spring and "마늘" in spring
 
 
-# ── 로그인 · 하루 무료 횟수 · 본인 키 ──
+# ── 기기마다 하루 무료 횟수 · 사이트 전체 상한 · 본인 키 ──
 
 USER_KEY = "AIzaTEST_user_key_0123456789abcdefghijk"
 
@@ -321,21 +319,42 @@ def use_user_key(monkeypatch, llm):
     return seen
 
 
-def test_guest_without_key_is_401_and_server_key_is_not_used(client):
-    server = use(FakeLLM(), user=None)
-    res = ask(client)
-    assert res.status_code == 401
+def ask_with_key(client, key=USER_KEY):
+    return client.post("/guide/chat", json={"messages": [{"role": "user", "text": "안녕"}]}, headers={"X-Gemini-Key": key})
+
+
+def test_without_device_and_key_is_401_and_server_key_is_not_used(client):
+    server = use(FakeLLM(), device=None)
+    assert ask(client).status_code == 401
     assert server.calls == []
 
 
-def test_logged_in_gets_three_free_per_day_then_402(client, repo, monkeypatch):
+def test_three_free_per_device_per_day_then_402(client, repo, monkeypatch):
     monkeypatch.setattr(guide, "FREE_PER_DAY", 3)
     use(FakeLLM())
     assert [ask(client).status_code for _ in range(4)] == [200, 200, 200, 402]
-    assert repo.guide_uses("u-1", guide.today_kst()) == 3
-    # 다른 날은 다시 3번
+    assert repo.guide_uses(DEVICE, guide.today_kst()) == 3
+    # 다른 기기는 따로 3번 (같은 학교 와이파이라도)
+    use(FakeLLM(), device="11111111-2222-4333-8444-555555555555")
+    assert ask(client).status_code == 200
+    # 다음 날은 다시 3번
+    use(FakeLLM())
     monkeypatch.setattr(guide, "today_kst", lambda: "2099-01-01")
     assert ask(client).status_code == 200
+
+
+def test_site_total_cap_is_402_even_for_new_devices(client, repo, monkeypatch):
+    from config import settings
+    monkeypatch.setattr(guide, "FREE_PER_DAY", 3)
+    monkeypatch.setattr(settings, "guide_free_daily_total", 2)
+    use(FakeLLM(), device="aaaaaaaa-0000-4000-8000-000000000001")
+    assert ask(client).status_code == 200
+    use(FakeLLM(), device="aaaaaaaa-0000-4000-8000-000000000002")
+    assert ask(client).status_code == 200
+    use(FakeLLM(), device="aaaaaaaa-0000-4000-8000-000000000003")
+    res = ask(client)
+    assert res.status_code == 402 and "전체" in res.json()["detail"]
+    assert repo.guide_uses("aaaaaaaa-0000-4000-8000-000000000003", guide.today_kst()) == 0  # 기기 몫도 돌려받음
 
 
 def test_free_use_is_given_back_when_no_answer(client, repo, monkeypatch):
@@ -345,61 +364,74 @@ def test_free_use_is_given_back_when_no_answer(client, repo, monkeypatch):
     monkeypatch.setattr(guide, "limiter", guide.RateLimiter(limit=0))
     use(FakeLLM())
     assert ask(client).status_code == 429
-    assert repo.guide_uses("u-1", guide.today_kst()) == 0
+    assert repo.guide_uses(DEVICE, guide.today_kst()) == 0
+    assert repo.guide_uses("*", guide.today_kst()) == 0
 
 
-def test_usage_needs_login_and_counts_only_mine(client, repo, monkeypatch):
+def test_usage_is_per_device(client, repo, monkeypatch):
     monkeypatch.setattr(guide, "FREE_PER_DAY", 3)
-    assert client.get("/guide/usage").status_code == 401
     repo.guide_usage[("someone-else", guide.today_kst())] = 3
-    repo.guide_usage[("u-1", guide.today_kst())] = 1
-    main.app.dependency_overrides[auth.get_current_user] = lambda: ME
-    assert client.get("/guide/usage").json() == {"limit": 3, "used": 1, "left": 2}
+    repo.guide_usage[(DEVICE, guide.today_kst())] = 1
+    assert client.get("/guide/usage", headers={"X-Device-Id": DEVICE.upper()}).json() == {"limit": 3, "used": 1, "left": 2}
+    assert client.get("/guide/usage").json() == {"limit": 3, "used": 3, "left": 0}  # 기기 번호가 없으면 무료 없음
 
 
-def test_own_key_works_for_guests_and_is_not_counted(client, repo, monkeypatch):
+def test_own_key_works_without_device_and_is_not_counted(client, repo, monkeypatch):
     monkeypatch.setattr(guide, "FREE_PER_DAY", 3)
-    server = use(FakeLLM(), user=None)
-    mine = FakeLLM({"reply": "내 키로 답해요", "level": "easy", "actions": []})
-    seen = use_user_key(monkeypatch, mine)
-    res = client.post("/guide/chat", json={"messages": [{"role": "user", "text": "안녕"}]}, headers={"X-Gemini-Key": f"  {USER_KEY} "})
+    server = use(FakeLLM(), device=None)
+    seen = use_user_key(monkeypatch, FakeLLM({"reply": "내 키로 답해요", "level": "easy", "actions": []}))
+    res = ask_with_key(client, f"  {USER_KEY} ")
     assert res.status_code == 200 and res.json()["reply"] == "내 키로 답해요"
     assert seen == [USER_KEY] and server.calls == []
 
-    # 로그인한 사람이 다 쓴 뒤에도 본인 키로는 계속, 횟수는 늘지 않음
+    # 무료를 다 쓴 기기도 본인 키로는 계속, 횟수는 늘지 않음
     use(FakeLLM())
-    repo.guide_usage[("u-1", guide.today_kst())] = 3
-    res = client.post("/guide/chat", json={"messages": [{"role": "user", "text": "안녕"}]}, headers={"X-Gemini-Key": USER_KEY})
-    assert res.status_code == 200
-    assert repo.guide_uses("u-1", guide.today_kst()) == 3
+    repo.guide_usage[(DEVICE, guide.today_kst())] = 3
+    assert ask_with_key(client).status_code == 200
+    assert repo.guide_uses(DEVICE, guide.today_kst()) == 3
 
 
 @pytest.mark.parametrize("key", ["short-key", "a b c d e f g h i j k l m n o p", "x" * 201, "key;drop" + "x" * 20])
 def test_odd_user_key_is_400_without_calling_gemini(client, monkeypatch, key):
-    use(FakeLLM(), user=None)
+    use(FakeLLM(), device=None)
     seen = use_user_key(monkeypatch, FakeLLM())
-    res = client.post("/guide/chat", json={"messages": [{"role": "user", "text": "안녕"}]}, headers={"X-Gemini-Key": key})
-    assert res.status_code == 400
+    assert ask_with_key(client, key).status_code == 400
     assert seen == []
 
 
 @pytest.mark.parametrize("status,code", [(400, 400), (403, 400), (429, 429), (500, 502)])
 def test_user_key_errors_are_mapped_and_key_is_not_in_response_or_log(client, monkeypatch, caplog, status, code):
-    use(FakeLLM(), user=None)
+    use(FakeLLM(), device=None)
     use_user_key(monkeypatch, FakeLLM(error=LLMError(f"Gemini 응답 {status}", status)))
-    res = client.post("/guide/chat", json={"messages": [{"role": "user", "text": "안녕"}]}, headers={"X-Gemini-Key": USER_KEY})
+    res = ask_with_key(client)
     assert res.status_code == code
     assert USER_KEY not in res.text
     assert USER_KEY not in caplog.text
 
 
-def test_rate_limit_is_per_user_when_logged_in(client, monkeypatch):
+def test_rate_limit_is_per_device_and_loosely_per_ip(client, monkeypatch):
     monkeypatch.setattr(guide, "limiter", guide.RateLimiter(limit=1))
     use(FakeLLM())
     assert ask(client).status_code == 200
     assert ask(client).status_code == 429
-    use(FakeLLM(), user=User(id="u-2"))  # 같은 IP(학교)라도 다른 사람은 따로 셉니다
+    use(FakeLLM(), device="11111111-2222-4333-8444-555555555555")  # 같은 IP(학교)라도 다른 기기는 따로
     assert ask(client).status_code == 200
+    # 기기 번호를 바꿔 가며 보내도 IP 전체 상한에서 막힘
+    monkeypatch.setattr(guide, "limiter", guide.RateLimiter(limit=1000))
+    monkeypatch.setattr(guide, "ip_limiter", guide.RateLimiter(limit=2))
+    codes = []
+    for n in range(3):
+        use(FakeLLM(), device=f"22222222-2222-4333-8444-00000000000{n}")
+        codes.append(ask(client).status_code)
+    assert codes == [200, 200, 429]
+
+
+def test_get_device_accepts_only_uuid():
+    assert get_device(None) is None
+    assert get_device("") is None
+    assert get_device("not-a-uuid") is None
+    assert get_device("'; drop table x; --") is None
+    assert get_device(f" {DEVICE.upper()} ") == DEVICE
 
 
 def test_get_user_llm_uses_the_given_key_only_for_this_client():
@@ -408,22 +440,3 @@ def test_get_user_llm_uses_the_given_key_only_for_this_client():
     assert get_user_llm("   ") is None
     llm = get_user_llm(USER_KEY)
     assert isinstance(llm, GeminiClient) and llm.api_key == USER_KEY
-
-
-def test_verify_token_asks_supabase_and_never_trusts_body(monkeypatch):
-    from config import settings
-    monkeypatch.setattr(settings, "supabase_url", "https://example.supabase.co")
-    calls = []
-
-    def fake_get(url, headers):
-        calls.append((url, headers["Authorization"]))
-        if headers["Authorization"] == "Bearer good":
-            return httpx.Response(200, json={"id": "u-9", "email": "a@b.c"})
-        return httpx.Response(401, json={})
-
-    monkeypatch.setattr(auth._http, "get", fake_get)
-    assert auth.verify_token("good") == User(id="u-9", email="a@b.c")
-    assert auth.verify_token("bad") is None
-    assert auth.get_optional_user("Bearer bad") is None
-    assert auth.get_optional_user(None) is None
-    assert calls[0][0] == "https://example.supabase.co/auth/v1/user"
