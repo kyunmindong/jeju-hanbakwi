@@ -10,10 +10,14 @@ import '../theme.dart';
 import '../widgets/photo_views.dart';
 import '../widgets/season_tag.dart';
 import '../widgets/state_views.dart';
+import '../widgets/travel_parts.dart';
 import 'navigation.dart';
 
-/// 특산물 상세: 사진(맛·느낌) → 소개·제철 막대 → 제주의 역사 → 몸에 좋은 성분 → 가공 특산품 → 체험 → 만날 수 있는 곳.
-/// 판매 화면이 아니라 소개 화면이라 주문·담기 기능은 두지 않습니다. (웹의 components/SpecialtyDetail.tsx)
+/// 특산물 상세: 사진(맛·느낌) · 소개 다음에 배우는 순서대로 다섯 단계 (웹의 components/SpecialtyDetail.tsx 와 같은 순서).
+/// ① 어디서 날까(지역 · 제철) → ② 왜 거기서 날까(지역의 자연환경) → ③ 어떻게 써 왔을까(제주의 생활과 역사)
+/// → ④ 오늘은 무엇이 될까(음식 · 가공 특산품) → ⑤ 더 알아보기(체험 · 직접 만나 보는 곳 · 퀴즈 · 성분 참고).
+/// 단계 제목은 첫 화면의 "이렇게 배워요"와 같은 글이고, 데이터가 없는 단계는 지어내지 않고 "정보 준비 중"으로 둡니다.
+/// 판매 화면이 아니라 소개 화면이라 주문·담기 기능은 두지 않습니다.
 class SpecialtyDetailScreen extends StatefulWidget {
   const SpecialtyDetailScreen({super.key});
 
@@ -53,6 +57,10 @@ class _SpecialtyDetailScreenState extends State<SpecialtyDetailScreen> {
                         _toMap = true;
                         showPlaceOnMap(context, id);
                       },
+                      onQuiz: () {
+                        _toMap = true;
+                        showQuiz(context);
+                      },
                     ),
                   ),
           );
@@ -70,6 +78,7 @@ class _DetailBody extends StatelessWidget {
     required this.month,
     required this.lang,
     required this.onSelectPlace,
+    required this.onQuiz,
   });
   final Region region;
   final Specialty specialty;
@@ -77,11 +86,13 @@ class _DetailBody extends StatelessWidget {
   final int month;
   final Lang lang;
   final ValueChanged<String> onSelectPlace;
+  final VoidCallback onQuiz;
 
   @override
   Widget build(BuildContext context) {
     final t = messagesOf(lang);
     final d = t.detail;
+    final learn = t.learn;
     final s = specialty;
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
@@ -98,25 +109,45 @@ class _DetailBody extends StatelessWidget {
           children: [Text(s.name, style: titleStyle(30)), SeasonTag(months: s.seasonMonths, month: month, lang: lang)],
         ),
         const SizedBox(height: 10),
-        Text(s.story, style: const TextStyle(fontSize: 15, height: 1.6)),
+        Text(s.story, style: const TextStyle(fontSize: 16, height: 1.6)),
+
+        // ① 어디서 날까
+        _Step(n: 1, title: learn.steps[0].$1),
+        NoteText(learn.whereLabel),
+        const SizedBox(height: 2),
+        Text.rich(TextSpan(children: [
+          TextSpan(text: region.name, style: titleStyle(22)),
+          TextSpan(text: '  · ${region.city}', style: const TextStyle(fontSize: 14, color: AppColors.muted)),
+        ])),
+        const SizedBox(height: 4),
+        Text(region.summary, style: const TextStyle(fontSize: 14, height: 1.5, color: AppColors.muted)),
         const SizedBox(height: 14),
         NoteText(d.seasonLegend),
         const SizedBox(height: 6),
         SeasonBar(months: s.seasonMonths, month: month, lang: lang),
-        const SizedBox(height: 28),
-        _SubTitle(icon: Icons.account_balance_outlined, text: d.history),
-        const SizedBox(height: 8),
-        Text(s.history, style: titleStyle(17).copyWith(fontWeight: FontWeight.w400, height: 1.6)),
-        const SizedBox(height: 28),
-        _SubTitle(icon: Icons.auto_awesome_outlined, text: d.nutrients),
-        const SizedBox(height: 8),
-        _NutrientList(items: s.nutrients),
-        const SizedBox(height: 6),
-        NoteText(d.nutrientNote),
-        const SizedBox(height: 36),
-        SectionHeader(title: d.productsTitle(shortName(s.name)), trailing: d.count(s.products.length)),
+
+        // ② 왜 거기서 날까: 지역 전체의 자연환경이라는 안내를 함께 둡니다(이 특산물만의 까닭이라 단정하지 않음).
+        _Step(n: 2, title: learn.steps[1].$1),
+        if (region.environment.isEmpty)
+          _Pending(learn.pending)
+        else ...[
+          EnvironmentList(items: region.environment, t: t),
+          NoteText(learn.whyNote(region.name)),
+        ],
+
+        // ③ 어떻게 써 왔을까
+        _Step(n: 3, title: learn.steps[2].$1),
+        if (s.history.trim().isEmpty)
+          _Pending(learn.pending)
+        else
+          Text(s.history, style: titleStyle(17).copyWith(fontWeight: FontWeight.w400, height: 1.6)),
+
+        // ④ 오늘은 무엇이 될까
+        _Step(n: 4, title: learn.steps[3].$1, trailing: d.count(s.products.length)),
+        NoteText(d.productsTitle(shortName(s.name))),
+        if (s.products.isEmpty) _Pending(learn.pending),
         for (final p in s.products) ...[
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
           ProductPhoto(productId: p.id, category: s.category, lang: lang),
           const SizedBox(height: 8),
           Text(p.name, style: titleStyle(19)),
@@ -128,14 +159,14 @@ class _DetailBody extends StatelessWidget {
             decoration: const BoxDecoration(border: Border(left: BorderSide(color: AppColors.line, width: 2))),
             child: Text(p.history, style: const TextStyle(fontSize: 14, height: 1.5, color: AppColors.muted)),
           ),
-          const SizedBox(height: 8),
-          _NutrientList(items: p.nutrients, compact: true),
         ],
-        const SizedBox(height: 36),
-        SectionHeader(title: d.experience),
+
+        // ⑤ 더 알아보기: 체험 · 직접 만나 보는 곳 · 퀴즈 · 성분(참고)
+        _Step(n: 5, title: learn.more),
+        _SubTitle(icon: Icons.back_hand_outlined, text: d.experience),
         if (s.experiences.isEmpty)
           Padding(
-            padding: const EdgeInsets.only(top: 12),
+            padding: const EdgeInsets.only(top: 8),
             child: Text(d.noExperience, style: const TextStyle(fontSize: 14, color: AppColors.muted)),
           )
         else
@@ -162,11 +193,11 @@ class _DetailBody extends StatelessWidget {
                 ],
               ),
             ),
-        const SizedBox(height: 36),
-        SectionHeader(title: d.places),
+        const SizedBox(height: 24),
+        _SubTitle(icon: Icons.storefront_outlined, text: d.places),
         if (places.isEmpty)
           Padding(
-            padding: const EdgeInsets.only(top: 12),
+            padding: const EdgeInsets.only(top: 8),
             child: Text(d.noPlaces, style: const TextStyle(fontSize: 14, color: AppColors.muted)),
           )
         else
@@ -197,9 +228,81 @@ class _DetailBody extends StatelessWidget {
             ),
         const SizedBox(height: 8),
         NoteText(d.pinNote),
+        const SizedBox(height: 16),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: OutlinedButton.icon(
+            onPressed: onQuiz,
+            icon: const Icon(Icons.quiz_outlined, size: 16),
+            label: Text(learn.quizLink),
+          ),
+        ),
+        const SizedBox(height: 16),
+        // 성분은 배우는 흐름의 중심이 아니라 참고 정보라, 접어 두고 "치료 효과가 아님" 안내를 함께 둡니다.
+        Theme(
+          data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+          child: ExpansionTile(
+            tilePadding: EdgeInsets.zero,
+            childrenPadding: const EdgeInsets.only(bottom: 8),
+            expandedCrossAxisAlignment: CrossAxisAlignment.start,
+            title: Text(learn.nutrientsMore, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+            children: [
+              NoteText(d.nutrients),
+              const SizedBox(height: 6),
+              _NutrientList(items: s.nutrients),
+              for (final p in s.products.where((p) => p.nutrients.isNotEmpty)) ...[
+                NoteText(p.name),
+                const SizedBox(height: 4),
+                _NutrientList(items: p.nutrients, compact: true),
+              ],
+              NoteText(d.nutrientNote),
+            ],
+          ),
+        ),
       ],
     );
   }
+}
+
+/// 배우는 단계 하나의 머리글: 동그라미 번호 + 질문 제목(+ 오른쪽 작은 글). 앞에 넉넉한 틈을 둡니다.
+class _Step extends StatelessWidget {
+  const _Step({required this.n, required this.title, this.trailing});
+  final int n;
+  final String title;
+  final String? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 36, bottom: 12),
+      child: Container(
+        padding: const EdgeInsets.only(bottom: 8),
+        decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.line))),
+        child: Row(
+          children: [
+            Container(
+              width: 26,
+              height: 26,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: AppColors.ink)),
+              child: Text('$n', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+            ),
+            const SizedBox(width: 10),
+            Expanded(child: Semantics(header: true, child: Text(title, style: titleStyle(20)))),
+            if (trailing != null) Text(trailing!, style: const TextStyle(fontSize: 13, color: AppColors.muted)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Pending extends StatelessWidget {
+  const _Pending(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Text(text, style: const TextStyle(fontSize: 14, color: AppColors.muted));
 }
 
 class _SubTitle extends StatelessWidget {

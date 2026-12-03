@@ -152,6 +152,49 @@ class _Pill extends StatelessWidget {
 
 /// 지역의 자연환경(바람 · 흙 · 바다 · 지형 …)과 해녀 · 오일장 같은 마을 이야기.
 /// 옛 서버처럼 둘 다 비어 있으면 아무것도 그리지 않습니다.
+/// 자연환경 목록. 지역 설명과 특산물 상세의 "왜 거기서 날까" 단계가 함께 씁니다(웹의 EnvironmentList).
+class EnvironmentList extends StatelessWidget {
+  const EnvironmentList({super.key, required this.items, required this.t});
+  final List<RegionEnvironment> items;
+  final Messages t;
+
+  @override
+  Widget build(BuildContext context) {
+    final life = t.life;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final e in items)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 30,
+                  height: 30,
+                  decoration: const BoxDecoration(color: AppColors.sea, shape: BoxShape.circle),
+                  child: Icon(_factorIcons[e.factor] ?? Icons.eco_outlined, size: 16, color: AppColors.secondary),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(life.factor(e.factor),
+                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.secondary)),
+                      Text(e.text, style: const TextStyle(fontSize: 14, height: 1.5)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
 class RegionLifeView extends StatelessWidget {
   const RegionLifeView({super.key, required this.region, required this.t});
   final Region region;
@@ -168,32 +211,7 @@ class RegionLifeView extends StatelessWidget {
         if (region.environment.isNotEmpty) ...[
           Text(life.why, style: eyebrow),
           const SizedBox(height: 8),
-          for (final e in region.environment)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    width: 30,
-                    height: 30,
-                    decoration: const BoxDecoration(color: AppColors.sea, shape: BoxShape.circle),
-                    child: Icon(_factorIcons[e.factor] ?? Icons.eco_outlined, size: 16, color: AppColors.secondary),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(life.factor(e.factor),
-                            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.secondary)),
-                        Text(e.text, style: const TextStyle(fontSize: 14, height: 1.5)),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
+          EnvironmentList(items: region.environment, t: t),
         ],
         if (region.stories.isNotEmpty) ...[
           const SizedBox(height: 8),
