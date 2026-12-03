@@ -2,6 +2,7 @@
 // 새 문구를 더할 때는 Messages 타입에 먼저 적으면, 네 언어 중 빠진 곳을 타입 검사가 알려 줍니다.
 // 번역은 AI 로 만든 초안입니다. 원어민 검수를 받으면 여기만 고치면 됩니다.
 import type { PlaceKind, TravelMode } from "./places";
+import type { QuizKind } from "./quiz";
 import type { EnvFactor } from "./regionStories";
 import type { Category } from "./specialties";
 
@@ -31,12 +32,27 @@ export function detectLang(preferred: readonly string[]): Lang {
 export type Messages = {
   htmlLang: string;
   brand: { name: string; tagline: string; eyebrow: string; greeting: string; lead: string; sampleNotice: string; sampleBadge: string };
-  nav: { map: string; season: string; calendar: string; all: string; places: string; aria: string; language: string };
+  nav: { map: string; season: string; calendar: string; all: string; quiz: string; places: string; aria: string; language: string };
   hero: { viewMap: string; pause: string; resume: string };
   /** 첫 화면의 "이렇게 배워요" 네 단계: [제목, 설명] */
   path: { title: string; steps: [string, string][] };
   /** 배우는 부분 뒤의 "더 탐색하기"(제철 · 축제 · 만날 곳) 머리글 */
   explore: { title: string; body: string };
+  /** 배운 것 확인하기 (지금 데이터로 만든 퀴즈) */
+  quiz: {
+    title: string;
+    body: string;
+    kinds: Record<QuizKind, string>;
+    kindsAria: string;
+    ask: Record<QuizKind, (subject: string) => string>;
+    optionsAria: string;
+    correct: string;
+    wrong: (answer: string) => string;
+    learn: string;
+    next: string;
+    score: (correct: number, total: number) => string;
+    none: string;
+  };
   /** publicDomain: 사진 표의 "퍼블릭 도메인"을 그 언어로 (CC 라이선스 이름은 어느 언어든 그대로) */
   photo: { by: string; commons: string; publicDomain: string };
   load: { loading: string; wait: string; errorTitle: string; errorBody: string; retry: string; emptyTitle: string; emptyBody: string };
@@ -85,6 +101,7 @@ export type Messages = {
     whyNote: (region: string) => string;
     pending: string;
     nutrientsMore: string;
+    quizLink: string;
   };
   /** kakaoMap: 카카오맵에서 이 장소를 여는 링크 이름 (newTab: 화면 읽기용 "새 창") */
   place: { close: string; specialties: string; kakaoMap: string; newTab: string };
@@ -140,6 +157,7 @@ const WEEK_JA = ["日", "月", "火", "水", "木", "金", "土"];
 const WEEK_ZH = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
 const WEEK_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
+const EN_MONTH_FULL = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const EN_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 export const MESSAGES: Record<Lang, Messages> = {
@@ -154,10 +172,28 @@ export const MESSAGES: Record<Lang, Messages> = {
       sampleNotice: "학습용 샘플 — 내용은 참고용이에요. 성분 설명은 일반적인 영양 정보이며, 가게 영업 여부는 방문 전에 확인하세요.",
       sampleBadge: "학습용 샘플",
     },
-    nav: { map: "지도", season: "제철", calendar: "축제 달력", all: "모든 특산물", places: "만날 곳", aria: "주요 메뉴", language: "언어" },
+    nav: { map: "지도", season: "제철", calendar: "축제 달력", all: "모든 특산물", quiz: "퀴즈", places: "만날 곳", aria: "주요 메뉴", language: "언어" },
     hero: { viewMap: "지역 고르고 배우기 시작", pause: "배경 움직임 멈추기", resume: "배경 움직임 다시 켜기" },
     path: { title: "이렇게 배워요", steps: [["어디서 날까", "특산물이 나는 지역과 제철"], ["왜 거기서 날까", "그 지역의 바람 · 흙 · 바다"], ["어떻게 써 왔을까", "제주 사람들의 음식과 생활"], ["오늘은 무엇이 될까", "음식과 가공 특산품"]] },
     explore: { title: "더 탐색하기", body: "배운 특산물을 제철 · 축제 · 체험, 그리고 시장 · 식당 · 카페 · 박물관에서 직접 만나 보세요." },
+    quiz: {
+      title: "배운 것 확인하기",
+      body: "이 사이트의 데이터로 만든 짧은 퀴즈예요. 답을 고르면 바로 그 특산물의 설명으로 갈 수 있어요.",
+      kinds: { region: "지역 맞히기", material: "재료 맞히기", season: "제철 맞히기" },
+      kindsAria: "퀴즈 종류",
+      ask: {
+        region: (s) => `'${s}'은(는) 어느 지역의 특산물일까요?`,
+        material: (p) => `'${p}'은(는) 어떤 재료로 만들까요?`,
+        season: (m) => `${m}월이 제철인 특산물은 무엇일까요?`,
+      },
+      optionsAria: "보기",
+      correct: "정답이에요!",
+      wrong: (a) => `아쉬워요. 정답: ${a}`,
+      learn: "이 특산물 자세히 배우기",
+      next: "다음 문제",
+      score: (c, n) => `${n}문제 중 ${c}개 맞힘`,
+      none: "이 종류의 문제를 만들 데이터가 아직 모자라요.",
+    },
     photo: { by: "사진", commons: "위키미디어 공용", publicDomain: "퍼블릭 도메인" },
     load: {
       loading: "특산물 지도를 불러오는 중이에요…",
@@ -227,6 +263,7 @@ export const MESSAGES: Record<Lang, Messages> = {
       whyNote: (r) => `${r} 지역 전체의 자연환경이에요. 이 특산물 하나만의 까닭이라고 단정하지는 않아요.`,
       pending: "정보 준비 중이에요.",
       nutrientsMore: "참고: 들어 있는 성분 보기",
+      quizLink: "이 특산물 퀴즈로 확인하기",
     },
     place: { close: "장소 안내 닫기", specialties: "만날 수 있는 특산물", kakaoMap: "카카오맵에서 보기", newTab: "새 창에서 열려요" },
     all: { title: "모든 특산물", count: (n) => `${n}가지` },
@@ -287,10 +324,28 @@ export const MESSAGES: Record<Lang, Messages> = {
       sampleNotice: "Learning sample — for reference only. Nutrition notes are general information; please check opening hours before you visit.",
       sampleBadge: "Learning sample",
     },
-    nav: { map: "Map", season: "In season", calendar: "Festivals", all: "All specialties", places: "Where to go", aria: "Main menu", language: "Language" },
+    nav: { map: "Map", season: "In season", calendar: "Festivals", all: "Specialties", quiz: "Quiz", places: "Places", aria: "Main menu", language: "Language" },
     hero: { viewMap: "Pick a region and start", pause: "Pause background motion", resume: "Resume background motion" },
     path: { title: "How you learn", steps: [["Where is it from?", "The region and its season"], ["Why there?", "Wind, soil and sea of that region"], ["How was it used?", "Food and daily life in Jeju"], ["What is it today?", "Dishes and processed products"]] },
     explore: { title: "Explore further", body: "Meet what you learned in season, at festivals and hands-on programs, and at markets, restaurants, cafés and museums." },
+    quiz: {
+      title: "Check what you learned",
+      body: "A short quiz built from the data on this site. Pick an answer and you can jump straight to the explanation.",
+      kinds: { region: "Match the region", material: "Find the ingredient", season: "Guess the season" },
+      kindsAria: "Quiz type",
+      ask: {
+        region: (s) => `Which region is “${s}” a specialty of?`,
+        material: (p) => `What is “${p}” made from?`,
+        season: (m) => `Which specialty is in season in ${EN_MONTH_FULL[Number(m) - 1]}?`,
+      },
+      optionsAria: "Choices",
+      correct: "Correct!",
+      wrong: (a) => `Not quite. The answer: ${a}`,
+      learn: "Learn about this specialty",
+      next: "Next question",
+      score: (c, n) => `${c} of ${n} correct`,
+      none: "There isn't enough data yet for this kind of question.",
+    },
     photo: { by: "Photo", commons: "Wikimedia Commons", publicDomain: "Public domain" },
     load: {
       loading: "Loading the specialty map…",
@@ -360,6 +415,7 @@ export const MESSAGES: Record<Lang, Messages> = {
       whyNote: (r) => `This is the natural setting of ${r} as a whole, not a claim about this specialty alone.`,
       pending: "Information coming soon.",
       nutrientsMore: "For reference: what it contains",
+      quizLink: "Check yourself with a quiz",
     },
     place: { close: "Close place info", specialties: "Specialties here", kakaoMap: "Open in Kakao Map", newTab: "opens in a new tab" },
     all: { title: "All specialties", count: (n) => `${n}` },
@@ -420,10 +476,28 @@ export const MESSAGES: Record<Lang, Messages> = {
       sampleNotice: "学習用サンプルです。内容は参考程度にご覧ください。栄養の説明は一般的な情報で、お店の営業状況は訪問前にご確認ください。",
       sampleBadge: "学習用サンプル",
     },
-    nav: { map: "地図", season: "旬", calendar: "祭り", all: "すべての特産品", places: "出会える場所", aria: "メインメニュー", language: "言語" },
+    nav: { map: "地図", season: "旬", calendar: "祭り", all: "特産品一覧", quiz: "クイズ", places: "出会える場所", aria: "メインメニュー", language: "言語" },
     hero: { viewMap: "地域を選んで学び始める", pause: "背景の動きを止める", resume: "背景の動きを再開" },
     path: { title: "学びの順番", steps: [["どこで採れる？", "産地と旬"], ["なぜそこで？", "その地域の風・土・海"], ["どう使ってきた？", "済州の人々の食と暮らし"], ["今は何になる？", "料理と加工特産品"]] },
     explore: { title: "さらに探す", body: "学んだ特産品に、旬・祭り・体験、そして市場・食堂・カフェ・博物館で実際に出会ってみましょう。" },
+    quiz: {
+      title: "学んだことを確かめる",
+      body: "このサイトのデータで作った短いクイズです。答えを選ぶと、すぐにその特産品の説明へ進めます。",
+      kinds: { region: "産地を当てる", material: "材料を当てる", season: "旬を当てる" },
+      kindsAria: "クイズの種類",
+      ask: {
+        region: (s) => `「${s}」はどの地域の特産品でしょう？`,
+        material: (p) => `「${p}」は何から作るでしょう？`,
+        season: (m) => `${m}月が旬の特産品はどれでしょう？`,
+      },
+      optionsAria: "選択肢",
+      correct: "正解です！",
+      wrong: (a) => `惜しい！正解：${a}`,
+      learn: "この特産品を詳しく学ぶ",
+      next: "次の問題",
+      score: (c, n) => `${n}問中${c}問正解`,
+      none: "この種類の問題を作るデータがまだ足りません。",
+    },
     photo: { by: "写真", commons: "ウィキメディア・コモンズ", publicDomain: "パブリックドメイン" },
     load: {
       loading: "特産品マップを読み込んでいます…",
@@ -493,6 +567,7 @@ export const MESSAGES: Record<Lang, Messages> = {
       whyNote: (r) => `${r}全体の自然環境です。この特産品だけの理由だと言い切るものではありません。`,
       pending: "情報は準備中です。",
       nutrientsMore: "参考：含まれる成分を見る",
+      quizLink: "クイズで確かめる",
     },
     place: { close: "場所の案内を閉じる", specialties: "ここで出会える特産品", kakaoMap: "カカオマップで見る", newTab: "新しいタブで開きます" },
     all: { title: "すべての特産品", count: (n) => `${n}種` },
@@ -553,10 +628,28 @@ export const MESSAGES: Record<Lang, Messages> = {
       sampleNotice: "学习用示例——内容仅供参考。营养说明为一般信息，店铺营业情况请在前往前确认。",
       sampleBadge: "学习用示例",
     },
-    nav: { map: "地图", season: "当季", calendar: "节庆", all: "全部特产", places: "去哪里", aria: "主菜单", language: "语言" },
+    nav: { map: "地图", season: "当季", calendar: "节庆", all: "全部特产", quiz: "测验", places: "去哪里", aria: "主菜单", language: "语言" },
     hero: { viewMap: "选择地区，开始学习", pause: "暂停背景动画", resume: "继续背景动画" },
     path: { title: "学习顺序", steps: [["产自哪里？", "产地与当季"], ["为什么在那里？", "当地的风、土壤与海洋"], ["如何利用？", "济州人的饮食与生活"], ["如今变成什么？", "料理与加工特产"]] },
     explore: { title: "继续探索", body: "在当季、节庆和体验活动中，以及市场、餐厅、咖啡馆和博物馆里，亲身认识学到的特产。" },
+    quiz: {
+      title: "检验所学",
+      body: "用本站数据制作的小测验。选择答案后，可以马上查看这种特产的讲解。",
+      kinds: { region: "猜产地", material: "猜原料", season: "猜当季" },
+      kindsAria: "测验类型",
+      ask: {
+        region: (s) => `“${s}”是哪个地区的特产？`,
+        material: (p) => `“${p}”是用什么做的？`,
+        season: (m) => `${m}月当季的特产是哪一个？`,
+      },
+      optionsAria: "选项",
+      correct: "答对了！",
+      wrong: (a) => `差一点！正确答案：${a}`,
+      learn: "详细了解这种特产",
+      next: "下一题",
+      score: (c, n) => `${n}题中答对${c}题`,
+      none: "目前数据还不足以出这类题。",
+    },
     photo: { by: "图片", commons: "维基共享资源", publicDomain: "公有领域" },
     load: {
       loading: "正在加载特产地图…",
@@ -626,6 +719,7 @@ export const MESSAGES: Record<Lang, Messages> = {
       whyNote: (r) => `这是${r}整体的自然环境，并不断定只是这种特产的原因。`,
       pending: "信息准备中。",
       nutrientsMore: "参考：查看所含成分",
+      quizLink: "用测验检验一下",
     },
     place: { close: "关闭地点介绍", specialties: "这里能品尝到的特产", kakaoMap: "在Kakao地图中查看", newTab: "在新标签页中打开" },
     all: { title: "全部特产", count: (n) => `${n}种` },

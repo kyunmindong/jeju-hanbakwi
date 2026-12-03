@@ -11,7 +11,7 @@ export function SeasonBand({ regions, month, onSelectSpecialty }: Props) {
   const { t } = useLang();
 
   return (
-    <section id="season" className="-mx-4 scroll-mt-28 md:scroll-mt-16 bg-basalt px-4 py-14 text-sand md:rounded-card md:px-10">
+    <section id="season" className="-mx-4 scroll-mt-28 xl:scroll-mt-16 bg-basalt px-4 py-14 text-sand md:rounded-card md:px-10">
       <div className="grid gap-8 lg:grid-cols-12">
         <div className="space-y-3 lg:col-span-4">
           <p className="text-xs uppercase tracking-widest text-sand/60">{t.season.monthOf(month)}</p>
