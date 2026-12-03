@@ -1,0 +1,26 @@
+# 앱(Flutter) 검사와 단위 테스트를 GitHub 서버에서 돌립니다.
+# 왜: 수업 PC의 Windows 보안 정책이 flutter_tester.exe 를 막아 로컬에서 flutter test 가 돌지 않기 때문입니다.
+name: app-test
+
+on:
+  push:
+    paths: ['app/**', '.github/workflows/app-test.yml']
+  pull_request:
+    paths: ['app/**', '.github/workflows/app-test.yml']
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.1 # 로컬과 같은 버전
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
