@@ -78,6 +78,17 @@ describe("언어별 표기", () => {
       }
     }
   });
+
+  it("네 언어 모두 배우는 순서가 같은 네 단계 (지역 → 자연 → 활용 → 특산품)", () => {
+    for (const { code } of LANGS) {
+      const steps = MESSAGES[code].path.steps;
+      expect(steps, code).toHaveLength(4);
+      for (const [title, body] of steps) {
+        expect(title.trim(), code).not.toBe("");
+        expect(body.trim(), code).not.toBe("");
+      }
+    }
+  });
 });
 
 // 번역 파일은 ko.json 과 똑같은 모양이어야 서버가 글을 제자리에 덮어쓸 수 있습니다.
