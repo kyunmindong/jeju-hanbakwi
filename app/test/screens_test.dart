@@ -5,11 +5,24 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jeju_hanbakwi/app.dart';
 import 'package:jeju_hanbakwi/screens/specialty_detail_screen.dart';
 import 'package:jeju_hanbakwi/widgets/festival_calendar.dart';
+import 'package:jeju_hanbakwi/widgets/quiz_view.dart';
 
 import 'support.dart';
 
 /// 가짜 서버로 앱 전체를 띄워 화면 흐름을 확인합니다. (사진은 테스트에서 못 불러오므로 분류 그림으로 나옵니다)
 void main() {
+  /// 화면 밖에 있으면 내려서 보이게 한 뒤 누릅니다.
+  Future<void> tapVisible(WidgetTester tester, Finder f) async {
+    await tester.scrollUntilVisible(f, 200);
+    await tester.ensureVisible(f);
+    await tester.pumpAndSettle();
+    await tester.tap(f);
+    await tester.pumpAndSettle();
+  }
+
+  /// 상세 화면 안에서만 찾습니다(첫 화면의 "이렇게 배워요"에도 같은 단계 제목이 있어서).
+  Finder inDetail(String text) => find.descendant(of: find.byType(SpecialtyDetailScreen), matching: find.text(text));
+
   Future<void> pumpApp(WidgetTester tester, FakeApi api) async {
     // 휴대폰 크기(390 × 844)로 띄웁니다.
     tester.view.physicalSize = const Size(390 * 3, 844 * 3);
@@ -27,7 +40,8 @@ void main() {
     api.fail = false;
     await tester.tap(find.text('다시 시도'));
     await tester.pumpAndSettle();
-    expect(find.text('지도로 보는 특산물'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('지역과 특산물 지도'), 200);
+    expect(find.text('지역과 특산물 지도'), findsOneWidget);
   });
 
   testWidgets('데이터가 비어 있으면 빈 결과 안내', (tester) async {
@@ -37,6 +51,7 @@ void main() {
 
   testWidgets('지역 이름 버튼 → 지역 설명과 공공데이터 → 특산물 상세', (tester) async {
     await pumpApp(tester, FakeApi());
+    await tester.scrollUntilVisible(find.text('지도에서 지역을 눌러 보세요.'), 200);
     expect(find.text('지도에서 지역을 눌러 보세요.'), findsOneWidget);
 
     // 지역 이름 버튼은 인사말·지도 아래에 있어 먼저 화면에 보이게 내립니다.
@@ -55,7 +70,71 @@ void main() {
     await tester.tap(find.text('노지 감귤'));
     await tester.pumpAndSettle();
     expect(find.byType(SpecialtyDetailScreen), findsOneWidget);
-    expect(find.text('제주의 역사와 함께'), findsOneWidget);
+    // ③ 어떻게 써 왔을까: 단계가 늘어 아래쪽에 있으므로 내려서 확인합니다.
+    await tester.scrollUntilVisible(inDetail('노지 감귤 의 역사'), 200);
+    expect(inDetail('노지 감귤 의 역사'), findsOneWidget);
+  });
+
+  testWidgets('첫 화면: 교육 목적 인사말과 "이렇게 배워요" 네 단계', (tester) async {
+    await pumpApp(tester, FakeApi());
+    expect(find.text('제주의 땅과 바다가 키운 재료, 사람들의 손으로 이어진 맛.'), findsOneWidget);
+    expect(find.text('이렇게 배워요'), findsOneWidget);
+    for (final step in ['어디서 날까', '왜 거기서 날까', '어떻게 써 왔을까', '오늘은 무엇이 될까']) {
+      expect(find.textContaining(step, findRichText: true), findsOneWidget, reason: step);
+    }
+    // 지도는 "찾아보는 학습 도구"라는 설명
+    await tester.scrollUntilVisible(find.textContaining('학습 도구'), 200);
+    expect(find.textContaining('학습 도구'), findsOneWidget);
+  });
+
+  testWidgets('특산물 상세: 다섯 단계가 차례대로, 성분은 접힌 참고 정보', (tester) async {
+    await pumpApp(tester, FakeApi());
+    await tester.tap(find.text('모든 특산물'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('노지 감귤'));
+    await tester.pumpAndSettle();
+
+    // ① 나는 곳: 지역 이름은 글자 모양을 섞은 Text.rich 라 findRichText 로 찾습니다.
+    expect(find.descendant(of: find.byType(SpecialtyDetailScreen), matching: find.textContaining('남원', findRichText: true)), findsWidgets);
+    final titles = ['어디서 날까', '왜 거기서 날까', '어떻게 써 왔을까', '오늘은 무엇이 될까', '더 알아보기'];
+    // 아래로만 내리며 차례로 찾으므로, 찾아지면 위에서 아래로 이 순서대로 있다는 뜻입니다.
+    for (final title in titles) {
+      await tester.scrollUntilVisible(inDetail(title), 200);
+      expect(inDetail(title), findsOneWidget, reason: title);
+    }
+
+    // 성분은 처음에 접혀 있고, 누르면 보이며 "치료 효과가 아님" 안내가 함께 나옵니다.
+    // 성분 이름은 Text.rich 라 findRichText 로 찾습니다.
+    final vitamin = find.descendant(of: find.byType(SpecialtyDetailScreen), matching: find.textContaining('비타민 C', findRichText: true));
+    expect(vitamin, findsNothing);
+    await tapVisible(tester, inDetail('참고: 들어 있는 성분 보기'));
+    expect(vitamin, findsOneWidget);
+    expect(inDetail('일반적인 영양 정보이며 치료 효과를 뜻하지 않아요.'), findsOneWidget);
+  });
+
+  testWidgets('상세의 "퀴즈로 확인하기" → 첫 탭의 퀴즈로 돌아간다', (tester) async {
+    await pumpApp(tester, FakeApi());
+    await tester.tap(find.text('모든 특산물'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('노지 감귤'));
+    await tester.pumpAndSettle();
+    await tapVisible(tester, inDetail('퀴즈로 확인하기'));
+    expect(find.byType(SpecialtyDetailScreen), findsNothing);
+    expect(find.text('배운 것 확인하기'), findsOneWidget);
+  });
+
+  testWidgets('퀴즈: 답을 고르면 결과와 "자세히 배우기" → 그 특산물 상세', (tester) async {
+    await pumpApp(tester, FakeApi());
+    final quiz = find.byType(QuizView);
+    await tester.scrollUntilVisible(quiz, 300);
+    final options = find.descendant(of: quiz, matching: find.byType(OutlinedButton));
+    expect(options, findsNWidgets(3));
+    await tapVisible(tester, options.first);
+    // 맞혔든 틀렸든 결과 글이 나오고, 보기는 더 누를 수 없습니다.
+    expect(find.descendant(of: quiz, matching: find.textContaining(RegExp('정답'))), findsOneWidget);
+    expect(find.text('1문제 중 1개 맞힘').evaluate().length + find.text('1문제 중 0개 맞힘').evaluate().length, 1);
+    await tapVisible(tester, find.descendant(of: quiz, matching: find.text('이 특산물 자세히 배우기')));
+    expect(find.byType(SpecialtyDetailScreen), findsOneWidget);
   });
 
   testWidgets('상세의 "만날 수 있는 곳" → 지도 탭에서 그 장소 안내가 열린다', (tester) async {
@@ -100,14 +179,6 @@ void main() {
     expect(find.text('1곳'), findsOneWidget);
     expect(find.text('동문재래시장'), findsNothing);
   });
-
-  Future<void> tapVisible(WidgetTester tester, Finder f) async {
-    await tester.scrollUntilVisible(f, 200);
-    await tester.ensureVisible(f);
-    await tester.pumpAndSettle();
-    await tester.tap(f);
-    await tester.pumpAndSettle();
-  }
 
   testWidgets('제철·축제 탭: 4월을 고르면 축제 카드(날짜 · 장소 · 체험 · 공식 링크 · 확인한 날)', (tester) async {
     await pumpApp(tester, FakeApi());
@@ -160,7 +231,8 @@ void main() {
   testWidgets('축제만 못 받아도 지도는 그대로, 달력 자리에 다시 시도', (tester) async {
     final api = FakeApi(failEvents: true);
     await pumpApp(tester, api);
-    expect(find.text('지도로 보는 특산물'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('지역과 특산물 지도'), 200);
+    expect(find.text('지역과 특산물 지도'), findsOneWidget);
     await tester.tap(find.text('제철·축제'));
     await tester.pumpAndSettle();
 
@@ -192,9 +264,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Jeju Pantry'), findsWidgets); // 머리말과 맨 아래 안내
-    expect(find.text('Specialties on the map'), findsOneWidget);
     // 인사말도 함께 바뀐다(처음에 const 로 두어 바뀌지 않던 것을 고침)
-    expect(find.text('Jeju: a different taste and story in every region.'), findsOneWidget);
+    expect(find.text("Ingredients grown by Jeju's land and sea, carried on as food by people's hands."), findsOneWidget);
+    expect(find.text('How you learn'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Regions and their specialties'), 200);
+    expect(find.text('Regions and their specialties'), findsOneWidget);
     expect(find.widgetWithText(ChoiceChip, '제주시내 (en)'), findsOneWidget);
     expect(api.calls.last.code, 'en');
   });

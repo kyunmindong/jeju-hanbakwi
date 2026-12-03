@@ -3,6 +3,8 @@
 // 새 문구를 더할 때는 Messages 에 먼저 필드를 적으면, 네 언어 중 빠진 곳을 분석기가 알려 줍니다.
 // 번역은 AI 로 만든 초안입니다. 원어민 검수를 받으면 여기만 고치면 됩니다.
 
+import 'quiz.dart';
+
 enum Lang {
   ko('한국어'),
   en('English'),
@@ -275,6 +277,52 @@ class CalendarText {
   final String changeNote, showOnMap;
 }
 
+/// 배우는 순서 · 특산물 상세의 단계 · 퀴즈 (웹의 path · detail 단계 · quiz 와 같은 글)
+class LearnText {
+  const LearnText({
+    required this.pathTitle,
+    required this.steps,
+    required this.mapLead,
+    required this.more,
+    required this.whereLabel,
+    required this.whyNote,
+    required this.pending,
+    required this.nutrientsMore,
+    required this.quizLink,
+    required this.quiz,
+  });
+  final String pathTitle;
+  final List<(String, String)> steps; // 네 단계 [제목, 설명]: 어디서 → 왜 거기서 → 어떻게 써 왔나 → 오늘은 무엇이 되나
+  final String mapLead; // 지도는 "찾아보는 학습 도구"라는 설명
+  final String more, whereLabel;
+  final String Function(String region) whyNote; // 자연환경은 지역 전체의 것이라는 안내
+  final String pending, nutrientsMore, quizLink;
+  final QuizText quiz;
+}
+
+class QuizText {
+  const QuizText({
+    required this.title,
+    required this.body,
+    required this.kinds,
+    required this.ask,
+    required this.correct,
+    required this.wrong,
+    required this.learn,
+    required this.next,
+    required this.score,
+    required this.none,
+  });
+  final String title, body;
+  final Map<QuizKind, String> kinds;
+  final String Function(QuizKind kind, String subject) ask;
+  final String correct;
+  final String Function(String answer) wrong;
+  final String learn, next;
+  final String Function(int correct, int total) score;
+  final String none;
+}
+
 class Messages {
   const Messages({
     required this.brand,
@@ -302,6 +350,7 @@ class Messages {
     required this.travel,
     required this.life,
     required this.calendar,
+    required this.learn,
     required this.formatDay,
   });
   final BrandText brand;
@@ -327,6 +376,7 @@ class Messages {
   final TravelText travel;
   final LifeText life;
   final CalendarText calendar;
+  final LearnText learn;
 
   /// 날짜를 그 언어 모양으로 (예: 12월 7일 (월)). intl 패키지 없이 씁니다.
   final String Function(DateTime day) formatDay;
@@ -348,15 +398,16 @@ const _weekJa = ['日', '月', '火', '水', '木', '金', '土'];
 const _weekZh = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
 const _weekEn = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
+const _enMonthsFull = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const _enMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 final _ko = Messages(
   brand: const BrandText(
     name: '제주 곳간',
-    tagline: '지역마다 다른 제주의 맛',
-    eyebrow: '제주 지역별 특산물',
-    greeting: '제주, 지역마다 다른 맛과 이야기.',
-    lead: '열 개의 마을, 열 가지 밭과 바다. 지도에서 지역을 누르면 그곳에서 나는 것과 그것으로 만든 것, 그리고 그 안에 담긴 제주의 이야기를 들려드려요.',
+    tagline: '제주 특산물이 자라고 이어지는 이야기',
+    eyebrow: '제주 특산물 배움터 · 학습용',
+    greeting: '제주의 땅과 바다가 키운 재료, 사람들의 손으로 이어진 맛.',
+    lead: '지역을 고르고, 그곳의 자연이 어떤 재료를 키웠는지, 사람들이 그 재료를 어떻게 먹고 다뤄 왔는지, 오늘 어떤 음식과 특산품으로 이어지는지 차례로 알아보세요.',
     sampleNotice: '학습용 샘플 — 내용은 참고용이에요. 성분 설명은 일반적인 영양 정보이며, 가게 영업 여부는 방문 전에 확인하세요.',
     sampleBadge: '학습용 샘플',
   ),
@@ -375,7 +426,7 @@ final _ko = Messages(
     emptyBody: 'DB 에 특산물 데이터를 넣으면 여기에 나와요.',
   ),
   map: MapText(
-    title: '지도로 보는 특산물',
+    title: '지역과 특산물 지도',
     counts: (r, p) => '$r개 지역 · $p곳',
     aria: '제주 지역 지도. 지역을 누르면 특산물을, 핀을 누르면 만날 수 있는 곳을 볼 수 있어요.',
     pickRegion: '지역 고르기',
@@ -384,7 +435,7 @@ final _ko = Messages(
   region: RegionText(
     guide: '안내',
     pickPrompt: '지도에서 지역을 눌러 보세요.',
-    pickBody: '그 지역의 특산물과 그것으로 만든 특산품, 제주의 역사 이야기와 몸에 좋은 성분을 알려 드려요. 색깔 핀은 직접 맛보고 살 수 있는 시장·식당·카페예요.',
+    pickBody: '그 지역의 자연환경과 특산물이 나와요. 특산물을 누르면 사람들이 어떻게 써 왔는지, 오늘 어떤 특산품이 되었는지 이어서 볼 수 있어요. 색깔 핀은 특산물을 직접 만나 보는 시장 · 식당 · 카페 · 박물관이에요.',
     publicData: '공공데이터로 본 이 지역',
     source: '출처: 공공데이터포털(서귀포시 감귤 생산 정보 · 제주 농산물가공시설 현황)',
     summary: (c, n, e) => '$c · 특산품 $n가지${e ? ' · 체험 있음' : ''}',
@@ -400,7 +451,7 @@ final _ko = Messages(
   season: SeasonText(
     monthOf: (m) => '$m월의 제주',
     title: '지금이 제철',
-    body: '가장 맛있을 때 밭과 바다에서 바로 보내 드려요.',
+    body: '이번 달이 제철인 특산물이에요. 누르면 어디서 나고 어떻게 쓰이는지 볼 수 있어요.',
     none: '이번 달에 제철인 특산물이 아직 없어요.',
     tag: (r) => '제철 $r',
     nowSr: ' (지금 제철)',
@@ -429,9 +480,9 @@ final _ko = Messages(
   placeKakaoMap: '카카오맵에서 보기',
   allTitle: '모든 특산물',
   allCount: (n) => '$n가지',
-  placesTitle: '만날 수 있는 곳',
+  placesTitle: '직접 만나 보는 곳',
   placesCount: (n) => '$n곳',
-  placesNote: '이름난 시장·식당가·카페·박물관만 골랐어요. 영업 시간과 휴무는 방문 전에 확인하세요.',
+  placesNote: '배운 특산물을 실제로 보고 맛볼 수 있는 이름난 시장·식당가·카페·박물관이에요. 영업 시간과 휴무는 방문 전에 확인하세요.',
   categories: const {
     '과일': '과일', '채소': '채소', '곡물': '곡물', '수산물': '수산물', //
     '축산물': '축산물', '임산물': '임산물', '차': '차', '전통 음식': '전통 음식',
@@ -474,16 +525,48 @@ final _ko = Messages(
     changeNote: '축제 일정과 체험은 해마다 바뀔 수 있어요. 가기 전에 공식 안내를 꼭 확인하세요.',
     showOnMap: '지도에서 보기',
   ),
+  learn: LearnText(
+    pathTitle: '이렇게 배워요',
+    steps: const [
+      ('어디서 날까', '특산물이 나는 지역과 제철'),
+      ('왜 거기서 날까', '그 지역의 바람 · 흙 · 바다'),
+      ('어떻게 써 왔을까', '제주 사람들의 음식과 생활'),
+      ('오늘은 무엇이 될까', '음식과 가공 특산품'),
+    ],
+    mapLead: '지도는 어느 지역에서 무엇이 나는지 찾아보는 학습 도구예요. 지역을 누르면 그곳의 자연과 특산물이, 특산물을 누르면 쓰임과 특산품이 이어서 나와요.',
+    more: '더 알아보기',
+    whereLabel: '나는 곳',
+    whyNote: (r) => '$r 지역 전체의 자연환경이에요. 이 특산물 하나만의 까닭이라고 단정하지는 않아요.',
+    pending: '정보 준비 중이에요.',
+    nutrientsMore: '참고: 들어 있는 성분 보기',
+    quizLink: '퀴즈로 확인하기',
+    quiz: QuizText(
+      title: '배운 것 확인하기',
+      body: '이 앱의 데이터로 만든 짧은 퀴즈예요. 답을 고르면 바로 그 특산물의 설명으로 갈 수 있어요.',
+      kinds: const {QuizKind.region: '지역 맞히기', QuizKind.material: '재료 맞히기', QuizKind.season: '제철 맞히기'},
+      ask: (k, s) => switch (k) {
+        QuizKind.region => "'$s'은(는) 어느 지역의 특산물일까요?",
+        QuizKind.material => "'$s'은(는) 어떤 재료로 만들까요?",
+        QuizKind.season => '$s월이 제철인 특산물은 무엇일까요?',
+      },
+      correct: '정답이에요!',
+      wrong: (a) => '아쉬워요. 정답: $a',
+      learn: '이 특산물 자세히 배우기',
+      next: '다음 문제',
+      score: (c, n) => '$n문제 중 $c개 맞힘',
+      none: '이 종류의 문제를 만들 데이터가 아직 모자라요.',
+    ),
+  ),
   formatDay: (d) => '${d.month}월 ${d.day}일 (${_weekKo[d.weekday % 7]})',
 );
 
 final _en = Messages(
   brand: const BrandText(
     name: 'Jeju Pantry',
-    tagline: 'Every corner of Jeju tastes different',
-    eyebrow: 'Jeju specialties by region',
-    greeting: 'Jeju: a different taste and story in every region.',
-    lead: 'Ten villages, ten kinds of fields and seas. Tap a region on the map to see what grows there, what people make from it, and the Jeju stories behind it.',
+    tagline: "How Jeju's land and sea become food",
+    eyebrow: 'Learn about Jeju specialties · for learning',
+    greeting: "Ingredients grown by Jeju's land and sea, carried on as food by people's hands.",
+    lead: 'Pick a region and follow the story in order: what its nature grows, how people have eaten and handled it, and which dishes and products it becomes today.',
     sampleNotice: 'Learning sample — for reference only. Nutrition notes are general information; please check opening hours before you visit.',
     sampleBadge: 'Learning sample',
   ),
@@ -502,7 +585,7 @@ final _en = Messages(
     emptyBody: 'They will appear here once specialty data is added to the database.',
   ),
   map: MapText(
-    title: 'Specialties on the map',
+    title: 'Regions and their specialties',
     counts: (r, p) => '$r regions · $p places',
     aria: 'Map of Jeju regions. Tap a region to see its specialties, or a pin to see a place where you can try them.',
     pickRegion: 'Choose a region',
@@ -511,7 +594,7 @@ final _en = Messages(
   region: RegionText(
     guide: 'Guide',
     pickPrompt: 'Tap a region on the map.',
-    pickBody: "You'll see the region's specialties and the products made from them, stories from Jeju's history, and their nutrients. Colored pins are markets, restaurants and cafés where you can taste and buy them.",
+    pickBody: "You'll see the region's natural setting and its specialties. Tap a specialty to see how people have used it and what products it has become. Colored pins are markets, restaurants, cafés and museums where you can meet it in person.",
     publicData: 'This region in public data',
     source: 'Source: Public Data Portal (Seogwipo tangerine production · Jeju agricultural processing facilities)',
     summary: (c, n, e) => '$c · $n product${n == 1 ? '' : 's'}${e ? ' · experience' : ''}',
@@ -527,7 +610,7 @@ final _en = Messages(
   season: SeasonText(
     monthOf: (m) => 'Jeju in ${_enMonths[m - 1]}',
     title: 'In season now',
-    body: 'Straight from the fields and sea when they taste best.',
+    body: 'Specialties in season this month. Tap one to see where it comes from and how it is used.',
     none: 'Nothing is in season this month yet.',
     tag: (r) => 'In season $r',
     nowSr: ' (in season now)',
@@ -556,9 +639,9 @@ final _en = Messages(
   placeKakaoMap: 'Open in Kakao Map',
   allTitle: 'All specialties',
   allCount: (n) => '$n',
-  placesTitle: 'Where to try them',
+  placesTitle: 'Meet them in person',
   placesCount: (n) => '$n places',
-  placesNote: 'Only well-known markets, food streets, cafés and museums. Please check opening hours and closing days before you visit.',
+  placesNote: 'Well-known markets, food streets, cafés and museums where you can see and taste what you learned. Please check opening hours and closing days before you visit.',
   categories: const {
     '과일': 'Fruit', '채소': 'Vegetables', '곡물': 'Grains', '수산물': 'Seafood', //
     '축산물': 'Meat', '임산물': 'Forest produce', '차': 'Tea', '전통 음식': 'Traditional food',
@@ -601,16 +684,48 @@ final _en = Messages(
     changeNote: 'Festival dates and programmes change from year to year. Please check the official notice before you go.',
     showOnMap: 'Show on map',
   ),
+  learn: LearnText(
+    pathTitle: 'How you learn',
+    steps: const [
+      ('Where is it from?', 'The region and its season'),
+      ('Why there?', 'Wind, soil and sea of that region'),
+      ('How was it used?', 'Food and daily life in Jeju'),
+      ('What is it today?', 'Dishes and processed products'),
+    ],
+    mapLead: 'The map is a learning tool for finding what comes from where. Tap a region to see its nature and specialties, then tap a specialty to see how it is used and what it becomes.',
+    more: 'Learn more',
+    whereLabel: 'Grown in',
+    whyNote: (r) => 'This is the natural setting of $r as a whole, not a claim about this specialty alone.',
+    pending: 'Information coming soon.',
+    nutrientsMore: 'For reference: what it contains',
+    quizLink: 'Check yourself with a quiz',
+    quiz: QuizText(
+      title: 'Check what you learned',
+      body: 'A short quiz built from the data in this app. Pick an answer and you can jump straight to the explanation.',
+      kinds: const {QuizKind.region: 'Match the region', QuizKind.material: 'Find the ingredient', QuizKind.season: 'Guess the season'},
+      ask: (k, s) => switch (k) {
+        QuizKind.region => 'Which region is “$s” a specialty of?',
+        QuizKind.material => 'What is “$s” made from?',
+        QuizKind.season => 'Which specialty is in season in ${_enMonthsFull[int.parse(s) - 1]}?',
+      },
+      correct: 'Correct!',
+      wrong: (a) => 'Not quite. The answer: $a',
+      learn: 'Learn about this specialty',
+      next: 'Next question',
+      score: (c, n) => '$c of $n correct',
+      none: "There isn't enough data yet for this kind of question.",
+    ),
+  ),
   formatDay: (d) => '${_weekEn[d.weekday % 7]}, ${_enMonths[d.month - 1]} ${d.day}',
 );
 
 final _ja = Messages(
   brand: const BrandText(
     name: '済州の食料庫',
-    tagline: '地域ごとに違う済州の味',
-    eyebrow: '済州 地域別の特産品',
-    greeting: '済州、地域ごとに違う味と物語。',
-    lead: '十の村、十の畑と海。地図で地域を押すと、そこで採れるもの、それで作るもの、そしてその中にある済州の物語をお伝えします。',
+    tagline: '済州の大地と海が食になるまで',
+    eyebrow: '済州特産品の学び場・学習用',
+    greeting: '済州の大地と海が育てた食材、人の手で受け継がれた味。',
+    lead: '地域を選び、その自然がどんな食材を育てたか、人々がそれをどう食べ扱ってきたか、今どんな料理や特産品につながっているかを順に学びましょう。',
     sampleNotice: '学習用サンプルです。内容は参考程度にご覧ください。栄養の説明は一般的な情報で、お店の営業状況は訪問前にご確認ください。',
     sampleBadge: '学習用サンプル',
   ),
@@ -629,7 +744,7 @@ final _ja = Messages(
     emptyBody: 'データベースに特産品を登録すると、ここに表示されます。',
   ),
   map: MapText(
-    title: '地図で見る特産品',
+    title: '地域と特産品の地図',
     counts: (r, p) => '$r地域 · $pか所',
     aria: '済州の地域地図。地域を押すと特産品が、ピンを押すと出会える場所が見られます。',
     pickRegion: '地域を選ぶ',
@@ -638,7 +753,7 @@ final _ja = Messages(
   region: RegionText(
     guide: 'ご案内',
     pickPrompt: '地図で地域を押してみてください。',
-    pickBody: 'その地域の特産品と加工品、済州の歴史の話、体に良い成分をご紹介します。色付きのピンは、実際に味わって買える市場・食堂・カフェです。',
+    pickBody: 'その地域の自然環境と特産品が表示されます。特産品を押すと、人々がどう使ってきたか、今どんな特産品になったかを続けて見られます。色付きのピンは、特産品に実際に出会える市場・食堂・カフェ・博物館です。',
     publicData: '公共データで見るこの地域',
     source: '出典：公共データポータル（西帰浦市みかん生産情報・済州農産物加工施設の現況）',
     summary: (c, n, e) => '$c · 加工品$n種${e ? ' · 体験あり' : ''}',
@@ -654,7 +769,7 @@ final _ja = Messages(
   season: SeasonText(
     monthOf: (m) => '$m月の済州',
     title: '今が旬',
-    body: 'いちばんおいしい時期に、畑と海からそのまま。',
+    body: '今月が旬の特産品です。押すと、どこで採れてどう使われるかを見られます。',
     none: '今月が旬の特産品はまだありません。',
     tag: (r) => '旬 $r',
     nowSr: '（今が旬）',
@@ -683,9 +798,9 @@ final _ja = Messages(
   placeKakaoMap: 'カカオマップで見る',
   allTitle: 'すべての特産品',
   allCount: (n) => '$n種',
-  placesTitle: '出会える場所',
+  placesTitle: '実際に出会える場所',
   placesCount: (n) => '$nか所',
-  placesNote: '有名な市場・飲食店街・カフェ・博物館だけを選びました。営業時間と定休日は訪問前にご確認ください。',
+  placesNote: '学んだ特産品を実際に見て味わえる、有名な市場・飲食店街・カフェ・博物館です。営業時間と定休日は訪問前にご確認ください。',
   categories: const {
     '과일': '果物', '채소': '野菜', '곡물': '穀物', '수산물': '水産物', //
     '축산물': '畜産物', '임산물': '林産物', '차': 'お茶', '전통 음식': '伝統料理',
@@ -728,16 +843,48 @@ final _ja = Messages(
     changeNote: '祭りの日程と体験は年ごとに変わることがあります。お出かけ前に必ず公式案内をご確認ください。',
     showOnMap: '地図で見る',
   ),
+  learn: LearnText(
+    pathTitle: '学びの順番',
+    steps: const [
+      ('どこで採れる？', '産地と旬'),
+      ('なぜそこで？', 'その地域の風・土・海'),
+      ('どう使ってきた？', '済州の人々の食と暮らし'),
+      ('今は何になる？', '料理と加工特産品'),
+    ],
+    mapLead: '地図は、どの地域で何が採れるかを探す学習ツールです。地域を押すとその自然と特産品が、特産品を押すと使い方と加工特産品が続いて表示されます。',
+    more: 'もっと知る',
+    whereLabel: '産地',
+    whyNote: (r) => '$r全体の自然環境です。この特産品だけの理由だと言い切るものではありません。',
+    pending: '情報は準備中です。',
+    nutrientsMore: '参考：含まれる成分を見る',
+    quizLink: 'クイズで確かめる',
+    quiz: QuizText(
+      title: '学んだことを確かめる',
+      body: 'このアプリのデータで作った短いクイズです。答えを選ぶと、すぐにその特産品の説明へ進めます。',
+      kinds: const {QuizKind.region: '産地を当てる', QuizKind.material: '材料を当てる', QuizKind.season: '旬を当てる'},
+      ask: (k, s) => switch (k) {
+        QuizKind.region => '「$s」はどの地域の特産品でしょう？',
+        QuizKind.material => '「$s」は何から作るでしょう？',
+        QuizKind.season => '$s月が旬の特産品はどれでしょう？',
+      },
+      correct: '正解です！',
+      wrong: (a) => '惜しい！正解：$a',
+      learn: 'この特産品を詳しく学ぶ',
+      next: '次の問題',
+      score: (c, n) => '$n問中$c問正解',
+      none: 'この種類の問題を作るデータがまだ足りません。',
+    ),
+  ),
   formatDay: (d) => '${d.month}月${d.day}日(${_weekJa[d.weekday % 7]})',
 );
 
 final _zh = Messages(
   brand: const BrandText(
     name: '济州粮仓',
-    tagline: '各地不同的济州风味',
-    eyebrow: '济州各地特产',
-    greeting: '济州，每个地区都有不同的味道与故事。',
-    lead: '十个村落，十种田野与海洋。在地图上点选地区，就能看到那里出产的食材、用它们制作的特产，以及其中蕴含的济州故事。',
+    tagline: '济州的土地与海洋如何化为美食',
+    eyebrow: '济州特产学习站 · 学习用',
+    greeting: '济州的土地与海洋孕育的食材，由人们的双手传承的味道。',
+    lead: '选择一个地区，依次了解当地自然孕育了哪些食材、人们如何食用和处理它们，以及如今延续成哪些料理和特产。',
     sampleNotice: '学习用示例——内容仅供参考。营养说明为一般信息，店铺营业情况请在前往前确认。',
     sampleBadge: '学习用示例',
   ),
@@ -756,7 +903,7 @@ final _zh = Messages(
     emptyBody: '在数据库中添加特产数据后会显示在这里。',
   ),
   map: MapText(
-    title: '地图上的特产',
+    title: '地区与特产地图',
     counts: (r, p) => '$r个地区 · $p处',
     aria: '济州地区地图。点选地区可查看特产，点选图钉可查看能品尝到的地方。',
     pickRegion: '选择地区',
@@ -765,7 +912,7 @@ final _zh = Messages(
   region: RegionText(
     guide: '指南',
     pickPrompt: '请在地图上点选一个地区。',
-    pickBody: '为您介绍该地区的特产和加工品、济州的历史故事以及对身体有益的成分。彩色图钉是可以亲自品尝和购买的市场、餐厅和咖啡馆。',
+    pickBody: '这里会显示该地区的自然环境与特产。点击特产，可以继续了解人们如何利用它、如今变成了哪些特产。彩色图钉是能亲身认识特产的市场、餐厅、咖啡馆和博物馆。',
     publicData: '公共数据中的这个地区',
     source: '来源：公共数据门户（西归浦市柑橘生产信息 · 济州农产品加工设施现状）',
     summary: (c, n, e) => '$c · 加工品$n种${e ? ' · 有体验' : ''}',
@@ -781,7 +928,7 @@ final _zh = Messages(
   season: SeasonText(
     monthOf: (m) => '$m月的济州',
     title: '正当季',
-    body: '在最美味的时候，从田野和大海直接送到您手中。',
+    body: '本月当季的特产。点击可了解它产自哪里、如何利用。',
     none: '本月还没有当季特产。',
     tag: (r) => '当季 $r',
     nowSr: '（正当季）',
@@ -810,9 +957,9 @@ final _zh = Messages(
   placeKakaoMap: '在Kakao地图中查看',
   allTitle: '全部特产',
   allCount: (n) => '$n种',
-  placesTitle: '能品尝到的地方',
+  placesTitle: '亲身认识的地方',
   placesCount: (n) => '$n处',
-  placesNote: '只挑选了知名的市场、美食街、咖啡馆和博物馆。营业时间和休息日请在前往前确认。',
+  placesNote: '可以亲眼看到、亲口品尝所学特产的知名市场、美食街、咖啡馆和博物馆。营业时间和休息日请在前往前确认。',
   categories: const {
     '과일': '水果', '채소': '蔬菜', '곡물': '谷物', '수산물': '水产', //
     '축산물': '畜产', '임산물': '林产', '차': '茶', '전통 음식': '传统美食',
@@ -854,6 +1001,38 @@ final _zh = Messages(
     checked: (d) => '$d 确认',
     changeNote: '节庆日程和体验每年可能不同。出发前请务必查看官方通知。',
     showOnMap: '在地图上查看',
+  ),
+  learn: LearnText(
+    pathTitle: '学习顺序',
+    steps: const [
+      ('产自哪里？', '产地与当季'),
+      ('为什么在那里？', '当地的风、土壤与海洋'),
+      ('如何利用？', '济州人的饮食与生活'),
+      ('如今变成什么？', '料理与加工特产'),
+    ],
+    mapLead: '地图是查找各地出产什么的学习工具。点击地区可看到当地的自然与特产，再点击特产可了解它的用法和加工特产。',
+    more: '了解更多',
+    whereLabel: '产地',
+    whyNote: (r) => '这是$r整体的自然环境，并不断定只是这种特产的原因。',
+    pending: '信息准备中。',
+    nutrientsMore: '参考：查看所含成分',
+    quizLink: '用测验检验一下',
+    quiz: QuizText(
+      title: '检验所学',
+      body: '用本应用数据制作的小测验。选择答案后，可以马上查看这种特产的讲解。',
+      kinds: const {QuizKind.region: '猜产地', QuizKind.material: '猜原料', QuizKind.season: '猜当季'},
+      ask: (k, s) => switch (k) {
+        QuizKind.region => '“$s”是哪个地区的特产？',
+        QuizKind.material => '“$s”是用什么做的？',
+        QuizKind.season => '$s月当季的特产是哪一个？',
+      },
+      correct: '答对了！',
+      wrong: (a) => '差一点！正确答案：$a',
+      learn: '详细了解这种特产',
+      next: '下一题',
+      score: (c, n) => '$n题中答对$c题',
+      none: '目前数据还不足以出这类题。',
+    ),
   ),
   formatDay: (d) => '${d.month}月${d.day}日 (${_weekZh[d.weekday % 7]})',
 );

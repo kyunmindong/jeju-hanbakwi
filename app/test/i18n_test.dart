@@ -2,9 +2,26 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jeju_hanbakwi/i18n.dart';
 import 'package:jeju_hanbakwi/models/gotgan.dart';
 import 'package:jeju_hanbakwi/photos.dart';
+import 'package:jeju_hanbakwi/quiz.dart';
 
 /// 언어별 문구와 날짜·금액 표기. 웹의 i18n.test.ts 와 같은 결과가 나와야 합니다.
 void main() {
+  test('네 언어 모두 배우는 순서가 같은 네 단계, 퀴즈 종류마다 이름과 문제 글이 있다', () {
+    for (final lang in Lang.values) {
+      final learn = messagesOf(lang).learn;
+      expect(learn.steps.length, 4, reason: lang.code);
+      for (final (title, body) in learn.steps) {
+        expect(title.trim(), isNotEmpty, reason: lang.code);
+        expect(body.trim(), isNotEmpty, reason: lang.code);
+      }
+      for (final kind in QuizKind.values) {
+        expect(learn.quiz.kinds[kind], isNotNull, reason: '${lang.code} $kind');
+        expect(learn.quiz.ask(kind, '3'), isNotEmpty);
+      }
+    }
+    expect(messagesOf(Lang.en).learn.quiz.ask(QuizKind.season, '3'), 'Which specialty is in season in March?');
+  });
+
   test('detectLang: 기기 언어로 고르고, 한·일·중이 아니면 영어', () {
     expect(detectLang(['ja-JP', 'en-US']), Lang.ja);
     expect(detectLang(['zh-Hans-CN']), Lang.zh);

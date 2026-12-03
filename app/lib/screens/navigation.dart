@@ -1,4 +1,4 @@
-// 탭과 화면 사이를 오가는 두 가지 이동. 여러 화면(지도 · 제철 · 모든 특산물 · 만날 곳 · 상세)이 함께 씁니다.
+// 탭과 화면 사이를 오가는 이동. 여러 화면(지도 · 제철 · 모든 특산물 · 만날 곳 · 상세)이 함께 씁니다.
 // Flutter 3.47 부터 material_ui 로 옮기라는 안내가 나오지만, 수업의 이전 Flutter 에서도 돌도록 그대로 씁니다.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
@@ -25,13 +25,16 @@ void showRegionOnMap(BuildContext context, String regionId, String? placeId) {
   _goToMap(context);
 }
 
-void _goToMap(BuildContext context) {
+/// 특산물 상세의 "퀴즈로 확인하기": 첫 탭으로 돌아가 퀴즈가 보이게 화면을 올립니다.
+void showQuiz(BuildContext context) => _goToMap(context, MapScreen.quizKey);
+
+void _goToMap(BuildContext context, [GlobalKey? target]) {
   final scope = AppScope.of(context);
   scope.shell.goTab(ShellController.mapTab);
   Navigator.of(context).popUntil((route) => route.isFirst);
   // 탭이 바뀌어 지도 화면이 그려진 다음에 옮겨야 지도의 자리를 알 수 있습니다.
   WidgetsBinding.instance.addPostFrameCallback((_) {
-    final mapContext = MapScreen.mapKey.currentContext;
+    final mapContext = (target ?? MapScreen.mapKey).currentContext;
     if (mapContext != null && mapContext.mounted) {
       Scrollable.ensureVisible(mapContext, duration: const Duration(milliseconds: 300));
     }
