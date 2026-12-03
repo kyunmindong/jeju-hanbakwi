@@ -84,6 +84,15 @@ String authorName(String author, Lang lang) => _authorNames[author]?[lang] ?? au
 
 /// 괄호 속 풀이를 뺀 짧은 이름. "Omegi-tteok (millet rice cake)" → "Omegi-tteok".
 /// 그림 지도처럼 자리가 좁은 곳에 씁니다. 한국어 이름에는 괄호가 없어 그대로입니다.
+/// 한국어 낱말 뒤 목적격 조사: 받침이 있으면 "을", 없으면 "를". 한글로 끝나지 않으면 "을(를)" (웹의 objectParticle).
+String objectParticle(String word) {
+  final w = word.trim();
+  if (w.isEmpty) return '을(를)';
+  final code = w.codeUnitAt(w.length - 1);
+  if (code < 0xAC00 || code > 0xD7A3) return '을(를)';
+  return (code - 0xAC00) % 28 == 0 ? '를' : '을';
+}
+
 /// 상세 단계 제목을 고르는 묶음: 기르는 것 · 잡는 것 · 가축 · 음식 (웹의 stepGroupOf)
 enum StepGroup { grown, caught, raised, food }
 
@@ -205,7 +214,6 @@ class DetailText {
     required this.nutrients,
     required this.nutrientNote,
     required this.productsTitle,
-    required this.count,
     required this.experience,
     required this.noExperience,
     required this.price,
@@ -215,8 +223,8 @@ class DetailText {
     required this.pinNote,
   });
   final String seasonLegend, history, nutrients, nutrientNote;
-  final String Function(String name) productsTitle;
-  final String Function(int n) count;
+  /// 4단계 첫 줄: "오메기떡을 활용한 특산품 2가지" (조사는 받침에 맞춰 붙입니다)
+  final String Function(String name, int n) productsTitle;
   final String experience, noExperience;
   final String Function(String won) price;
   final String places, noPlaces, viewOnMap, pinNote;
@@ -479,8 +487,7 @@ final _ko = Messages(
     history: '제주의 역사와 함께',
     nutrients: '몸에 좋은 성분',
     nutrientNote: '일반적인 영양 정보이며 치료 효과를 뜻하지 않아요.',
-    productsTitle: (name) => '$name(으)로 만든 특산품',
-    count: (n) => '$n가지',
+    productsTitle: (name, n) => '$name${objectParticle(name)} 활용한 특산품 $n가지',
     experience: '체험',
     noExperience: '이 특산물은 아직 소개할 체험 프로그램이 없어요.',
     price: (won) => '참고 비용 1인 $won',
@@ -644,8 +651,7 @@ final _en = Messages(
     history: "In Jeju's history",
     nutrients: 'Good for you',
     nutrientNote: 'General nutrition information, not a medical claim.',
-    productsTitle: (name) => 'Made from $name',
-    count: (n) => '$n',
+    productsTitle: (name, n) => '$n ${n == 1 ? 'product' : 'products'} made with $name',
     experience: 'Experiences',
     noExperience: 'No experience programs to introduce for this specialty yet.',
     price: (won) => 'About $won per person',
@@ -809,8 +815,7 @@ final _ja = Messages(
     history: '済州の歴史とともに',
     nutrients: '体に良い成分',
     nutrientNote: '一般的な栄養情報で、治療効果を意味するものではありません。',
-    productsTitle: (name) => '$nameで作った加工品',
-    count: (n) => '$n種',
+    productsTitle: (name, n) => '$nameを使った特産品 $n種',
     experience: '体験',
     noExperience: 'この特産品にはまだご紹介できる体験プログラムがありません。',
     price: (won) => '参考料金 1人 $won',
@@ -974,8 +979,7 @@ final _zh = Messages(
     history: '与济州历史同行',
     nutrients: '有益成分',
     nutrientNote: '为一般营养信息，并不代表治疗效果。',
-    productsTitle: (name) => '用$name制作的特产',
-    count: (n) => '$n种',
+    productsTitle: (name, n) => '用$name制作的特产 $n种',
     experience: '体验',
     noExperience: '这种特产暂时还没有可介绍的体验项目。',
     price: (won) => '参考费用 每人 $won',

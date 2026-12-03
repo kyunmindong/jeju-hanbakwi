@@ -145,8 +145,8 @@ class _DetailBody extends StatelessWidget {
           Text(s.history, style: titleStyle(17).copyWith(fontWeight: FontWeight.w400, height: 1.6)),
 
         // ④ 오늘은 무엇이 될까
-        _Step(n: 4, title: steps[3], trailing: d.count(s.products.length)),
-        NoteText(d.productsTitle(shortName(s.name))),
+        _Step(n: 4, title: steps[3]),
+        NoteText(d.productsTitle(shortName(s.name), s.products.length)),
         if (s.products.isEmpty) _Pending(learn.pending),
         for (final p in s.products) ...[
           const SizedBox(height: 16),
@@ -266,12 +266,11 @@ class _DetailBody extends StatelessWidget {
   }
 }
 
-/// 배우는 단계 하나의 머리글: 동그라미 번호 + 질문 제목(+ 오른쪽 작은 글). 앞에 넉넉한 틈을 둡니다.
+/// 배우는 단계 하나의 머리글: 동그라미 번호 + 질문 제목. 앞에 넉넉한 틈을 둡니다.
 class _Step extends StatelessWidget {
-  const _Step({required this.n, required this.title, this.trailing});
+  const _Step({required this.n, required this.title});
   final int n;
   final String title;
-  final String? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -291,7 +290,6 @@ class _Step extends StatelessWidget {
             ),
             const SizedBox(width: 10),
             Expanded(child: Semantics(header: true, child: Text(title, style: titleStyle(20)))),
-            if (trailing != null) Text(trailing!, style: const TextStyle(fontSize: 13, color: AppColors.muted)),
           ],
         ),
       ),

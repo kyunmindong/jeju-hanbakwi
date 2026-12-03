@@ -3,7 +3,7 @@ import en from "./content/en.json";
 import ja from "./content/ja.json";
 import ko from "./content/ko.json";
 import zh from "./content/zh.json";
-import { LANGS, MESSAGES, authorName, detectLang, formatSeasonIn, formatWon, isLang, licenseName, shortName, stepGroupOf } from "./i18n";
+import { LANGS, MESSAGES, authorName, detectLang, formatSeasonIn, formatWon, isLang, licenseName, objectParticle, shortName, stepGroupOf } from "./i18n";
 import { HERO_PHOTO, PRODUCT_PHOTOS, SPECIALTY_PHOTOS } from "./photos";
 import { PLACES } from "./places";
 import { REGIONS } from "./specialties";
@@ -136,5 +136,15 @@ describe("내용 번역 파일", () => {
         expect(titles.every((x) => x.trim().length > 0)).toBe(true);
       }
     }
+  });
+
+  it("특산품 문장: 받침에 맞춰 을/를 — '오메기떡을 활용한 특산품 2가지'", () => {
+    expect(objectParticle("오메기떡")).toBe("을");
+    expect(objectParticle("메밀")).toBe("을");
+    expect(objectParticle("고사리")).toBe("를");
+    expect(objectParticle("Omegi")).toBe("을(를)");
+    expect(MESSAGES.ko.detail.productsTitle("오메기떡", 2)).toBe("오메기떡을 활용한 특산품 2가지");
+    expect(MESSAGES.ko.detail.productsTitle("우뭇가사리", 2)).toBe("우뭇가사리를 활용한 특산품 2가지");
+    expect(MESSAGES.en.detail.productsTitle("Buckwheat", 1)).toBe("1 product made with Buckwheat");
   });
 });

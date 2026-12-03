@@ -40,6 +40,15 @@ void main() {
     }
   });
 
+  test("특산품 문장: 받침에 맞춰 을/를 — '오메기떡을 활용한 특산품 2가지'", () {
+    expect(objectParticle('오메기떡'), '을');
+    expect(objectParticle('고사리'), '를');
+    expect(objectParticle('Omegi'), '을(를)');
+    expect(messagesOf(Lang.ko).detail.productsTitle('오메기떡', 2), '오메기떡을 활용한 특산품 2가지');
+    expect(messagesOf(Lang.ko).detail.productsTitle('우뭇가사리', 2), '우뭇가사리를 활용한 특산품 2가지');
+    expect(messagesOf(Lang.en).detail.productsTitle('Buckwheat', 1), '1 product made with Buckwheat');
+  });
+
   test('detectLang: 기기 언어로 고르고, 한·일·중이 아니면 영어', () {
     expect(detectLang(['ja-JP', 'en-US']), Lang.ja);
     expect(detectLang(['zh-Hans-CN']), Lang.zh);
