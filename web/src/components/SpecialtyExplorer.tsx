@@ -2,9 +2,10 @@
 
 // 지도 · 지역 설명 · 장소 안내 · 특산물 상세 · 제철 · 축제 달력 · 모든 특산물 · 만날 수 있는 곳을 한 화면에 엮습니다.
 // 상태는 hooks/useGuide.ts 가 들고 있고, 여기서는 조각들을 배치만 합니다.
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { AllPlaces } from "./AllPlaces";
 import { AllSpecialties } from "./AllSpecialties";
+import { ChatGuide } from "./ChatGuide";
 import { FestivalCalendar } from "./FestivalCalendar";
 import { JejuMap } from "./JejuMap";
 import { LoadState } from "./LoadState";
@@ -17,7 +18,9 @@ import { SpecialtyDetail } from "./SpecialtyDetail";
 import { chip } from "./ui";
 import { useGuide } from "@/hooks/useGuide";
 import { useLang } from "@/hooks/useLang";
+import type { GuideAction } from "@/lib/chat";
 import { placesFor } from "@/lib/guide";
+import { PLACE_KINDS, type PlaceKind } from "@/lib/places";
 
 export function SpecialtyExplorer() {
   const { lang, t } = useLang();
@@ -26,6 +29,8 @@ export function SpecialtyExplorer() {
   const detailRef = useRef<HTMLDivElement>(null);
   const today = new Date();
   const month = today.getMonth() + 1;
+  // 제철 띠에 보여 줄 달: 처음에는 이번 달, 안내자가 "n월 제철 보기"를 고르면 그 달
+  const [seasonMonth, setSeasonMonth] = useState(month);
 
   // 아래쪽에서 고르면 대상이 화면 밖에 있으므로 그 자리로 옮겨 줍니다.
   function openSpecialty(id: string) {
@@ -39,6 +44,38 @@ export function SpecialtyExplorer() {
   function showEventOnMap(regionId: string, placeId: string | null) {
     guide.showOnMap(regionId, placeId);
     requestAnimationFrame(() => mapRef.current?.scrollIntoView({ block: "start" }));
+  }
+
+  function scrollToId(id: string) {
+    requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: "start" }));
+  }
+
+  // 학습 안내자(챗봇)가 보낸 화면 동작. 답이 올 때는 상태만 바꾸고(scroll=false), 대화 속 버튼을 누르면 그 자리로 옮깁니다.
+  function runGuideAction(a: GuideAction, scroll: boolean) {
+    switch (a.type) {
+      case "select_region":
+        // 다시 눌러도 풀리지 않게 showOnMap 으로 고릅니다(특산물을 함께 열면 아래 open_specialty 가 다시 엽니다).
+        if (guide.region?.id !== a.id || guide.specialty) guide.showOnMap(a.id, null);
+        if (scroll) requestAnimationFrame(() => mapRef.current?.scrollIntoView({ block: "start" }));
+        break;
+      case "open_specialty":
+        if (scroll) openSpecialty(a.id);
+        else guide.selectSpecialty(a.id);
+        break;
+      case "open_place":
+        if (guide.place?.id !== a.id) guide.selectPlace(a.id);
+        if (scroll) requestAnimationFrame(() => mapRef.current?.scrollIntoView({ block: "start" }));
+        break;
+      case "filter_places":
+        guide.setKind(PLACE_KINDS.includes(a.kind as PlaceKind) ? (a.kind as PlaceKind) : null);
+        guide.setCarFreeOnly(a.carFree);
+        if (scroll) scrollToId("places");
+        break;
+      case "show_season":
+        setSeasonMonth(a.month);
+        if (scroll) scrollToId("season");
+        break;
+    }
   }
 
   // 서버에서 데이터를 받기 전·실패·빈 결과일 때는 지도 자리에 안내만 보여 줍니다.
@@ -136,7 +173,7 @@ export function SpecialtyExplorer() {
         <h2 className="font-serif text-3xl">{t.explore.title}</h2>
         <p className="max-w-3xl text-sm leading-relaxed text-muted">{t.explore.body}</p>
       </div>
-      <SeasonBand regions={guide.regions} month={month} onSelectSpecialty={openSpecialty} />
+      <SeasonBand regions={guide.regions} month={seasonMonth} thisMonth={month} onBackToNow={() => setSeasonMonth(month)} onSelectSpecialty={openSpecialty} />
       <FestivalCalendar regions={guide.regions} today={today} onSelectSpecialty={openSpecialty} onShowOnMap={showEventOnMap} />
       <AllPlaces
         places={guide.places}
@@ -148,6 +185,7 @@ export function SpecialtyExplorer() {
         today={today}
         onSelectPlace={showPlaceOnMap}
       />
+      <ChatGuide regions={guide.regions} places={guide.places} month={month} onAction={runGuideAction} />
     </div>
   );
 }
