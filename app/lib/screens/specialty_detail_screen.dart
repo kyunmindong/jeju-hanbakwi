@@ -94,6 +94,8 @@ class _DetailBody extends StatelessWidget {
     final d = t.detail;
     final learn = t.learn;
     final s = specialty;
+    // 단계 제목은 특산물 종류에 맞춰 고릅니다(예: 수산물은 "어디서 잡힐까", 음식은 "어떻게 이 지역 음식이 되었을까").
+    final steps = learn.detailSteps[stepGroupOf(s.category)]!;
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
       children: [
@@ -112,7 +114,7 @@ class _DetailBody extends StatelessWidget {
         Text(s.story, style: const TextStyle(fontSize: 16, height: 1.6)),
 
         // ① 어디서 날까
-        _Step(n: 1, title: learn.steps[0].$1),
+        _Step(n: 1, title: steps[0]),
         NoteText(learn.whereLabel),
         const SizedBox(height: 2),
         Text.rich(TextSpan(children: [
@@ -127,7 +129,7 @@ class _DetailBody extends StatelessWidget {
         SeasonBar(months: s.seasonMonths, month: month, lang: lang),
 
         // ② 왜 거기서 날까: 지역 전체의 자연환경이라는 안내를 함께 둡니다(이 특산물만의 까닭이라 단정하지 않음).
-        _Step(n: 2, title: learn.steps[1].$1),
+        _Step(n: 2, title: steps[1]),
         if (region.environment.isEmpty)
           _Pending(learn.pending)
         else ...[
@@ -136,14 +138,14 @@ class _DetailBody extends StatelessWidget {
         ],
 
         // ③ 어떻게 써 왔을까
-        _Step(n: 3, title: learn.steps[2].$1),
+        _Step(n: 3, title: steps[2]),
         if (s.history.trim().isEmpty)
           _Pending(learn.pending)
         else
           Text(s.history, style: titleStyle(17).copyWith(fontWeight: FontWeight.w400, height: 1.6)),
 
         // ④ 오늘은 무엇이 될까
-        _Step(n: 4, title: learn.steps[3].$1, trailing: d.count(s.products.length)),
+        _Step(n: 4, title: steps[3], trailing: d.count(s.products.length)),
         NoteText(d.productsTitle(shortName(s.name))),
         if (s.products.isEmpty) _Pending(learn.pending),
         for (final p in s.products) ...[

@@ -3,7 +3,7 @@ import en from "./content/en.json";
 import ja from "./content/ja.json";
 import ko from "./content/ko.json";
 import zh from "./content/zh.json";
-import { LANGS, MESSAGES, authorName, detectLang, formatSeasonIn, formatWon, isLang, licenseName, shortName } from "./i18n";
+import { LANGS, MESSAGES, authorName, detectLang, formatSeasonIn, formatWon, isLang, licenseName, shortName, stepGroupOf } from "./i18n";
 import { HERO_PHOTO, PRODUCT_PHOTOS, SPECIALTY_PHOTOS } from "./photos";
 import { PLACES } from "./places";
 import { REGIONS } from "./specialties";
@@ -118,6 +118,23 @@ describe("내용 번역 파일", () => {
       expect(k.name, s.id).toBe(s.name);
       expect(k.story, s.id).toBe(s.story);
       expect(Object.keys(k.products), s.id).toEqual(s.products.map((p) => p.id));
+    }
+  });
+
+  it("상세 단계 제목은 종류에 맞게: 원재료는 자랄까 · 잡힐까, 음식은 '이 지역 음식'과 '상품'", () => {
+    expect(stepGroupOf("과일")).toBe("grown");
+    expect(stepGroupOf("수산물")).toBe("caught");
+    expect(stepGroupOf("축산물")).toBe("raised");
+    expect(stepGroupOf("전통 음식")).toBe("food");
+    const ko = MESSAGES.ko.detail.steps;
+    expect(ko.grown[0]).toBe("어디서 자랄까");
+    expect(ko.caught[0]).toBe("어디서 잡힐까");
+    expect(ko.food[1]).toBe("어떻게 이 지역 음식이 되었을까");
+    expect(ko.food[3]).toBe("어떻게 상품으로 이어졌을까");
+    for (const { code } of LANGS) {
+      for (const titles of Object.values(MESSAGES[code].detail.steps)) {
+        expect(titles.every((x) => x.trim().length > 0)).toBe(true);
+      }
     }
   });
 });

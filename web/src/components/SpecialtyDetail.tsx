@@ -1,7 +1,7 @@
 // 특산물 상세: 사진(맛·느낌) · 소개 다음에 배우는 순서대로 다섯 단계를 보여 줍니다.
 // ① 어디서 날까(지역 · 제철) → ② 왜 거기서 날까(지역의 자연환경) → ③ 어떻게 써 왔을까(제주의 생활과 역사)
 // → ④ 오늘은 무엇이 될까(음식 · 가공 특산품) → ⑤ 더 알아보기(체험 · 직접 만나 보는 곳 · 성분 참고).
-// 단계 제목은 첫 화면의 "이렇게 배워요"와 같은 글(t.path.steps)이라 두 곳이 늘 같습니다.
+// 단계 제목은 첫 화면의 "이렇게 배워요"와 같은 차례이되, 특산물 종류에 맞춰 물음을 바꿉니다(기르는 것 · 잡는 것 · 가축 · 음식).
 // 데이터가 없는 단계는 지어내지 않고 "정보 준비 중"으로 둡니다. 판매 화면이 아니라 주문·담기 기능은 없습니다.
 import { Clock, MapPin, X } from "lucide-react";
 import type { ReactNode } from "react";
@@ -10,7 +10,7 @@ import { EnvironmentList } from "./RegionLife";
 import { PIN } from "./placeStyle";
 import { SeasonBar, SeasonTag } from "./SeasonTag";
 import { SpecialtyPhoto } from "./SpecialtyPhoto";
-import { formatWon, shortName } from "@/lib/i18n";
+import { formatWon, shortName, stepGroupOf } from "@/lib/i18n";
 import type { Place } from "@/lib/places";
 import type { Nutrient, Region, Specialty } from "@/lib/specialties";
 import { useLang } from "@/hooks/useLang";
@@ -65,7 +65,7 @@ function Pending() {
 
 export function SpecialtyDetail({ region, specialty, places, month, onSelectPlace, onClose }: Props) {
   const { lang, t } = useLang();
-  const [where, why, use, today] = t.path.steps.map(([title]) => title);
+  const [where, why, use, today] = t.detail.steps[stepGroupOf(specialty.category)];
   return (
     <article className="space-y-12 border-t border-line pt-10" aria-labelledby="specialty-title">
       <SpecialtyPhoto specialty={specialty} />

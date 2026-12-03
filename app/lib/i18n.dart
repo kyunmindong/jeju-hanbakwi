@@ -84,6 +84,16 @@ String authorName(String author, Lang lang) => _authorNames[author]?[lang] ?? au
 
 /// 괄호 속 풀이를 뺀 짧은 이름. "Omegi-tteok (millet rice cake)" → "Omegi-tteok".
 /// 그림 지도처럼 자리가 좁은 곳에 씁니다. 한국어 이름에는 괄호가 없어 그대로입니다.
+/// 상세 단계 제목을 고르는 묶음: 기르는 것 · 잡는 것 · 가축 · 음식 (웹의 stepGroupOf)
+enum StepGroup { grown, caught, raised, food }
+
+StepGroup stepGroupOf(String category) => switch (category) {
+      '수산물' => StepGroup.caught,
+      '축산물' => StepGroup.raised,
+      '전통 음식' => StepGroup.food,
+      _ => StepGroup.grown,
+    };
+
 String shortName(String name) {
   final short = name.replaceAll(RegExp(r'\s*[（(][^)）]*[)）]'), '').trim();
   return short.isEmpty ? name : short;
@@ -289,6 +299,7 @@ class LearnText {
     required this.pending,
     required this.nutrientsMore,
     required this.quizLink,
+    required this.detailSteps,
     required this.quiz,
   });
   final String pathTitle;
@@ -297,6 +308,9 @@ class LearnText {
   final String more, whereLabel;
   final String Function(String region) whyNote; // 자연환경은 지역 전체의 것이라는 안내
   final String pending, nutrientsMore, quizLink;
+
+  /// 상세 다섯 단계 중 ①~④ 제목. 원재료(기르는 것 · 잡는 것 · 가축)와 음식마다 자연스러운 물음이 달라요(웹의 detail.steps).
+  final Map<StepGroup, List<String>> detailSteps;
   final QuizText quiz;
 }
 
@@ -540,6 +554,12 @@ final _ko = Messages(
     pending: '정보 준비 중이에요.',
     nutrientsMore: '참고: 들어 있는 성분 보기',
     quizLink: '퀴즈로 확인하기',
+    detailSteps: {
+      StepGroup.grown: ['어디서 자랄까', '왜 거기서 잘 자랄까', '어떻게 써 왔을까', '오늘은 무엇이 될까'],
+      StepGroup.caught: ['어디서 잡힐까', '왜 거기서 잘 잡힐까', '어떻게 먹어 왔을까', '오늘은 무엇이 될까'],
+      StepGroup.raised: ['어디서 기를까', '어떻게 이 지역 특산물이 되었을까', '어떻게 먹어 왔을까', '오늘은 무엇이 될까'],
+      StepGroup.food: ['어느 지역 음식일까', '어떻게 이 지역 음식이 되었을까', '어떻게 먹어 왔을까', '어떻게 상품으로 이어졌을까'],
+    },
     quiz: QuizText(
       title: '배운 것 확인하기',
       body: '이 앱의 데이터로 만든 짧은 퀴즈예요. 답을 고르면 바로 그 특산물의 설명으로 갈 수 있어요.',
@@ -699,6 +719,12 @@ final _en = Messages(
     pending: 'Information coming soon.',
     nutrientsMore: 'For reference: what it contains',
     quizLink: 'Check yourself with a quiz',
+    detailSteps: {
+      StepGroup.grown: ['Where does it grow?', 'Why does it grow well there?', 'How was it used?', 'What is it today?'],
+      StepGroup.caught: ['Where is it caught?', 'Why is it caught there?', 'How was it eaten?', 'What is it today?'],
+      StepGroup.raised: ['Where is it raised?', 'How did it become a local specialty?', 'How was it eaten?', 'What is it today?'],
+      StepGroup.food: ['Which region is it from?', 'How did it become a local dish?', 'How was it eaten?', 'How did it become a product?'],
+    },
     quiz: QuizText(
       title: 'Check what you learned',
       body: 'A short quiz built from the data in this app. Pick an answer and you can jump straight to the explanation.',
@@ -858,6 +884,12 @@ final _ja = Messages(
     pending: '情報は準備中です。',
     nutrientsMore: '参考：含まれる成分を見る',
     quizLink: 'クイズで確かめる',
+    detailSteps: {
+      StepGroup.grown: ['どこで育つ？', 'なぜそこでよく育つ？', 'どう使ってきた？', '今は何になる？'],
+      StepGroup.caught: ['どこで獲れる？', 'なぜそこでよく獲れる？', 'どう食べてきた？', '今は何になる？'],
+      StepGroup.raised: ['どこで育てる？', 'どうしてこの地域の特産になった？', 'どう食べてきた？', '今は何になる？'],
+      StepGroup.food: ['どこの料理？', 'どうしてこの地域の料理になった？', 'どう食べてきた？', 'どう商品につながった？'],
+    },
     quiz: QuizText(
       title: '学んだことを確かめる',
       body: 'このアプリのデータで作った短いクイズです。答えを選ぶと、すぐにその特産品の説明へ進めます。',
@@ -1017,6 +1049,12 @@ final _zh = Messages(
     pending: '信息准备中。',
     nutrientsMore: '参考：查看所含成分',
     quizLink: '用测验检验一下',
+    detailSteps: {
+      StepGroup.grown: ['在哪里生长？', '为什么在那里长得好？', '如何利用？', '如今变成什么？'],
+      StepGroup.caught: ['在哪里捕获？', '为什么在那里捕得多？', '过去怎么吃？', '如今变成什么？'],
+      StepGroup.raised: ['在哪里饲养？', '怎样成为当地特产？', '过去怎么吃？', '如今变成什么？'],
+      StepGroup.food: ['是哪里的料理？', '怎样成为当地料理？', '过去怎么吃？', '怎样变成商品？'],
+    },
     quiz: QuizText(
       title: '检验所学',
       body: '用本应用数据制作的小测验。选择答案后，可以马上查看这种特产的讲解。',
