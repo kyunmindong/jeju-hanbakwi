@@ -12,7 +12,7 @@ import { JejuMap } from "./JejuMap";
 import { LoadState } from "./LoadState";
 import { MapLegend } from "./MapLegend";
 import { PlaceCard } from "./PlaceCard";
-import { Quiz } from "./Quiz";
+import { DeckQuiz } from "./DeckQuiz";
 import { RegionPanel } from "./RegionPanel";
 import { SeasonBand } from "./SeasonBand";
 import { SpecialtyDetail } from "./SpecialtyDetail";
@@ -198,7 +198,7 @@ export function SpecialtyExplorer() {
         </div>
       )}
 
-      {tab === "quiz" && <Quiz regions={guide.regions} onSelectSpecialty={openSpecialty} />}
+      {tab === "quiz" && <DeckQuiz regions={guide.regions} onSelectSpecialty={openSpecialty} />}
 
       <ChatGuide regions={guide.regions} places={guide.places} month={month} onAction={runGuideAction} />
     </div>

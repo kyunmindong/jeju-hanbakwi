@@ -166,3 +166,56 @@ export function nextRound(order: string[], pos: number): { ids: string[]; pos: n
   const ids = order.slice(pos, pos + PER_ROUND);
   return { ids, pos: pos + ids.length };
 }
+
+// ── 한 판씩 풀기(퀴즈 탭 화면이 쓰는 상태). 화면은 이 함수들로만 상태를 바꿉니다.
+export type Pick = { id: string; right: boolean };
+export type DeckState = {
+  seed: number;
+  order: string[];
+  /** 덱에서 다음에 꺼낼 자리 */
+  pos: number;
+  /** 이번 판 문제 id */
+  round: string[];
+  /** 이번 판에서 지금 풀고 있는 문제 차례 */
+  index: number;
+  /** 지금 문제에서 고른 보기 차례(언어를 바꿔도 같은 자리), 아직이면 null */
+  chosen: number | null;
+  /** 이번 판에서 푼 문제 */
+  picks: Pick[];
+  /** 덱 전체에서 맞힌 수 · 푼 수 */
+  correct: number;
+  total: number;
+};
+export type DeckPhase = "question" | "result" | "done";
+
+export function startDeck(ids: string[], seed: number): DeckState {
+  const order = shuffleDeck(ids, seed);
+  const { ids: round, pos } = nextRound(order, 0);
+  return { seed, order, pos, round, index: 0, chosen: null, picks: [], correct: 0, total: 0 };
+}
+
+/** 문제 · 판 결과 · 덱 끝 중 어디인지. 판 결과에서 덱이 끝났으면 "done"(점수와 다시 풀기 안내). */
+export function deckPhase(s: DeckState): DeckPhase {
+  if (s.round.length > 0 && s.index < s.round.length) return "question";
+  return s.pos >= s.order.length ? "done" : "result";
+}
+
+/** 보기 고르기(한 문제에 한 번만). */
+export function choose(s: DeckState, option: number, right: boolean): DeckState {
+  if (s.chosen !== null || deckPhase(s) !== "question") return s;
+  const id = s.round[s.index];
+  return { ...s, chosen: option, picks: [...s.picks, { id, right }], correct: s.correct + (right ? 1 : 0), total: s.total + 1 };
+}
+
+/** 다음 문제로(마지막 문제였으면 판 결과로). */
+export function advance(s: DeckState): DeckState {
+  if (s.chosen === null) return s;
+  return { ...s, index: s.index + 1, chosen: null };
+}
+
+/** 다음 판(3문제). 덱이 끝났으면 그대로. */
+export function playNextRound(s: DeckState): DeckState {
+  const { ids, pos } = nextRound(s.order, s.pos);
+  if (ids.length === 0) return s;
+  return { ...s, round: ids, pos, index: 0, chosen: null, picks: [] };
+}
