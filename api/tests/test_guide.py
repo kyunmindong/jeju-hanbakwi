@@ -84,6 +84,52 @@ def test_filter_season_quiz_actions_are_checked(client):
     ]
 
 
+def test_car_free_words_force_car_free(client):
+    use(FakeLLM({"reply": "시장이에요.", "level": "easy", "actions": [{"type": "filter_places", "kind": "시장", "car_free": False}]}))
+    assert ask(client, "차 없이 갈 수 있는 시장만 보여줘").json()["actions"] == [{"type": "filter_places", "kind": "시장", "car_free": True}]
+    assert ask(client, "시장 보여줘").json()["actions"] == [{"type": "filter_places", "kind": "시장", "car_free": False}]
+    assert guide.asks_car_free("Markets I can reach WITHOUT A CAR")
+
+
+def test_no_new_quiz_while_solving(client):
+    quiz = {"question": "q", "options": ["흙", "물"], "answer": "흙", "explain": "e", "specialty_id": "omegi", "chosen": None}
+    use(FakeLLM({"reply": "힌트예요.", "level": "easy", "actions": [{"type": "start_quiz", "specialty_id": "omegi"}, {"type": "open_specialty", "id": "omegi"}]}))
+    assert ask(client, "힌트 줘", quiz=quiz).json()["actions"] == [{"type": "open_specialty", "id": "omegi"}]
+    assert ask(client, "다른 문제 내줘", quiz={**quiz, "chosen": "물"}).json()["actions"][0]["type"] == "start_quiz"
+
+
+def test_quiz_reply_is_fixed_so_model_cannot_write_its_own_question(client):
+    use(FakeLLM({"reply": "문제: 당근은 어디서 자랄까요? 1. 흙 2. 물", "level": "easy", "actions": [{"type": "start_quiz", "specialty_id": "omegi"}]}))
+    assert ask(client, "퀴즈 내줘").json()["reply"] == guide.QUIZ_INTRO["ko"]
+
+
+def test_visit_note_is_added_when_places_are_shown(client):
+    use(FakeLLM({"reply": "시장이에요.", "level": "easy", "actions": [{"type": "filter_places", "kind": "시장"}]}))
+    assert ask(client, "시장 보여줘").json()["reply"] == "시장이에요.\n" + guide.VISIT_NOTE["ko"]
+    use(FakeLLM({"reply": "시장이에요. 영업 시간과 일정은 방문 전에 꼭 확인하세요.", "level": "easy", "actions": [{"type": "filter_places", "kind": "시장"}]}))
+    assert ask(client, "시장 보여줘").json()["reply"].count("방문 전") == 1  # 조금 다르게 써도 두 번 붙이지 않음
+    use(FakeLLM({"reply": "구좌예요.", "level": "easy", "actions": [{"type": "select_region", "id": "jeju-city"}]}))
+    assert ask(client).json()["reply"] == "구좌예요."
+
+
+def test_specialties_named_in_reply_become_buttons_when_no_actions(client):
+    use(FakeLLM({"reply": "고사리와 오메기떡이 있어요.", "level": "easy", "actions": []}))
+    assert ask(client).json()["actions"] == [{"type": "open_specialty", "id": "bracken"}, {"type": "open_specialty", "id": "omegi"}]
+    use(FakeLLM({"reply": "주식은 몰라요.", "level": "easy", "actions": []}))
+    assert ask(client).json()["actions"] == []
+
+
+def test_hint_never_reveals_answer_before_choosing(client):
+    quiz = {"question": "q", "options": ["햇볕과 기온", "물", "땅의 생김새", "흙"], "answer": "흙", "explain": "e", "specialty_id": "omegi", "chosen": None}
+    use(FakeLLM({"reply": "검은 흙에서 자라요.", "level": "easy", "actions": []}))
+    reply = ask(client, "힌트 줘", quiz=quiz).json()["reply"]
+    assert "흙" not in reply and "햇볕과 기온" in reply
+    use(FakeLLM({"reply": "물이 잘 빠지는 곳이에요.", "level": "easy", "actions": []}))
+    assert ask(client, "힌트 줘", quiz=quiz).json()["reply"] == "물이 잘 빠지는 곳이에요."  # 정답이 없으면 그대로
+    use(FakeLLM({"reply": "흙이 정답이에요.", "level": "easy", "actions": []}))
+    assert ask(client, "왜?", quiz={**quiz, "chosen": "물"}).json()["reply"] == "흙이 정답이에요."  # 고른 뒤에는 그대로
+
+
 def test_at_most_four_actions(client):
     use(FakeLLM({"reply": "여러 달", "level": "easy", "actions": [{"type": "show_season", "month": m} for m in range(1, 8)]}))
     assert len(ask(client).json()["actions"]) == guide.MAX_ACTIONS
@@ -205,9 +251,43 @@ def test_gemini_client_reads_json_and_reports_errors(monkeypatch):
         GeminiClient("k", "m").generate_json("s", [], {})
 
 
+def test_thinking_config_by_model_family():
+    assert gemini.thinking_config("gemini-2.5-flash") == {"thinkingBudget": 0}
+    assert gemini.thinking_config("gemini-3.5-flash-lite") == {"thinkingLevel": "minimal"}
+    assert gemini.thinking_config("gemini-3-flash-preview") == {"thinkingLevel": "minimal"}
+
+
+def test_gemini_error_reason_is_kept_without_body(monkeypatch):
+    monkeypatch.setattr(gemini.httpx, "post", lambda *a, **k: httpx.Response(429, json={"error": {"status": "RESOURCE_EXHAUSTED", "message": "비밀 내용"}}))
+    with pytest.raises(LLMError) as e:
+        GeminiClient("k", "m").generate_json("s", [], {})
+    assert str(e.value) == "Gemini 응답 429 RESOURCE_EXHAUSTED"
+
+
 def test_get_llm_without_key_is_none(monkeypatch):
     from config import settings
     monkeypatch.setattr(settings, "gemini_api_key", "")
     assert get_llm() is None
     monkeypatch.setattr(settings, "gemini_api_key", "abc")
     assert isinstance(get_llm(), GeminiClient)
+
+
+def test_reply_list_lines_are_split_and_visit_note_follows_language(client):
+    assert guide.tidy_reply("살펴보세요.- 전복이 있어요.- 방어도 있어요.") == "살펴보세요.\n- 전복이 있어요.\n- 방어도 있어요."
+    assert guide.tidy_reply("Turban - shell\n- ok") == "Turban - shell\n- ok"  # 문장 끝이 아니면 그대로
+    llm = use(FakeLLM())
+    client.post("/guide/chat", params={"lang": "en"}, json={"messages": [{"role": "user", "text": "hi"}]})
+    assert guide.VISIT_NOTE["en"] in llm.calls[0]["system"]
+    assert guide.VISIT_NOTE["ko"] not in llm.calls[0]["system"]
+
+
+def test_knowledge_lists_specialties_by_season():
+    regions = [{"id": "r", "name": "R", "specialties": [
+        {"id": "carrot", "name": "당근", "category": "채소", "season_months": [12, 1, 2, 3]},
+        {"id": "garlic", "name": "마늘", "category": "채소", "season_months": [5, 6]},
+    ]}]
+    text = guide.knowledge(regions, [])
+    winter = next(line for line in text.splitlines() if line.startswith("- 겨울"))
+    assert "당근(채소)" in winter and "마늘" not in winter
+    spring = next(line for line in text.splitlines() if line.startswith("- 봄"))
+    assert "당근" in spring and "마늘" in spring

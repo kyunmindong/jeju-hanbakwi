@@ -36,7 +36,8 @@ class Settings:
 
     # Gemini (특산물 학습 안내자 챗봇). 키가 비어 있으면 /guide/chat 은 503 으로 "준비 전"이라고 답합니다.
     gemini_api_key = _key("GEMINI_API_KEY")
-    gemini_model = _env("GEMINI_MODEL") or "gemini-2.5-flash"  # .env 에 빈 줄로 있어도 기본값
+    # .env 에 빈 줄로 있어도 기본값. 2.5-flash 는 새 사용자에게 막혀(404) 3.5-flash-lite 로 (2026-12-03 실측: 17문항 17/18 · 약 3.4초)
+    gemini_model = _env("GEMINI_MODEL") or "gemini-3.5-flash-lite"
 
 
 settings = Settings()
