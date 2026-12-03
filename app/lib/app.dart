@@ -8,14 +8,18 @@ import 'brand.dart';
 import 'controllers/chat_controller.dart';
 import 'controllers/events_controller.dart';
 import 'controllers/guide_controller.dart';
+import 'guide_access.dart';
 import 'i18n.dart';
 import 'screens/home_shell.dart';
 import 'theme.dart';
 
 /// 앱의 뿌리. api 를 밖에서 받으므로 테스트에서 가짜 서버를 넣을 수 있습니다.
 class JejuApp extends StatefulWidget {
-  const JejuApp({super.key, required this.api, this.lang = Lang.ko});
+  const JejuApp({super.key, required this.api, this.lang = Lang.ko, this.access});
   final ApiClient api;
+
+  /// 기기 번호 · 본인 키를 저장하는 곳(main.dart 가 휴대폰 저장소로 만듦). 없으면 앱을 연 동안만 기억.
+  final GuideAccess? access;
 
   /// 처음 보여 줄 언어(기기 언어로 고름, main.dart).
   final Lang lang;
@@ -28,7 +32,7 @@ class _JejuAppState extends State<JejuApp> {
   late final ShellController _shell = ShellController();
   late final GuideController _guide = GuideController(api: widget.api, lang: widget.lang)..load();
   late final EventsController _events = EventsController(api: widget.api, lang: widget.lang)..load();
-  late final ChatController _chat = ChatController(api: widget.api, guide: _guide);
+  late final ChatController _chat = ChatController(api: widget.api, guide: _guide, access: widget.access);
 
   @override
   void initState() {

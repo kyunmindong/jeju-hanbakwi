@@ -18,6 +18,18 @@ class ChatApi extends FakeApi {
   final List<Map<String, Object?>> requests = [];
   Completer<void>? holdChat;
 
+  /// 오늘 남은 무료 횟수(null 이면 서버에 닿지 못함)
+  int? usageLeft = 3;
+  final List<String> usageCalls = [];
+
+  @override
+  Future<int> getGuideUsageLeft(String deviceId) async {
+    usageCalls.add(deviceId);
+    final left = usageLeft;
+    if (left == null) throw const ApiException('꺼짐');
+    return left;
+  }
+
   @override
   Future<Reply> postGuideChat({
     required List<Map<String, String>> messages,
@@ -25,8 +37,10 @@ class ChatApi extends FakeApi {
     required int month,
     Map<String, Object?>? quiz,
     Lang lang = Lang.ko,
+    String? deviceId,
+    String? userKey,
   }) async {
-    requests.add({'messages': messages, 'level': level, 'month': month, 'quiz': quiz, 'lang': lang});
+    requests.add({'messages': messages, 'level': level, 'month': month, 'quiz': quiz, 'lang': lang, 'deviceId': deviceId, 'userKey': userKey});
     final wait = holdChat;
     if (wait != null) await wait.future;
     final r = replies.removeAt(0);
@@ -134,5 +148,60 @@ void main() {
     final (chat, _, api) = await setup();
     await chat.send('   ');
     expect(api.requests, isEmpty);
+  });
+
+  test('기기 번호를 늘 보내고, 답을 받으면 남은 무료가 1 줄며, 다 쓰면(402) 키 넣기 안내와 0번', () async {
+    final (chat, _, api) = await setup();
+    await chat.refreshUsage();
+    expect(chat.freeLeft, 3);
+    api.replies.add(answer('네'));
+    await chat.send('안녕');
+    expect(chat.freeLeft, 2);
+    expect(api.requests.last['deviceId'], chat.access.deviceId());
+    expect(api.requests.last['userKey'], isNull);
+
+    api.replies.add(const ApiException('다 씀', statusCode: 402));
+    await chat.send('또');
+    expect(chat.error, ChatErrorKind.needKey);
+    expect(chat.freeLeft, 0);
+  });
+
+  test('키를 넣으면 못 받은 질문을 그 키로 바로 다시 묻고, 무료 횟수는 줄지 않음', () async {
+    final (chat, _, api) = await setup();
+    await chat.refreshUsage();
+    api.replies.add(const ApiException('다 씀', statusCode: 402));
+    await chat.send('겨울 채소');
+    expect(await chat.saveKey('짧음'), isFalse);
+    expect(api.requests, hasLength(1)); // 틀린 모양이면 다시 묻지 않음
+    api.replies.add(answer('월동무예요'));
+    expect(await chat.saveKey('AIzaTEST_user_key_0123456789abcdefghijk'), isTrue);
+    expect(api.requests.last['userKey'], 'AIzaTEST_user_key_0123456789abcdefghijk');
+    expect((chat.messages.last as GuideMessage).text, '월동무예요');
+    expect(chat.error, isNull);
+    expect(chat.freeLeft, 0);
+  });
+
+  test('본인 키로 물을 때 400 은 틀린 키, 429 는 키 한도. 키를 지우면 그 안내는 거둠', () async {
+    final (chat, _, api) = await setup();
+    await chat.saveKey('AIzaTEST_user_key_0123456789abcdefghijk');
+    api.replies.add(const ApiException('틀림', statusCode: 400));
+    await chat.send('안녕');
+    expect(chat.error, ChatErrorKind.badKey);
+    api.replies.add(const ApiException('한도', statusCode: 429));
+    await chat.retry();
+    expect(chat.error, ChatErrorKind.keyLimited);
+    await chat.clearKey();
+    expect(chat.userKey, isNull);
+    expect(chat.error, isNull);
+  });
+
+  test('남은 횟수를 못 받으면 모르는 채로(null) 두고 대화는 그대로', () async {
+    final (chat, _, api) = await setup();
+    api.usageLeft = null;
+    await chat.refreshUsage();
+    expect(chat.freeLeft, isNull);
+    api.replies.add(answer('네'));
+    await chat.send('안녕');
+    expect(chat.freeLeft, isNull);
   });
 }

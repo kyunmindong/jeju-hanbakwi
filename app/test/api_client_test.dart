@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:jeju_hanbakwi/api/api_client.dart';
+import 'package:jeju_hanbakwi/chat.dart';
 import 'package:jeju_hanbakwi/i18n.dart';
 
 import 'support.dart';
@@ -68,5 +69,25 @@ void main() {
   test('JSON 이 아닌 응답도 ApiException 으로', () async {
     final api = ApiClient(baseUrl: 'http://api', client: MockClient((_) async => http.Response('<html>', 200)));
     await expectLater(api.getPlaces(), throwsA(isA<ApiException>()));
+  });
+
+  test('postGuideChat · getGuideUsageLeft: 기기 번호를 머리글로, 본인 키는 있을 때만 머리글로(본문에는 넣지 않음)', () async {
+    final seen = <http.Request>[];
+    final api = ApiClient(
+      baseUrl: 'http://api',
+      client: MockClient((req) async {
+        seen.add(req);
+        if (req.url.path == '/guide/usage') return jsonResponse({'limit': 3, 'used': 1, 'left': 9});
+        return jsonResponse({'reply': '네', 'level': 'easy', 'actions': []});
+      }),
+    );
+    await api.postGuideChat(messages: const [], level: ChatLevel.easy, month: 1, deviceId: 'dev-1');
+    expect(seen[0].headers['X-Device-Id'], 'dev-1');
+    expect(seen[0].headers.containsKey('X-Gemini-Key'), isFalse);
+    await api.postGuideChat(messages: const [], level: ChatLevel.easy, month: 1, deviceId: 'dev-1', userKey: 'MY_KEY_0123456789abcdef');
+    expect(seen[1].headers['X-Gemini-Key'], 'MY_KEY_0123456789abcdef');
+    expect(seen[1].body, isNot(contains('MY_KEY')));
+    expect(await api.getGuideUsageLeft('dev-1'), 3); // 이상한 값은 한도 안으로
+    expect(seen[2].headers['X-Device-Id'], 'dev-1');
   });
 }

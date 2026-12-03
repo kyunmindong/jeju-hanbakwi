@@ -2,9 +2,11 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'api/api_client.dart';
 import 'app.dart';
+import 'guide_access.dart';
 import 'i18n.dart';
 
 Future<void> main() async {
@@ -18,7 +20,15 @@ Future<void> main() async {
   final locales = WidgetsBinding.instance.platformDispatcher.locales;
   final lang = detectLang([for (final l in locales) l.toLanguageTag()]);
 
-  runApp(JejuApp(api: ApiClient(), lang: lang));
+  // 학습 안내자의 기기 번호 · 본인 키는 이 휴대폰에만 저장합니다. 저장소를 못 열면 앱을 연 동안만 기억합니다.
+  GuideAccess access;
+  try {
+    access = GuideAccess(PrefsStore(await SharedPreferences.getInstance()));
+  } catch (_) {
+    access = GuideAccess();
+  }
+
+  runApp(JejuApp(api: ApiClient(), lang: lang, access: access));
 }
 
 Future<void> _loadFonts() async {
