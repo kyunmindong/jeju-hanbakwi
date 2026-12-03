@@ -154,6 +154,19 @@ describe("regionFacts (공공데이터)", () => {
     expect(facts.map((f) => f.value)).toEqual(["127,474톤", "14곳"]);
     expect(facts[0].label).toBe("2022년 감귤 생산량");
   });
+  it("숫자마다 자기 기준 · 단위 · 출처만 붙는다 (가공시설 숫자에 감귤 자료를 섞지 않음)", () => {
+    const [tons, fac] = regionFacts("namwon", citrus, 2022, { namwon: 14 });
+    expect(tons.source).toContain("기준 연도 2022년");
+    expect(tons.source).toContain("단위 톤");
+    expect(tons.source).toContain("서귀포시 감귤 생산 정보");
+    expect(fac.source).toContain("기준일 2022-11-03");
+    expect(fac.source).toContain("단위 곳");
+    expect(fac.source).toContain("농산물가공시설 현황");
+    expect(fac.source).not.toContain("감귤");
+    // 제주시내처럼 감귤 자료가 없는 곳은 가공시설 숫자와 그 출처만
+    const city = regionFacts("jeju-city", citrus, 2022, { "jeju-city": 64 });
+    expect(city.map((f) => f.source).join(" ")).not.toContain("감귤");
+  });
   it("자료에 없는 지역은 빈 목록", () => {
     expect(regionFacts("halla", citrus, 2022, {})).toEqual([]);
   });

@@ -84,7 +84,8 @@ export function placesOfKind(places: Place[], kind: PlaceKind | null): Place[] {
 
 // ── 공공데이터로 본 지역 ──
 
-export type RegionFact = { label: string; value: string; note?: string };
+/** source: 그 숫자 하나의 기준(연도 · 날짜) · 단위 · 출처. 여러 자료를 한 줄에 몰아 적지 않고 숫자 옆에 둡니다. */
+export type RegionFact = { label: string; value: string; note?: string; source: string };
 
 /** 지역 id 로 공공데이터 숫자를 "라벨 · 값" 줄로 바꿉니다. 자료에 없는 지역은 빈 목록. */
 export function regionFacts(
@@ -97,9 +98,9 @@ export function regionFacts(
   const facts: RegionFact[] = [];
   const c = citrus[regionId];
   if (c) {
-    facts.push({ label: t.citrusLabel(citrusYear), value: t.tons(c.tons), note: t.citrusNote });
+    facts.push({ label: t.citrusLabel(citrusYear), value: t.tons(c.tons), note: t.citrusNote, source: t.citrusSource(citrusYear) });
   }
   const f = facilities[regionId];
-  if (f) facts.push({ label: t.facilitiesLabel, value: t.facilitiesValue(f), note: t.facilitiesNote });
+  if (f) facts.push({ label: t.facilitiesLabel, value: t.facilitiesValue(f), note: t.facilitiesNote, source: t.facilitiesSource });
   return facts;
 }

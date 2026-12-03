@@ -286,23 +286,21 @@ class RegionPanel extends StatelessWidget {
               children: [
                 Text(t.region.publicData, style: eyebrow),
                 const SizedBox(height: 8),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    for (final f in facts)
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(f.label, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
-                            Text(f.value, style: titleStyle(22)),
-                            if (f.note != null) NoteText(f.note!),
-                          ],
-                        ),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 8),
+                // 숫자마다 기준 · 단위 · 출처가 길게 붙으므로 위아래로 쌓습니다.
+                for (final f in facts)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(f.label, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                        Text(f.value, style: titleStyle(22)),
+                        if (f.note != null) NoteText(f.note!),
+                        const SizedBox(height: 2),
+                        NoteText(f.source),
+                      ],
+                    ),
+                  ),
                 NoteText(t.region.source),
               ],
             ),

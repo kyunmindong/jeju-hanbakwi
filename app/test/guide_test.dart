@@ -46,6 +46,16 @@ void main() {
     expect(regionFacts(regions[2], messagesOf(Lang.ko).facts), isEmpty);
   });
 
+  test('regionFacts: 숫자마다 자기 기준 · 단위 · 출처만 (가공시설에 감귤 자료를 섞지 않음)', () {
+    final ko = regionFacts(regions[1], messagesOf(Lang.ko).facts);
+    expect(ko.first.source, contains('기준 연도 2022년'));
+    expect(ko.first.source, contains('서귀포시 감귤 생산 정보'));
+    expect(ko.last.source, contains('기준일 2022-11-03'));
+    expect(ko.last.source, isNot(contains('감귤')));
+    final city = regionFacts(regions[0], messagesOf(Lang.ko).facts);
+    expect(city.single.source, contains('농산물가공시설 현황'));
+  });
+
   test('specialtyName: 모르는 id 는 그대로', () {
     expect(specialtyName(regions, 'omegi'), '오메기떡');
     expect(specialtyName(regions, 'nope'), 'nope');

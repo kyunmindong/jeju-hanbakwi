@@ -175,6 +175,8 @@ class FactsText {
     required this.facilitiesLabel,
     required this.facilitiesValue,
     required this.facilitiesNote,
+    required this.citrusSource,
+    required this.facilitiesSource,
   });
   final String Function(int year) citrusLabel;
   final String Function(int n) tons;
@@ -182,6 +184,10 @@ class FactsText {
   final String facilitiesLabel;
   final String Function(int n) facilitiesValue;
   final String facilitiesNote;
+
+  /// 숫자마다 붙는 기준(연도 · 날짜) · 단위 · 출처 (웹의 facts.citrusSource · facilitiesSource)
+  final String Function(int year) citrusSource;
+  final String facilitiesSource;
 }
 
 class SeasonText {
@@ -459,16 +465,18 @@ final _ko = Messages(
     pickPrompt: '지도에서 지역을 눌러 보세요.',
     pickBody: '그 지역의 자연환경과 특산물이 나와요. 특산물을 누르면 사람들이 어떻게 써 왔는지, 오늘 어떤 특산품이 되었는지 이어서 볼 수 있어요. 색깔 핀은 특산물을 직접 만나 보는 시장 · 식당 · 카페 · 박물관이에요.',
     publicData: '공공데이터로 본 이 지역',
-    source: '출처: 공공데이터포털(서귀포시 감귤 생산 정보 · 제주 농산물가공시설 현황)',
+    source: '공공데이터포털(data.go.kr) 자료예요. 숫자마다 기준 · 단위 · 출처를 따로 적었어요. 서귀포시 감귤 자료에는 제주시 지역이 들어 있지 않아요.',
     summary: (c, n, e) => '$c · 특산품 $n가지${e ? ' · 체험 있음' : ''}',
   ),
   facts: FactsText(
     citrusLabel: (y) => '$y년 감귤 생산량',
     tons: (n) => '${groupDigits(n)}톤',
     citrusNote: '온주밀감·만감류 등 모두 더한 값',
-    facilitiesLabel: '농산물 가공시설',
+    facilitiesLabel: '농산물 가공시설 수',
     facilitiesValue: (n) => '$n곳',
-    facilitiesNote: '특산물을 특산품으로 만드는 곳',
+    facilitiesNote: '이 구역 읍·면·동 주소로 센 시설 수',
+    citrusSource: (y) => '기준 연도 $y년 · 단위 톤 · 출처: 서귀포시 감귤 생산 정보 (공공데이터포털, 2024-05-13 기준 자료)',
+    facilitiesSource: '기준일 2022-11-03 · 단위 곳 · 출처: 제주 권역별 농산물가공시설 현황 (공공데이터포털)',
   ),
   season: SeasonText(
     monthOf: (m) => '$m월의 제주',
@@ -623,16 +631,18 @@ final _en = Messages(
     pickPrompt: 'Tap a region on the map.',
     pickBody: "You'll see the region's natural setting and its specialties. Tap a specialty to see how people have used it and what products it has become. Colored pins are markets, restaurants, cafés and museums where you can meet it in person.",
     publicData: 'This region in public data',
-    source: 'Source: Public Data Portal (Seogwipo tangerine production · Jeju agricultural processing facilities)',
+    source: 'From the Public Data Portal (data.go.kr). Each number shows its date, unit and source. The Seogwipo tangerine data does not cover Jeju City areas.',
     summary: (c, n, e) => '$c · $n product${n == 1 ? '' : 's'}${e ? ' · experience' : ''}',
   ),
   facts: FactsText(
     citrusLabel: (y) => 'Tangerine harvest $y',
     tons: (n) => '${groupDigits(n)} t',
     citrusNote: 'All citrus incl. satsumas and hybrids',
-    facilitiesLabel: 'Food processing facilities',
+    facilitiesLabel: 'Agricultural processing facilities',
     facilitiesValue: (n) => '$n',
-    facilitiesNote: 'Where specialties become products',
+    facilitiesNote: 'Facilities counted by address in this area',
+    citrusSource: (y) => 'Year $y · unit: tonnes · Source: Seogwipo tangerine production data (Public Data Portal, data as of 2024-05-13)',
+    facilitiesSource: 'As of 2022-11-03 · unit: facilities · Source: Jeju agricultural processing facilities by area (Public Data Portal)',
   ),
   season: SeasonText(
     monthOf: (m) => 'Jeju in ${_enMonths[m - 1]}',
@@ -787,16 +797,18 @@ final _ja = Messages(
     pickPrompt: '地図で地域を押してみてください。',
     pickBody: 'その地域の自然環境と特産品が表示されます。特産品を押すと、人々がどう使ってきたか、今どんな特産品になったかを続けて見られます。色付きのピンは、特産品に実際に出会える市場・食堂・カフェ・博物館です。',
     publicData: '公共データで見るこの地域',
-    source: '出典：公共データポータル（西帰浦市みかん生産情報・済州農産物加工施設の現況）',
+    source: '公共データポータル（data.go.kr）の資料です。数字ごとに基準・単位・出典を記しました。西帰浦市のみかん資料に済州市の地域は含まれません。',
     summary: (c, n, e) => '$c · 加工品$n種${e ? ' · 体験あり' : ''}',
   ),
   facts: FactsText(
     citrusLabel: (y) => '$y年 みかん生産量',
     tons: (n) => '${groupDigits(n)}トン',
     citrusNote: '温州みかん・中晩柑などの合計',
-    facilitiesLabel: '農産物加工施設',
+    facilitiesLabel: '農産物加工施設の数',
     facilitiesValue: (n) => '$nか所',
-    facilitiesNote: '特産品を加工品にする場所',
+    facilitiesNote: 'この区域の邑・面・洞の住所で数えた施設数',
+    citrusSource: (y) => '基準年 $y年・単位 トン・出典：西帰浦市みかん生産情報（公共データポータル、2024-05-13 基準の資料）',
+    facilitiesSource: '基準日 2022-11-03・単位 か所・出典：済州 圏域別農産物加工施設の現況（公共データポータル）',
   ),
   season: SeasonText(
     monthOf: (m) => '$m月の済州',
@@ -951,16 +963,18 @@ final _zh = Messages(
     pickPrompt: '请在地图上点选一个地区。',
     pickBody: '这里会显示该地区的自然环境与特产。点击特产，可以继续了解人们如何利用它、如今变成了哪些特产。彩色图钉是能亲身认识特产的市场、餐厅、咖啡馆和博物馆。',
     publicData: '公共数据中的这个地区',
-    source: '来源：公共数据门户（西归浦市柑橘生产信息 · 济州农产品加工设施现状）',
+    source: '资料来自公共数据门户（data.go.kr）。每个数字都标明了基准、单位与出处。西归浦市柑橘资料不包含济州市地区。',
     summary: (c, n, e) => '$c · 加工品$n种${e ? ' · 有体验' : ''}',
   ),
   facts: FactsText(
     citrusLabel: (y) => '$y年柑橘产量',
     tons: (n) => '${groupDigits(n)}吨',
     citrusNote: '温州蜜柑、杂柑等合计',
-    facilitiesLabel: '农产品加工设施',
+    facilitiesLabel: '农产品加工设施数量',
     facilitiesValue: (n) => '$n处',
-    facilitiesNote: '把特产做成加工品的地方',
+    facilitiesNote: '按本区域邑·面·洞地址统计的设施数',
+    citrusSource: (y) => '基准年份 $y年 · 单位 吨 · 出处：西归浦市柑橘生产信息（公共数据门户，2024-05-13 基准资料）',
+    facilitiesSource: '基准日 2022-11-03 · 单位 处 · 出处：济州各圈域农产品加工设施现况（公共数据门户）',
   ),
   season: SeasonText(
     monthOf: (m) => '$m月的济州',
