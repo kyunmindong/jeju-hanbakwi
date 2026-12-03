@@ -203,7 +203,7 @@
 
 - 응답 모양은 언어와 상관없이 같습니다. 글(이름 · 소개 · 역사 · 성분 · 특산품 · 체험 이름과 시간 · 지역의 `city` · 장소의 `area`)만 그 언어로 바뀝니다.
 - `id`, `category`, `kind`, `season_months`, 숫자(가격 · 공공데이터 · 지도 자리)는 바뀌지 않습니다. `category`, `kind` 는 화면이 언어에 맞게 보여 줍니다.
-- 같은 까닭으로 장소의 `modes` · `olle` · `market_days` · `map_url`, 지역 `environment` 의 `factor`, 축제의 `months` · 날짜 · 링크도 바뀌지 않습니다.
+- 같은 까닭으로 장소의 `modes` · `olle` · `market_days` · `map_url`, 지역 `environment` 의 `factor` · `specialties`, 축제의 `months` · 날짜 · 링크도 바뀌지 않습니다.
 - 번역이 없는 글은 한국어로 옵니다. 목록에 없는 `lang`(예: `fr`)은 `422`.
 - 번역은 DB 의 `translations` 칸(jsonb)에 있고, 원본은 `web/src/lib/content/{en,ja,zh}.json` 입니다.
 
@@ -241,7 +241,7 @@
   "citrus_farms": null,
   "facilities": 70,
   "environment": [
-    { "factor": "흙", "text": "화산재가 쌓인 가벼운 검은 흙이라 뿌리가 곧게 뻗어요." },
+    { "factor": "흙", "text": "화산재가 쌓인 가벼운 검은 흙이라 뿌리가 곧게 뻗어요.", "specialties": ["carrot"] },
     { "factor": "바다", "text": "…" }
   ],
   "stories": [
@@ -254,7 +254,7 @@
 - `angles`: 그린 지도 위 구역의 각도 `[시작, 끝]`(0 = 동쪽, 90 = 남쪽). 한라산처럼 가운데 원인 구역은 `null`.
 - `citrus_tons`, `citrus_farms`: 2022년 감귤 생산량(톤)·농가 수(공공데이터). 자료가 없는 지역은 `null`.
 - `facilities`: 농산물 가공시설 수(공공데이터). 없으면 `null`.
-- `environment`: 이 지역에서 특산물이 잘 자라거나 잡히는 까닭. `factor` 는 `바람` · `흙` · `바다` · `지형` · `햇볕` · `물` 중 하나(화면이 언어에 맞게 이름과 그림을 붙임), `text` 는 설명. 없으면 `[]`.
+- `environment`: 이 지역에서 특산물이 잘 자라거나 잡히는 까닭. `factor` 는 `바람` · `흙` · `바다` · `지형` · `햇볕` · `물` 중 하나(화면이 언어에 맞게 이름과 그림을 붙임), `text` 는 설명. `specialties` 는 그 설명 글이 이름으로 직접 말하는 특산물 id 목록(퀴즈의 "환경 맞히기"가 씀, 이름이 안 나오면 `[]`). 없으면 `[]`.
 - `stories`: 해녀 · 오일장 · 밭담처럼 지역 생활과 이어지는 이야기 `{title, text}`. 없으면 `[]`.
 
 ### Place (만나는 곳)

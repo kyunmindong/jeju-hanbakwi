@@ -120,13 +120,16 @@ def test_place_kakao_map_link_is_same_in_every_language(client):
 
 def test_region_environment_and_stories(client):
     city, halla = client.get("/regions").json()["items"]
-    assert city["environment"][0] == {"factor": "물", "text": "물이 빠지는 땅."}
+    # specialties 는 글이 이름으로 말하는 특산물 id. 없는 항목은 [] 로 채워 보냅니다.
+    assert city["environment"][0] == {"factor": "물", "text": "물이 빠지는 땅.", "specialties": []}
+    assert city["environment"][1]["specialties"] == ["omegi"]
     assert city["stories"] == [{"title": "오일장", "text": "닷새마다 서요."}]
     assert halla["environment"] == [] and halla["stories"] == []
     english = client.get("/regions", params={"lang": "en"}).json()["items"][0]
     # factor 는 화면이 그림을 고르는 값이라 그대로, 설명만 영어로
-    assert english["environment"] == [{"factor": "물", "text": "Water drains away."},
-                                      {"factor": "바다", "text": "Near the port."}]
+    # 특산물 id 도 언어와 상관없이 그대로
+    assert english["environment"] == [{"factor": "물", "text": "Water drains away.", "specialties": []},
+                                      {"factor": "바다", "text": "Near the port.", "specialties": ["omegi"]}]
     assert english["stories"] == [{"title": "Five-day market", "text": "Every five days."}]
 
 

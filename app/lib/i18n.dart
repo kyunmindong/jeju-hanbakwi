@@ -339,6 +339,8 @@ class QuizText {
     required this.learn,
     required this.next,
     required this.score,
+    required this.reset,
+    required this.explain,
     required this.none,
   });
   final String title, body;
@@ -347,7 +349,9 @@ class QuizText {
   final String correct;
   final String Function(String answer) wrong;
   final String learn, next;
+  /// 이 화면을 연 뒤 지금까지 푼 점수(저장하지 않음 · 앱을 새로 열면 0부터)
   final String Function(int correct, int total) score;
+  final String reset, explain;
   final String none;
 }
 
@@ -577,18 +581,20 @@ final _ko = Messages(
     },
     quiz: QuizText(
       title: '배운 것 확인하기',
-      body: '이 앱의 데이터로 만든 짧은 퀴즈예요. 답을 고르면 바로 그 특산물의 설명으로 갈 수 있어요.',
-      kinds: const {QuizKind.region: '지역 맞히기', QuizKind.material: '재료 맞히기', QuizKind.season: '제철 맞히기'},
+      body: '특산물 설명에서 배운 내용으로 만든 퀴즈예요. 정답은 이 앱이 소개한 내용을 기준으로 하고, 답을 고르면 풀이와 그 특산물의 설명을 볼 수 있어요.',
+      kinds: const {QuizKind.environment: '환경 맞히기', QuizKind.nutrient: '성분 맞히기', QuizKind.season: '제철 맞히기'},
       ask: (k, s) => switch (k) {
-        QuizKind.region => "'$s'은(는) 어느 지역의 특산물일까요?",
-        QuizKind.material => "'$s'은(는) 어떤 재료로 만들까요?",
+        QuizKind.environment => '$s — 이 특산물이 잘 자라거나 잡히는 까닭으로 소개한 자연환경은 무엇일까요?',
+        QuizKind.nutrient => '$s에 들어 있는 성분으로 소개한 것은 무엇일까요?',
         QuizKind.season => '$s월이 제철인 특산물은 무엇일까요?',
       },
       correct: '정답이에요!',
       wrong: (a) => '아쉬워요. 정답: $a',
       learn: '이 특산물 자세히 배우기',
       next: '다음 문제',
-      score: (c, n) => '$n문제 중 $c개 맞힘',
+      score: (c, n) => '지금까지 $n문제 중 $c개 맞힘',
+      reset: '점수 처음부터',
+      explain: '풀이',
       none: '이 종류의 문제를 만들 데이터가 아직 모자라요.',
     ),
   ),
@@ -743,18 +749,20 @@ final _en = Messages(
     },
     quiz: QuizText(
       title: 'Check what you learned',
-      body: 'A short quiz built from the data in this app. Pick an answer and you can jump straight to the explanation.',
-      kinds: const {QuizKind.region: 'Match the region', QuizKind.material: 'Find the ingredient', QuizKind.season: 'Guess the season'},
+      body: 'A quiz on what the specialty pages teach. Answers follow what this app describes; after you pick, you see the explanation and can open the specialty.',
+      kinds: const {QuizKind.environment: 'Natural setting', QuizKind.nutrient: 'Components', QuizKind.season: 'Season'},
       ask: (k, s) => switch (k) {
-        QuizKind.region => 'Which region is “$s” a specialty of?',
-        QuizKind.material => 'What is “$s” made from?',
+        QuizKind.environment => '$s: which natural condition did we describe as a reason it grows or is caught well there?',
+        QuizKind.nutrient => 'Which component did we describe as found in $s?',
         QuizKind.season => 'Which specialty is in season in ${_enMonthsFull[int.parse(s) - 1]}?',
       },
       correct: 'Correct!',
       wrong: (a) => 'Not quite. The answer: $a',
       learn: 'Learn about this specialty',
       next: 'Next question',
-      score: (c, n) => '$c of $n correct',
+      score: (c, n) => 'So far: $c of $n correct',
+      reset: 'Reset score',
+      explain: 'Why',
       none: "There isn't enough data yet for this kind of question.",
     ),
   ),
@@ -909,18 +917,20 @@ final _ja = Messages(
     },
     quiz: QuizText(
       title: '学んだことを確かめる',
-      body: 'このアプリのデータで作った短いクイズです。答えを選ぶと、すぐにその特産品の説明へ進めます。',
-      kinds: const {QuizKind.region: '産地を当てる', QuizKind.material: '材料を当てる', QuizKind.season: '旬を当てる'},
+      body: '特産品の説明で学んだ内容から作ったクイズです。正解はこのアプリで紹介した内容が基準です。答えを選ぶと解説とその特産品の説明を見られます。',
+      kinds: const {QuizKind.environment: '環境を当てる', QuizKind.nutrient: '成分を当てる', QuizKind.season: '旬を当てる'},
       ask: (k, s) => switch (k) {
-        QuizKind.region => '「$s」はどの地域の特産品でしょう？',
-        QuizKind.material => '「$s」は何から作るでしょう？',
+        QuizKind.environment => '「$s」がよく育つ・獲れる理由として紹介した自然環境はどれでしょう？',
+        QuizKind.nutrient => '「$s」に含まれる成分として紹介したのはどれでしょう？',
         QuizKind.season => '$s月が旬の特産品はどれでしょう？',
       },
       correct: '正解です！',
       wrong: (a) => '惜しい！正解：$a',
       learn: 'この特産品を詳しく学ぶ',
       next: '次の問題',
-      score: (c, n) => '$n問中$c問正解',
+      score: (c, n) => 'ここまで $n問中$c問正解',
+      reset: 'スコアをリセット',
+      explain: '解説',
       none: 'この種類の問題を作るデータがまだ足りません。',
     ),
   ),
@@ -1075,18 +1085,20 @@ final _zh = Messages(
     },
     quiz: QuizText(
       title: '检验所学',
-      body: '用本应用数据制作的小测验。选择答案后，可以马上查看这种特产的讲解。',
-      kinds: const {QuizKind.region: '猜产地', QuizKind.material: '猜原料', QuizKind.season: '猜当季'},
+      body: '根据特产讲解内容制作的测验。答案以本应用介绍的内容为准，选择后可以查看解析和这种特产的讲解。',
+      kinds: const {QuizKind.environment: '猜环境', QuizKind.nutrient: '猜成分', QuizKind.season: '猜当季'},
       ask: (k, s) => switch (k) {
-        QuizKind.region => '“$s”是哪个地区的特产？',
-        QuizKind.material => '“$s”是用什么做的？',
+        QuizKind.environment => '本应用介绍的“$s”长得好或捕得多的自然环境原因是哪一个？',
+        QuizKind.nutrient => '本应用介绍的“$s”所含成分是哪一个？',
         QuizKind.season => '$s月当季的特产是哪一个？',
       },
       correct: '答对了！',
       wrong: (a) => '差一点！正确答案：$a',
       learn: '详细了解这种特产',
       next: '下一题',
-      score: (c, n) => '$n题中答对$c题',
+      score: (c, n) => '目前 $n题中答对$c题',
+      reset: '重新计分',
+      explain: '解析',
       none: '目前数据还不足以出这类题。',
     ),
   ),
