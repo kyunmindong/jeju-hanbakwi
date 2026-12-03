@@ -65,7 +65,7 @@ function Pending() {
 
 export function SpecialtyDetail({ region, specialty, places, month, onSelectPlace, onClose }: Props) {
   const { lang, t } = useLang();
-  const [where, why, use, today] = t.detail.steps[stepGroupOf(specialty.category)];
+  const [where, why, use, today] = t.detail.steps[stepGroupOf(specialty.category, specialty.id)];
   return (
     <article className="space-y-12 border-t border-line pt-10" aria-labelledby="specialty-title">
       <SpecialtyPhoto specialty={specialty} />

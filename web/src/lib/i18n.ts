@@ -864,7 +864,10 @@ export function objectParticle(word: string): string {
 
 /** 상세 단계 제목을 고르는 묶음: 기르는 것 · 잡는 것 · 치는 것(가축) · 음식 */
 export type StepGroup = "grown" | "caught" | "raised" | "food";
-export function stepGroupOf(category: Category): StepGroup {
+// 바다풀은 수산물이지만 물고기처럼 잡는 것이 아니라 바다에서 자라는 것이라 "어디서 자랄까"로 묻습니다.
+const SEA_PLANTS = new Set(["agar-seaweed"]);
+export function stepGroupOf(category: Category, specialtyId = ""): StepGroup {
+  if (SEA_PLANTS.has(specialtyId)) return "grown";
   if (category === "수산물") return "caught";
   if (category === "축산물") return "raised";
   if (category === "전통 음식") return "food";
