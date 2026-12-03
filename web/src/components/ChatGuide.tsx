@@ -3,12 +3,14 @@
 // 특산물 학습 안내자(챗봇): 오른쪽 아래 버튼으로 여는 대화 창.
 // 답은 서버(/guide/chat)가 사이트 자료로만 만들고, 화면 동작(지역 고르기 · 상세 열기 · 거르기 …)은 onAction 으로 지도 화면에 적용합니다.
 // 퀴즈 문제는 lib/quiz.ts 규칙으로 만들고, 안내자에게는 힌트 · 해설만 부탁합니다.
-import { Check, MessageCircle, RotateCcw, Send, X } from "lucide-react";
+// 기기마다 하루 무료 3번, 그 뒤는 본인 Gemini 키(이 기기에만 저장)로 묻습니다.
+import { Check, KeyRound, MessageCircle, RotateCcw, Send, X } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useChat } from "@/hooks/useChat";
 import { useLang } from "@/hooks/useLang";
 import { actionsToApply, type ChatQuiz, type GuideAction } from "@/lib/chat";
 import { findPlace, findRegion, findSpecialty } from "@/lib/guide";
+import { FREE_PER_DAY, maskKey } from "@/lib/guideAccess";
 import { PLACE_KINDS, type Place, type PlaceKind } from "@/lib/places";
 import type { EnvFactor } from "@/lib/regionStories";
 import type { Region } from "@/lib/specialties";
@@ -25,6 +27,9 @@ export function ChatGuide({ regions, places, month, onAction }: Props) {
   const { lang, t } = useLang();
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
+  const [keyOpen, setKeyOpen] = useState(false);
+  const [keyText, setKeyText] = useState("");
+  const [keyInvalid, setKeyInvalid] = useState(false);
   const chat = useChat({ lang, t, regions, month, onActions: (actions) => actionsToApply(actions).forEach((a) => onAction(a, false)) });
   const inputRef = useRef<HTMLInputElement>(null);
   const openButtonRef = useRef<HTMLButtonElement>(null);
@@ -51,6 +56,22 @@ export function ChatGuide({ regions, places, month, onAction }: Props) {
     if (!text.trim() || chat.pending) return;
     chat.send(text);
     setText("");
+  }
+
+  function openChat() {
+    setOpen(true);
+    void chat.refreshUsage();
+  }
+
+  function saveKey(e: FormEvent) {
+    e.preventDefault();
+    if (!chat.saveKey(keyText)) {
+      setKeyInvalid(true);
+      return;
+    }
+    setKeyText("");
+    setKeyInvalid(false);
+    setKeyOpen(false);
   }
 
   // 버튼으로 동작을 고르면 그 자리로 옮기고, 휴대폰에서는 창이 화면을 덮으므로 닫습니다.
@@ -89,7 +110,7 @@ export function ChatGuide({ regions, places, month, onAction }: Props) {
       <button
         ref={openButtonRef}
         type="button"
-        onClick={() => setOpen(true)}
+        onClick={openChat}
         className="fixed bottom-4 right-4 z-40 inline-flex items-center gap-2 rounded-pill bg-ink px-5 py-3 text-sm font-medium text-sand shadow-lg hover:bg-primary"
       >
         <MessageCircle size={18} aria-hidden="true" />
@@ -135,6 +156,64 @@ export function ChatGuide({ regions, places, month, onAction }: Props) {
         </div>
       </div>
       <p className={`border-b border-line bg-sand px-4 py-2 text-xs leading-relaxed text-muted ${keep}`}>{c.notice}</p>
+      <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-2 text-xs">
+        <span className="text-muted" aria-live="polite">
+          {chat.userKey ? c.key.using(maskKey(chat.userKey)) : chat.freeLeft !== null ? c.key.freeLeft(chat.freeLeft, FREE_PER_DAY) : ""}
+        </span>
+        <button
+          type="button"
+          onClick={() => setKeyOpen((v) => !v)}
+          aria-expanded={keyOpen}
+          aria-controls="chat-key"
+          className="inline-flex shrink-0 items-center gap-1 border-b border-ink hover:border-primary hover:text-primary"
+        >
+          <KeyRound size={14} aria-hidden="true" />
+          {chat.userKey ? c.key.change : c.key.add}
+        </button>
+      </div>
+      {keyOpen && (
+        <div id="chat-key" className="space-y-2 border-b border-line bg-sand px-4 py-3 text-xs">
+          <p className="font-semibold">{c.key.title}</p>
+          <p className={`leading-relaxed text-muted ${keep}`}>{c.key.why}</p>
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" className="inline-block border-b border-ink hover:border-primary hover:text-primary">
+            {c.key.get}
+          </a>
+          <form onSubmit={saveKey} className="flex items-center gap-2">
+            <label htmlFor="chat-key-input" className="sr-only">
+              {c.key.label}
+            </label>
+            <input
+              id="chat-key-input"
+              type="password"
+              value={keyText}
+              onChange={(e) => {
+                setKeyText(e.target.value);
+                setKeyInvalid(false);
+              }}
+              placeholder={c.key.label}
+              autoComplete="off"
+              spellCheck={false}
+              aria-invalid={keyInvalid}
+              aria-describedby={keyInvalid ? "chat-key-error" : undefined}
+              className="min-w-0 flex-1 rounded-pill border border-line bg-surface px-3 py-1.5 text-base outline-none focus:border-primary sm:text-xs"
+            />
+            <button type="submit" disabled={!keyText.trim()} className="rounded-pill bg-ink px-3 py-1.5 text-sand hover:bg-primary disabled:opacity-40">
+              {c.key.save}
+            </button>
+          </form>
+          {keyInvalid && (
+            <p id="chat-key-error" className={`text-primary ${keep}`} role="alert">
+              {c.key.invalid}
+            </p>
+          )}
+          <p className={`text-muted ${keep}`}>{c.key.shared}</p>
+          {chat.userKey && (
+            <button type="button" onClick={chat.clearKey} className="border-b border-ink hover:border-primary hover:text-primary">
+              {c.key.remove}
+            </button>
+          )}
+        </div>
+      )}
 
       <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4" role="log" aria-live="polite">
         {chat.messages.length === 0 && (
@@ -209,10 +288,16 @@ export function ChatGuide({ regions, places, month, onAction }: Props) {
         {chat.error && (
           <div className="space-y-2 rounded-card border border-primary/40 px-3 py-2 text-sm" role="alert">
             <p className={keep}>{c.errors[chat.error]}</p>
-            {chat.error !== "notReady" && (
-              <button type="button" onClick={chat.retry} className="border-b border-ink text-xs hover:border-primary hover:text-primary">
-                {c.retry}
+            {chat.error === "needKey" || chat.error === "badKey" ? (
+              <button type="button" onClick={() => setKeyOpen(true)} className="border-b border-ink text-xs hover:border-primary hover:text-primary">
+                {chat.userKey ? c.key.change : c.key.add}
               </button>
+            ) : (
+              chat.error !== "notReady" && (
+                <button type="button" onClick={chat.retry} className="border-b border-ink text-xs hover:border-primary hover:text-primary">
+                  {c.retry}
+                </button>
+              )
             )}
           </div>
         )}
