@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../api/api_client.dart';
+import '../chat.dart';
 import '../guide.dart';
 import '../i18n.dart';
 import '../models/gotgan.dart';
@@ -25,6 +26,10 @@ class GuideController extends ChangeNotifier with SafeNotifier {
   // 오일장 다음 장날을 셀 기준 날. 테스트에서는 정해 둔 날을 넣습니다.
   final DateTime? _today;
   DateTime get today => _today ?? DateTime.now();
+
+  // 제철 탭에 보여 줄 달: 처음에는 이번 달, 학습 안내자가 "n월 제철 보기"를 고르면 그 달
+  int? _seasonMonth;
+  int get seasonMonth => _seasonMonth ?? month;
 
   Lang _lang;
   Lang get lang => _lang;
@@ -141,6 +146,38 @@ class GuideController extends ChangeNotifier with SafeNotifier {
     _specialtyId = null;
     _placeId = placeId;
     notifyListeners();
+  }
+
+  /// 제철 탭을 다른 달로 (학습 안내자의 "n월 제철 보기")
+  void showSeason(int m) {
+    _seasonMonth = m == month ? null : m;
+    notifyListeners();
+  }
+
+  /// 제철 탭을 이번 달로 되돌립니다.
+  void resetSeason() {
+    _seasonMonth = null;
+    notifyListeners();
+  }
+
+  /// 학습 안내자가 보낸 화면 동작을 상태에 적용합니다(화면 이동은 하지 않음 · 웹 SpecialtyExplorer 의 runGuideAction 과 같은 일).
+  void applyGuideAction(GuideAction a) {
+    switch (a) {
+      case SelectRegion(:final id):
+        if (findRegion(regions, id) != null) showOnMap(id, null);
+      case OpenSpecialty(:final id):
+        selectSpecialty(id);
+      case OpenPlace(:final id):
+        if (findPlace(places, id) != null) showPlace(id);
+      case FilterPlaces(kind: final k, :final carFree):
+        kind = k != null && placeKinds.contains(k) ? k : null;
+        carFreeOnly = carFree;
+        notifyListeners();
+      case ShowSeason(month: final m):
+        showSeason(m);
+      case StartQuiz():
+        break; // 퀴즈는 대화 안에서 냅니다(ChatController)
+    }
   }
 
   /// 범례를 누르면 그 종류만, 같은 종류를 다시 누르면 전부.

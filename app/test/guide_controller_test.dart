@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jeju_hanbakwi/chat.dart';
 import 'package:jeju_hanbakwi/controllers/guide_controller.dart';
 import 'package:jeju_hanbakwi/i18n.dart';
 
@@ -130,5 +131,26 @@ void main() {
     c.showOnMap('halla', null); // 장소 없는 축제는 지역만
     expect(c.region?.id, 'halla');
     expect(c.place, isNull);
+  });
+
+  test('학습 안내자 동작: 없는 지역 · 장소 · 종류는 무시, 제철 달 바꾸기와 이번 달로 돌아가기', () async {
+    final c = GuideController(api: FakeApi(), month: 12);
+    await c.load();
+    c.applyGuideAction(const SelectRegion('nowhere'));
+    c.applyGuideAction(const OpenPlace('nowhere'));
+    expect(c.region, isNull);
+    expect(c.place, isNull);
+    c.applyGuideAction(const SelectRegion('namwon'));
+    c.applyGuideAction(const SelectRegion('namwon')); // 다시 와도 풀리지 않음
+    expect(c.region?.id, 'namwon');
+    c.applyGuideAction(const OpenPlace('namwon-cafe'));
+    expect(c.place?.id, 'namwon-cafe');
+    c.applyGuideAction(const FilterPlaces('우주정거장', true));
+    expect(c.kind, isNull);
+    expect(c.carFreeOnly, isTrue);
+    c.applyGuideAction(const ShowSeason(4));
+    expect(c.seasonMonth, 4);
+    c.resetSeason();
+    expect(c.seasonMonth, 12);
   });
 }
