@@ -6,7 +6,9 @@
 export type EnvFactor = "바람" | "흙" | "바다" | "지형" | "햇볕" | "물";
 export const ENV_FACTORS: EnvFactor[] = ["바람", "흙", "바다", "지형", "햇볕", "물"];
 
-export type RegionEnvironment = { factor: EnvFactor; text: string };
+/** specialties: 이 설명 글이 이름으로 직접 말하는 특산물 id. 퀴즈의 "환경 맞히기"가 씁니다.
+ *  글에 이름이 나오지 않으면 비워 둡니다(지역 전체의 환경을 특정 특산물의 까닭으로 지어 붙이지 않으려고). */
+export type RegionEnvironment = { factor: EnvFactor; text: string; specialties?: string[] };
 export type RegionStory = { title: string; text: string };
 export type RegionLife = { environment: RegionEnvironment[]; stories: RegionStory[] };
 
@@ -23,9 +25,9 @@ export const REGION_LIFE: Record<string, RegionLife> = {
   },
   gujwa: {
     environment: [
-      { factor: "흙", text: "화산재가 쌓인 가볍고 검은 흙(화산회토)은 부드럽고 물이 잘 빠져, 당근 뿌리가 곧고 길게 자라요." },
+      { factor: "흙", text: "화산재가 쌓인 가볍고 검은 흙(화산회토)은 부드럽고 물이 잘 빠져, 당근 뿌리가 곧고 길게 자라요.", specialties: ["carrot"] },
       { factor: "바람", text: "겨울 북서풍이 센 곳이라, 밭마다 현무암을 쌓은 밭담이 바람과 흙날림을 막아 줘요. 제주 밭담은 세계중요농업유산으로 지정되었어요." },
-      { factor: "바다", text: "바닷가에 넓고 얕은 바위 바다가 펼쳐져 해조류가 잘 자라고, 해조류를 먹는 전복 · 소라가 많이 살아요." },
+      { factor: "바다", text: "바닷가에 넓고 얕은 바위 바다가 펼쳐져 해조류가 잘 자라고, 해조류를 먹는 전복 · 소라가 많이 살아요.", specialties: ["abalone"] },
     ],
     stories: [
       { title: "해녀의 마을", text: "구좌의 바닷가 마을에는 지금도 해녀가 많아요. 물질을 마친 해녀들은 '불턱'이라는 돌담 안에 모여 불을 쬐며 이야기를 나눴어요. 하도리에는 제주해녀박물관이 있어요." },
@@ -34,9 +36,9 @@ export const REGION_LIFE: Record<string, RegionLife> = {
   },
   seongsan: {
     environment: [
-      { factor: "흙", text: "우도의 밭은 모래가 섞여 물이 잘 빠지는 땅이에요. 물을 많이 먹지 않는 땅콩이 이런 땅에서 잘 자라요." },
-      { factor: "물", text: "냇물이 없는 작은 섬 우도는 예전에 빗물을 받아 쓸 만큼 물이 귀했어요. 그래서 가뭄에 강한 곡식과 땅콩을 길렀어요." },
-      { factor: "햇볕", text: "겨울에도 땅이 잘 얼지 않아, 무를 밭에 둔 채 겨울을 나게 해요. 성산 일대는 겨울 무(월동무)를 많이 기르는 곳이에요." },
+      { factor: "흙", text: "우도의 밭은 모래가 섞여 물이 잘 빠지는 땅이에요. 물을 많이 먹지 않는 땅콩이 이런 땅에서 잘 자라요.", specialties: ["peanut"] },
+      { factor: "물", text: "냇물이 없는 작은 섬 우도는 예전에 빗물을 받아 쓸 만큼 물이 귀했어요. 그래서 가뭄에 강한 곡식과 땅콩을 길렀어요.", specialties: ["peanut"] },
+      { factor: "햇볕", text: "겨울에도 땅이 잘 얼지 않아, 무를 밭에 둔 채 겨울을 나게 해요. 성산 일대는 겨울 무(월동무)를 많이 기르는 곳이에요.", specialties: ["radish"] },
     ],
     stories: [
       { title: "섬 속의 섬, 우도", text: "성산 앞바다의 우도는 소가 누운 모양이라 붙은 이름이에요. 해녀들이 봄이면 우뭇가사리를 따서 바닷가에 널어 말리는 풍경을 볼 수 있어요." },
@@ -45,8 +47,8 @@ export const REGION_LIFE: Record<string, RegionLife> = {
   },
   pyoseon: {
     environment: [
-      { factor: "흙", text: "거칠고 영양분이 적은 화산 땅에서도 메밀은 두세 달이면 자라 거둘 수 있어요. 그래서 제주는 우리나라에서 메밀을 가장 많이 기르는 곳이 되었어요." },
-      { factor: "바다", text: "남쪽 바다에는 따뜻한 물이 흘러, 깊은 모랫바닥에 사는 옥돔이 가까운 바다에서 잡혀요." },
+      { factor: "흙", text: "거칠고 영양분이 적은 화산 땅에서도 메밀은 두세 달이면 자라 거둘 수 있어요. 그래서 제주는 우리나라에서 메밀을 가장 많이 기르는 곳이 되었어요.", specialties: ["buckwheat"] },
+      { factor: "바다", text: "남쪽 바다에는 따뜻한 물이 흘러, 깊은 모랫바닥에 사는 옥돔이 가까운 바다에서 잡혀요.", specialties: ["okdom"] },
     ],
     stories: [
       { title: "성읍 마을", text: "성읍은 조선시대 정의현의 관청이 있던 고을이에요. 초가집과 돌담, 옛 성곽이 남아 있어 제주의 옛 마을 모습을 볼 수 있어요." },
@@ -56,8 +58,8 @@ export const REGION_LIFE: Record<string, RegionLife> = {
   namwon: {
     environment: [
       { factor: "지형", text: "한라산이 겨울 북서풍을 막아 주는 남쪽 비탈이라, 섬의 북쪽보다 따뜻해요." },
-      { factor: "햇볕", text: "남쪽을 향한 비탈이라 해가 오래 들어, 귤이 달게 익어요." },
-      { factor: "바람", text: "귤밭 둘레에는 삼나무를 촘촘히 심어 바닷바람을 막는 방풍림을 만들었어요. 귤밭이 나무 울타리로 나뉘어 보이는 까닭이에요." },
+      { factor: "햇볕", text: "남쪽을 향한 비탈이라 해가 오래 들어, 귤이 달게 익어요.", specialties: ["tangerine"] },
+      { factor: "바람", text: "귤밭 둘레에는 삼나무를 촘촘히 심어 바닷바람을 막는 방풍림을 만들었어요. 귤밭이 나무 울타리로 나뉘어 보이는 까닭이에요.", specialties: ["tangerine"] },
     ],
     stories: [
       { title: "수눌음", text: "귤을 따는 늦가을이면 이웃끼리 일손을 빌려주고 나중에 갚았어요. 이런 제주의 품앗이를 '수눌음'이라고 해요." },
@@ -65,8 +67,8 @@ export const REGION_LIFE: Record<string, RegionLife> = {
   },
   seogwipo: {
     environment: [
-      { factor: "햇볕", text: "섬의 남쪽이라 겨울에도 따뜻해서, 추위에 약한 한라봉 · 천혜향 같은 만감류를 기르기 좋아요." },
-      { factor: "바다", text: "따뜻한 물이 흐르는 앞바다에 갈치 떼가 모여요. 여름밤에는 불을 밝힌 갈치잡이 배가 바다에 떠 있어요." },
+      { factor: "햇볕", text: "섬의 남쪽이라 겨울에도 따뜻해서, 추위에 약한 한라봉 · 천혜향 같은 만감류를 기르기 좋아요.", specialties: ["hallabong"] },
+      { factor: "바다", text: "따뜻한 물이 흐르는 앞바다에 갈치 떼가 모여요. 여름밤에는 불을 밝힌 갈치잡이 배가 바다에 떠 있어요.", specialties: ["hairtail"] },
       { factor: "물", text: "한라산에 내린 비가 땅속으로 흐르다 바닷가 절벽에서 폭포로 떨어져요. 정방폭포는 바다로 바로 떨어지는 폭포예요." },
     ],
     stories: [
@@ -75,8 +77,8 @@ export const REGION_LIFE: Record<string, RegionLife> = {
   },
   andeok: {
     environment: [
-      { factor: "흙", text: "화산재 흙은 조금 산성을 띠는데, 차나무는 이런 흙을 좋아해요." },
-      { factor: "물", text: "바다에서 조금 올라간 중산간이라 안개와 비가 잦아, 찻잎이 촉촉하고 부드럽게 자라요." },
+      { factor: "흙", text: "화산재 흙은 조금 산성을 띠는데, 차나무는 이런 흙을 좋아해요.", specialties: ["green-tea"] },
+      { factor: "물", text: "바다에서 조금 올라간 중산간이라 안개와 비가 잦아, 찻잎이 촉촉하고 부드럽게 자라요.", specialties: ["green-tea"] },
       { factor: "지형", text: "용암이 굳은 돌 위에 숲이 자란 '곶자왈'이 이어져요. 돌 틈으로 빗물이 땅속에 스며들어, 제주의 지하수를 채워 줘요." },
     ],
     stories: [
@@ -86,8 +88,8 @@ export const REGION_LIFE: Record<string, RegionLife> = {
   daejeong: {
     environment: [
       { factor: "바람", text: "섬의 서남쪽 끝이라 바람이 아주 세요. '못 살 포구'라서 모슬포라는 우스갯말이 있을 만큼이에요." },
-      { factor: "바다", text: "마라도와 가파도 사이는 물살이 빠르고 먹이가 많아, 겨울이면 방어 떼가 모여들어요." },
-      { factor: "햇볕", text: "겨울이 따뜻해 가을에 심은 마늘과 보리가 밭에서 겨울을 나고, 초여름 전에 거둘 수 있어요." },
+      { factor: "바다", text: "마라도와 가파도 사이는 물살이 빠르고 먹이가 많아, 겨울이면 방어 떼가 모여들어요.", specialties: ["yellowtail"] },
+      { factor: "햇볕", text: "겨울이 따뜻해 가을에 심은 마늘과 보리가 밭에서 겨울을 나고, 초여름 전에 거둘 수 있어요.", specialties: ["garlic", "barley"] },
     ],
     stories: [
       { title: "추사 김정희의 유배지", text: "조선시대 대정은 멀리 귀양을 보내던 곳이었어요. 추사 김정희가 이곳에서 9년 가까이 지내며 '세한도'를 그렸고, 그 집터에 추사관이 있어요." },
@@ -96,8 +98,8 @@ export const REGION_LIFE: Record<string, RegionLife> = {
   },
   west: {
     environment: [
-      { factor: "햇볕", text: "겨울에도 땅이 얼지 않을 만큼 따뜻해, 다른 지방 밭이 쉬는 한겨울에 브로콜리 · 양배추가 자라요." },
-      { factor: "바다", text: "월령리 바닷가 바위틈에는 선인장(백년초)이 자라요. 먼 바다에서 씨앗이 해류를 타고 밀려왔다고 전해져요." },
+      { factor: "햇볕", text: "겨울에도 땅이 얼지 않을 만큼 따뜻해, 다른 지방 밭이 쉬는 한겨울에 브로콜리 · 양배추가 자라요.", specialties: ["broccoli"] },
+      { factor: "바다", text: "월령리 바닷가 바위틈에는 선인장(백년초)이 자라요. 먼 바다에서 씨앗이 해류를 타고 밀려왔다고 전해져요.", specialties: ["cactus"] },
       { factor: "바람", text: "겨울 북서풍을 정면으로 받는 해안이라, 한경 바닷가에는 바람으로 전기를 만드는 풍력발전기가 늘어서 있어요." },
     ],
     stories: [
@@ -108,8 +110,8 @@ export const REGION_LIFE: Record<string, RegionLife> = {
   halla: {
     environment: [
       { factor: "지형", text: "한라산 둘레의 중산간에는 360개가 넘는 오름(작은 화산)이 솟아 있고, 그 사이로 숲과 너른 풀밭이 이어져요." },
-      { factor: "물", text: "숲 그늘이 짙고 습기가 많아, 참나무 원목에 기르는 표고버섯이 잘 자라요." },
-      { factor: "햇볕", text: "봄비가 잦고 해가 드는 너른 풀밭에서 고사리가 쑥쑥 올라와요." },
+      { factor: "물", text: "숲 그늘이 짙고 습기가 많아, 참나무 원목에 기르는 표고버섯이 잘 자라요.", specialties: ["shiitake"] },
+      { factor: "햇볕", text: "봄비가 잦고 해가 드는 너른 풀밭에서 고사리가 쑥쑥 올라와요.", specialties: ["bracken"] },
     ],
     stories: [
       { title: "말을 기르던 목장, 테우리", text: "조선시대 중산간은 나라의 말을 기르던 목장이었어요. 말과 소를 돌보는 사람을 제주말로 '테우리'라고 불러요." },

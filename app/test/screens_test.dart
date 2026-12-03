@@ -129,11 +129,15 @@ void main() {
     final quiz = find.byType(QuizView);
     await tester.scrollUntilVisible(quiz, 300);
     final options = find.descendant(of: quiz, matching: find.byType(OutlinedButton));
-    expect(options, findsNWidgets(3));
+    expect(options, findsNWidgets(4));
     await tapVisible(tester, options.first);
     // 맞혔든 틀렸든 결과 글이 나오고, 보기는 더 누를 수 없습니다.
-    expect(find.descendant(of: quiz, matching: find.textContaining(RegExp('정답'))), findsOneWidget);
-    expect(find.text('1문제 중 1개 맞힘').evaluate().length + find.text('1문제 중 0개 맞힘').evaluate().length, 1);
+    expect(find.descendant(of: quiz, matching: find.textContaining(RegExp('정답이에요|정답:'))), findsOneWidget);
+    // 점수는 저장하지 않는 "지금까지"의 점수이고, 처음부터 다시 셀 수 있습니다.
+    expect(find.text('지금까지 1문제 중 1개 맞힘').evaluate().length + find.text('지금까지 1문제 중 0개 맞힘').evaluate().length, 1);
+    expect(find.descendant(of: quiz, matching: find.text('점수 처음부터')), findsOneWidget);
+    // 환경 맞히기는 소개한 글 그대로 풀이를 보여 줍니다.
+    expect(find.descendant(of: quiz, matching: find.text('물이 잘 빠지는 화산 흙')), findsOneWidget);
     await tapVisible(tester, find.descendant(of: quiz, matching: find.text('이 특산물 자세히 배우기')));
     expect(find.byType(SpecialtyDetailScreen), findsOneWidget);
   });

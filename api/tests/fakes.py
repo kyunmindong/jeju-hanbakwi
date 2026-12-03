@@ -46,7 +46,7 @@ SPOTS = [
 REGIONS = [
     {"id": "jeju-city", "sort_order": 1, "name": "제주시내", "city": "제주시", "summary": "섬의 관문.",
      "angles": [240, 290], "citrus_tons": None, "citrus_farms": None, "facilities": 64,
-     "environment": [{"factor": "물", "text": "물이 빠지는 땅."}, {"factor": "바다", "text": "항구가 가까워요."}],
+     "environment": [{"factor": "물", "text": "물이 빠지는 땅."}, {"factor": "바다", "text": "항구가 가까워요.", "specialties": ["omegi"]}],
      "stories": [{"title": "오일장", "text": "닷새마다 서요."}],
      "translations": {"en": {"name": "Jeju City", "city": "Jeju City", "summary": "Gateway to the island.",
                              "environment": [{"text": "Water drains away."}, {"text": "Near the port."}],

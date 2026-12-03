@@ -1,4 +1,5 @@
-// 배운 것 확인하기: 지역 맞히기 · 재료 맞히기 · 제철 맞히기 (웹의 components/Quiz.tsx).
+// 배운 것 확인하기: 환경 맞히기 · 성분 맞히기 · 제철 맞히기 (웹의 components/Quiz.tsx).
+// 답을 고르면 소개한 글 그대로 풀이를 보여 줍니다. 점수는 이 화면을 연 동안만 세고 저장하지 않아 "지금까지"라고 적습니다.
 // 문제는 quiz.dart 가 지금 데이터로만 만듭니다. 문제는 "씨앗" 숫자로 정해서, 언어를 바꿔도 같은 문제가 그 언어 이름으로 다시 나옵니다.
 // Flutter 3.47 부터 material_ui 로 옮기라는 안내가 나오지만, 수업의 이전 Flutter 에서도 돌도록 그대로 씁니다.
 // ignore: deprecated_member_use
@@ -25,7 +26,7 @@ class QuizView extends StatefulWidget {
 }
 
 class _QuizViewState extends State<QuizView> {
-  QuizKind _kind = QuizKind.region;
+  QuizKind _kind = QuizKind.environment;
   late int _seed = widget.seed ?? Random().nextInt(1000000);
   String? _chosen;
   int _correct = 0;
@@ -49,10 +50,27 @@ class _QuizViewState extends State<QuizView> {
   Widget build(BuildContext context) {
     final q = widget.t.learn.quiz;
     final question = makeQuestion(widget.regions, _kind, Random(_seed));
+    // 환경 맞히기의 보기는 바람 · 흙 같은 값이라 그 언어 이름으로 바꿔 보여 줍니다.
+    String label(QuizOption o) => question?.kind == QuizKind.environment ? widget.t.life.factor(o.label) : o.label;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SectionHeader(title: q.title, trailing: _total > 0 ? q.score(_correct, _total) : null),
+        SectionHeader(title: q.title),
+        if (_total > 0)
+          Wrap(
+            spacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(q.score(_correct, _total), style: const TextStyle(fontSize: 13, color: AppColors.muted)),
+              TextButton(
+                onPressed: () => setState(() {
+                  _correct = 0;
+                  _total = 0;
+                }),
+                child: Text(q.reset),
+              ),
+            ],
+          ),
         const SizedBox(height: 10),
         NoteText(q.body),
         const SizedBox(height: 12),
@@ -86,7 +104,7 @@ class _QuizViewState extends State<QuizView> {
                 const SizedBox(height: 12),
                 for (final o in question.options) ...[
                   _OptionButton(
-                    label: o.label,
+                    label: label(o),
                     // 고른 뒤: 정답은 바다색 테두리와 ✓, 틀리게 고른 것은 귤빛 테두리와 ✕ (색만으로 구분하지 않게)
                     state: _chosen == null
                         ? _OptionState.open
@@ -113,12 +131,27 @@ class _QuizViewState extends State<QuizView> {
                           Text(
                             _chosen == question.answerId
                                 ? q.correct
-                                : q.wrong(question.options.firstWhere((o) => o.id == question.answerId).label),
+                                : q.wrong(label(question.options.firstWhere((o) => o.id == question.answerId))),
                             style: TextStyle(
                               fontWeight: FontWeight.w700,
                               color: _chosen == question.answerId ? AppColors.secondary : AppColors.primary,
                             ),
                           ),
+                          if (question.explain.isNotEmpty)
+                            Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.only(left: 10),
+                              decoration: const BoxDecoration(border: Border(left: BorderSide(color: AppColors.secondary, width: 2))),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(q.explain,
+                                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.secondary)),
+                                  Text(question.explain, style: const TextStyle(fontSize: 14, height: 1.5)),
+                                  if (question.kind == QuizKind.nutrient) NoteText(widget.t.detail.nutrientNote),
+                                ],
+                              ),
+                            ),
                           TextButton(onPressed: () => widget.onSelectSpecialty(question.specialtyId), child: Text(q.learn)),
                           FilledButton(onPressed: _next, child: Text(q.next)),
                         ],

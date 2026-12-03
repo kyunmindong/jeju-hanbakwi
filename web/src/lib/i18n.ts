@@ -50,7 +50,11 @@ export type Messages = {
     wrong: (answer: string) => string;
     learn: string;
     next: string;
+    /** 이 페이지를 연 뒤 지금까지 푼 점수(저장하지 않음 · 새로 열면 0부터) */
     score: (correct: number, total: number) => string;
+    reset: string;
+    /** 답을 고른 뒤 보여 주는 풀이의 머리말 */
+    explain: string;
     none: string;
   };
   /** publicDomain: 사진 표의 "퍼블릭 도메인"을 그 언어로 (CC 라이선스 이름은 어느 언어든 그대로) */
@@ -180,12 +184,12 @@ export const MESSAGES: Record<Lang, Messages> = {
     explore: { title: "더 탐색하기", body: "배운 특산물을 제철 · 축제 · 체험, 그리고 시장 · 식당 · 카페 · 박물관에서 직접 만나 보세요." },
     quiz: {
       title: "배운 것 확인하기",
-      body: "이 사이트의 데이터로 만든 짧은 퀴즈예요. 답을 고르면 바로 그 특산물의 설명으로 갈 수 있어요.",
-      kinds: { region: "지역 맞히기", material: "재료 맞히기", season: "제철 맞히기" },
+      body: "특산물 설명에서 배운 내용으로 만든 퀴즈예요. 정답은 이 사이트가 소개한 내용을 기준으로 하고, 답을 고르면 풀이와 그 특산물의 설명을 볼 수 있어요.",
+      kinds: { environment: "환경 맞히기", nutrient: "성분 맞히기", season: "제철 맞히기" },
       kindsAria: "퀴즈 종류",
       ask: {
-        region: (s) => `'${s}'은(는) 어느 지역의 특산물일까요?`,
-        material: (p) => `'${p}'은(는) 어떤 재료로 만들까요?`,
+        environment: (s) => `${s} — 이 특산물이 잘 자라거나 잡히는 까닭으로 소개한 자연환경은 무엇일까요?`,
+        nutrient: (s) => `${s}에 들어 있는 성분으로 소개한 것은 무엇일까요?`,
         season: (m) => `${m}월이 제철인 특산물은 무엇일까요?`,
       },
       optionsAria: "보기",
@@ -193,7 +197,9 @@ export const MESSAGES: Record<Lang, Messages> = {
       wrong: (a) => `아쉬워요. 정답: ${a}`,
       learn: "이 특산물 자세히 배우기",
       next: "다음 문제",
-      score: (c, n) => `${n}문제 중 ${c}개 맞힘`,
+      score: (c, n) => `지금까지 ${n}문제 중 ${c}개 맞힘`,
+      reset: "점수 처음부터",
+      explain: "풀이",
       none: "이 종류의 문제를 만들 데이터가 아직 모자라요.",
     },
     photo: { by: "사진", commons: "위키미디어 공용", publicDomain: "퍼블릭 도메인" },
@@ -339,12 +345,12 @@ export const MESSAGES: Record<Lang, Messages> = {
     explore: { title: "Explore further", body: "Meet what you learned in season, at festivals and hands-on programs, and at markets, restaurants, cafés and museums." },
     quiz: {
       title: "Check what you learned",
-      body: "A short quiz built from the data on this site. Pick an answer and you can jump straight to the explanation.",
-      kinds: { region: "Match the region", material: "Find the ingredient", season: "Guess the season" },
+      body: "A quiz on what the specialty pages teach. Answers follow what this site describes; after you pick, you see the explanation and can open the specialty.",
+      kinds: { environment: "Natural setting", nutrient: "Components", season: "Season" },
       kindsAria: "Quiz type",
       ask: {
-        region: (s) => `Which region is “${s}” a specialty of?`,
-        material: (p) => `What is “${p}” made from?`,
+        environment: (s) => `${s}: which natural condition did we describe as a reason it grows or is caught well there?`,
+        nutrient: (s) => `Which component did we describe as found in ${s}?`,
         season: (m) => `Which specialty is in season in ${EN_MONTH_FULL[Number(m) - 1]}?`,
       },
       optionsAria: "Choices",
@@ -352,7 +358,9 @@ export const MESSAGES: Record<Lang, Messages> = {
       wrong: (a) => `Not quite. The answer: ${a}`,
       learn: "Learn about this specialty",
       next: "Next question",
-      score: (c, n) => `${c} of ${n} correct`,
+      score: (c, n) => `So far: ${c} of ${n} correct`,
+      reset: "Reset score",
+      explain: "Why",
       none: "There isn't enough data yet for this kind of question.",
     },
     photo: { by: "Photo", commons: "Wikimedia Commons", publicDomain: "Public domain" },
@@ -498,12 +506,12 @@ export const MESSAGES: Record<Lang, Messages> = {
     explore: { title: "さらに探す", body: "学んだ特産品に、旬・祭り・体験、そして市場・食堂・カフェ・博物館で実際に出会ってみましょう。" },
     quiz: {
       title: "学んだことを確かめる",
-      body: "このサイトのデータで作った短いクイズです。答えを選ぶと、すぐにその特産品の説明へ進めます。",
-      kinds: { region: "産地を当てる", material: "材料を当てる", season: "旬を当てる" },
+      body: "特産品の説明で学んだ内容から作ったクイズです。正解はこのサイトで紹介した内容が基準です。答えを選ぶと解説とその特産品の説明を見られます。",
+      kinds: { environment: "環境を当てる", nutrient: "成分を当てる", season: "旬を当てる" },
       kindsAria: "クイズの種類",
       ask: {
-        region: (s) => `「${s}」はどの地域の特産品でしょう？`,
-        material: (p) => `「${p}」は何から作るでしょう？`,
+        environment: (s) => `「${s}」がよく育つ・獲れる理由として紹介した自然環境はどれでしょう？`,
+        nutrient: (s) => `「${s}」に含まれる成分として紹介したのはどれでしょう？`,
         season: (m) => `${m}月が旬の特産品はどれでしょう？`,
       },
       optionsAria: "選択肢",
@@ -511,7 +519,9 @@ export const MESSAGES: Record<Lang, Messages> = {
       wrong: (a) => `惜しい！正解：${a}`,
       learn: "この特産品を詳しく学ぶ",
       next: "次の問題",
-      score: (c, n) => `${n}問中${c}問正解`,
+      score: (c, n) => `ここまで ${n}問中${c}問正解`,
+      reset: "スコアをリセット",
+      explain: "解説",
       none: "この種類の問題を作るデータがまだ足りません。",
     },
     photo: { by: "写真", commons: "ウィキメディア・コモンズ", publicDomain: "パブリックドメイン" },
@@ -657,12 +667,12 @@ export const MESSAGES: Record<Lang, Messages> = {
     explore: { title: "继续探索", body: "在当季、节庆和体验活动中，以及市场、餐厅、咖啡馆和博物馆里，亲身认识学到的特产。" },
     quiz: {
       title: "检验所学",
-      body: "用本站数据制作的小测验。选择答案后，可以马上查看这种特产的讲解。",
-      kinds: { region: "猜产地", material: "猜原料", season: "猜当季" },
+      body: "根据特产讲解内容制作的测验。答案以本站介绍的内容为准，选择后可以查看解析和这种特产的讲解。",
+      kinds: { environment: "猜环境", nutrient: "猜成分", season: "猜当季" },
       kindsAria: "测验类型",
       ask: {
-        region: (s) => `“${s}”是哪个地区的特产？`,
-        material: (p) => `“${p}”是用什么做的？`,
+        environment: (s) => `本站介绍的“${s}”长得好或捕得多的自然环境原因是哪一个？`,
+        nutrient: (s) => `本站介绍的“${s}”所含成分是哪一个？`,
         season: (m) => `${m}月当季的特产是哪一个？`,
       },
       optionsAria: "选项",
@@ -670,7 +680,9 @@ export const MESSAGES: Record<Lang, Messages> = {
       wrong: (a) => `差一点！正确答案：${a}`,
       learn: "详细了解这种特产",
       next: "下一题",
-      score: (c, n) => `${n}题中答对${c}题`,
+      score: (c, n) => `目前 ${n}题中答对${c}题`,
+      reset: "重新计分",
+      explain: "解析",
       none: "目前数据还不足以出这类题。",
     },
     photo: { by: "图片", commons: "维基共享资源", publicDomain: "公有领域" },

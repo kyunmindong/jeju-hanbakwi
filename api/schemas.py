@@ -78,6 +78,7 @@ class RegionEnvironment(BaseModel):
     """특산물이 이 지역에서 잘 자라거나 잡히는 까닭 하나"""
     factor: str           # 바람 · 흙 · 바다 · 지형 · 햇볕 · 물 (화면이 언어에 맞게 보여 줌)
     text: str
+    specialties: list[str] = []  # 설명 글이 이름으로 직접 말하는 특산물 id (퀴즈의 환경 맞히기용). 없으면 []
 
 
 class RegionStory(BaseModel):

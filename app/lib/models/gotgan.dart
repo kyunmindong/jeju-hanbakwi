@@ -113,12 +113,18 @@ class Specialty {
 
 /// 특산물이 이 지역에서 잘 자라거나 잡히는 까닭 하나. [factor] 는 [envFactors] 중 하나.
 class RegionEnvironment {
-  const RegionEnvironment({required this.factor, required this.text});
+  const RegionEnvironment({required this.factor, required this.text, this.specialties = const []});
   final String factor;
   final String text;
 
-  factory RegionEnvironment.fromJson(Map<String, dynamic> j) =>
-      RegionEnvironment(factor: j['factor'] as String? ?? '', text: j['text'] as String? ?? '');
+  /// 설명 글이 이름으로 직접 말하는 특산물 id. 퀴즈의 "환경 맞히기"가 씁니다. 옛 서버는 주지 않아 빈 목록.
+  final List<String> specialties;
+
+  factory RegionEnvironment.fromJson(Map<String, dynamic> j) => RegionEnvironment(
+        factor: j['factor'] as String? ?? '',
+        text: j['text'] as String? ?? '',
+        specialties: [for (final id in j['specialties'] as List? ?? const []) id as String],
+      );
 }
 
 /// 해녀 · 오일장처럼 지역 생활과 이어지는 이야기.

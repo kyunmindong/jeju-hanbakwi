@@ -11,6 +11,9 @@ Map<String, dynamic> specialtyJson({
   String category = '과일',
   List<int> months = const [11, 12, 1],
   List<Map<String, dynamic>> experiences = const [],
+  List<Map<String, String>> nutrients = const [
+    {'name': '비타민 C', 'effect': '몸을 지켜요'},
+  ],
 }) =>
     {
       'id': id,
@@ -21,9 +24,7 @@ Map<String, dynamic> specialtyJson({
       'season_months': months,
       'story': '$name 한 줄 소개',
       'history': '$name 의 역사',
-      'nutrients': [
-        {'name': '비타민 C', 'effect': '몸을 지켜요'},
-      ],
+      'nutrients': nutrients,
       'products': [
         {
           'id': '$id-product',
@@ -72,7 +73,8 @@ List<Map<String, dynamic>> regionsJson({String suffix = ''}) => [
         'facilities': 14,
         'environment': [
           {'factor': '바람', 'text': '한라산이 북풍을 막아 따뜻해요'},
-          {'factor': '흙', 'text': '물이 잘 빠지는 화산 흙'},
+          // 글이 특산물을 이름으로 말하면 specialties 로 이어 둡니다(퀴즈의 환경 맞히기).
+          {'factor': '흙', 'text': '물이 잘 빠지는 화산 흙', 'specialties': ['tangerine']},
         ],
         'stories': [
           {'title': '해녀의 마을', 'text': '바다밭을 함께 나눠요'},
