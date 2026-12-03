@@ -28,7 +28,10 @@ class SeasonScreen extends StatelessWidget {
       listenable: guide,
       builder: (context, _) {
         final t = guide.t.season;
-        final items = inSeason(guide.regions, guide.month);
+        // 학습 안내자가 다른 달을 골랐으면 그 달(제목도 "n월이 제철"), 아니면 이번 달
+        final shown = guide.seasonMonth;
+        final picked = shown != guide.month;
+        final items = inSeason(guide.regions, shown);
         final faint = AppColors.sand.withValues(alpha: 0.65);
         return ListView(
           children: [
@@ -39,11 +42,17 @@ class SeasonScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(t.monthOf(guide.month), style: TextStyle(fontSize: 12, letterSpacing: 1.5, color: faint)),
+                    Text(t.monthOf(shown), style: TextStyle(fontSize: 12, letterSpacing: 1.5, color: faint)),
                     const SizedBox(height: 8),
-                    Text(t.title, style: titleStyle(28, color: AppColors.sand)),
+                    Text(picked ? t.pickedTitle(shown) : t.title, style: titleStyle(28, color: AppColors.sand)),
                     const SizedBox(height: 6),
-                    Text(t.body, style: TextStyle(fontSize: 14, color: faint)),
+                    Text(picked ? t.pickedBody : t.body, style: TextStyle(fontSize: 14, color: faint)),
+                    if (picked)
+                      TextButton(
+                        onPressed: guide.resetSeason,
+                        style: TextButton.styleFrom(foregroundColor: AppColors.sand, padding: EdgeInsets.zero),
+                        child: Text(t.backToNow),
+                      ),
                     const SizedBox(height: 20),
                     if (items.isEmpty)
                       Text(t.none, style: TextStyle(fontSize: 14, color: faint))

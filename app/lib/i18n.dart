@@ -3,6 +3,7 @@
 // 새 문구를 더할 때는 Messages 에 먼저 필드를 적으면, 네 언어 중 빠진 곳을 분석기가 알려 줍니다.
 // 번역은 AI 로 만든 초안입니다. 원어민 검수를 받으면 여기만 고치면 됩니다.
 
+import 'chat.dart';
 import 'quiz.dart';
 
 enum Lang {
@@ -208,6 +209,9 @@ class SeasonText {
     required this.yearRound,
     required this.month,
     required this.rangeSep,
+    required this.pickedTitle,
+    required this.pickedBody,
+    required this.backToNow,
   });
   final String Function(int month) monthOf;
   final String title, body, none;
@@ -217,6 +221,52 @@ class SeasonText {
   final String yearRound;
   final String Function(int month) month;
   final String rangeSep;
+
+  /// 학습 안내자가 다른 달을 골라 보여 줄 때의 제목 · 설명 · 이번 달로 돌아가기
+  final String Function(int month) pickedTitle;
+  final String pickedBody, backToNow;
+}
+
+/// 특산물 학습 안내자(챗봇). 답은 서버가 사이트 자료로만 만들고(Gemini), 퀴즈 문제는 quiz.dart 가 만듭니다.
+class ChatText {
+  const ChatText({
+    required this.open,
+    required this.title,
+    required this.close,
+    required this.intro,
+    required this.notice,
+    required this.placeholder,
+    required this.send,
+    required this.thinking,
+    required this.reset,
+    required this.examples,
+    required this.level,
+    required this.errors,
+    required this.retry,
+    required this.showRegion,
+    required this.openSpecialty,
+    required this.openPlace,
+    required this.filterPlaces,
+    required this.showSeason,
+    required this.hint,
+    required this.why,
+    required this.quizTitle,
+  });
+  final String open, title, close, intro;
+
+  /// AI 답이 틀릴 수 있다는 안내 (늘 보이게)
+  final String notice;
+  final String placeholder, send, thinking, reset;
+  final List<String> examples;
+  final Map<ChatLevel, String> level;
+  final Map<ChatErrorKind, String> errors;
+  final String retry;
+  final String Function(String name) showRegion, openSpecialty, openPlace;
+
+  /// kind: 그 언어의 장소 종류 이름(없으면 전체)
+  final String Function(String? kind, bool carFree) filterPlaces;
+  final String Function(int month) showSeason;
+  final String hint, why, quizTitle;
 }
 
 class DetailText {
@@ -389,6 +439,7 @@ class Messages {
     required this.life,
     required this.calendar,
     required this.learn,
+    required this.chat,
     required this.formatDay,
   });
   final BrandText brand;
@@ -415,6 +466,7 @@ class Messages {
   final LifeText life;
   final CalendarText calendar;
   final LearnText learn;
+  final ChatText chat;
 
   /// 날짜를 그 언어 모양으로 (예: 12월 7일 (월)). intl 패키지 없이 씁니다.
   final String Function(DateTime day) formatDay;
@@ -499,6 +551,9 @@ final _ko = Messages(
     yearRound: '일 년 내내',
     month: (m) => '$m월',
     rangeSep: '~',
+    pickedTitle: (m) => '$m월이 제철',
+    pickedBody: '안내자가 고른 달의 제철 특산물이에요. 누르면 어디서 나고 어떻게 쓰이는지 볼 수 있어요.',
+    backToNow: '이번 달로 돌아가기',
   ),
   detail: DetailText(
     seasonLegend: '한 해 중 제철 (테두리: 이번 달)',
@@ -604,6 +659,33 @@ final _ko = Messages(
       none: '이 종류의 문제를 만들 데이터가 아직 모자라요.',
     ),
   ),
+  chat: ChatText(
+    open: '안내자에게 묻기',
+    title: '학습 안내자',
+    close: '닫기',
+    intro: '제주 특산물을 함께 찾아봐요. 지역 · 제철 · 맛으로 묻거나, 퀴즈를 내 달라고 해 보세요.',
+    notice: '이 사이트의 자료로만 답해요. AI 답이라 틀릴 수 있으니 화면의 자료로 한 번 더 확인해 주세요. 대화는 저장하지 않아요.',
+    placeholder: '궁금한 것을 적어 주세요',
+    send: '보내기',
+    thinking: '자료를 찾는 중…',
+    reset: '새 대화',
+    examples: ['겨울에 제주에서 나는 채소 알려줘', '오메기떡으로 어떤 걸 만들 수 있어?', '구좌 당근과 대정 마늘을 비교해줘', '구좌 당근에 대해 퀴즈 내줘', '차 없이 갈 수 있는 시장만 보여줘'],
+    level: {ChatLevel.easy: '쉽게', ChatLevel.deep: '더 자세히'},
+    errors: {
+      ChatErrorKind.notReady: '안내자가 아직 준비 중이에요. 잠시 뒤에 다시 와 주세요.',
+      ChatErrorKind.tooFast: '질문이 조금 빨라요. 잠시 쉬었다가 다시 물어봐 주세요.',
+      ChatErrorKind.failed: '답을 받지 못했어요. 다시 시도해 주세요.',
+    },
+    retry: '다시 시도',
+    showRegion: (n) => '지도에서 $n 보기',
+    openSpecialty: (n) => '$n 자세히 보기',
+    openPlace: (n) => '$n 지도에서 보기',
+    filterPlaces: (k, c) => '${c ? '차 없이 갈 수 있는 ' : ''}${k ?? (c ? '곳' : '만날 수 있는 곳')} 보기',
+    showSeason: (m) => '$m월 제철 보기',
+    hint: '힌트 줘',
+    why: '왜 그게 정답이야?',
+    quizTitle: '퀴즈',
+  ),
   formatDay: (d) => '${d.month}월 ${d.day}일 (${_weekKo[d.weekday % 7]})',
 );
 
@@ -667,6 +749,9 @@ final _en = Messages(
     yearRound: 'all year',
     month: (m) => _enMonths[m - 1],
     rangeSep: '–',
+    pickedTitle: (m) => 'In season in ${_enMonthsFull[m - 1]}',
+    pickedBody: 'Specialties in season in the month the guide picked. Tap one to see where it comes from and how it is used.',
+    backToNow: 'Back to this month',
   ),
   detail: DetailText(
     seasonLegend: 'Season through the year (outline: this month)',
@@ -772,6 +857,33 @@ final _en = Messages(
       none: "There isn't enough data yet for this kind of question.",
     ),
   ),
+  chat: ChatText(
+    open: 'Ask the guide',
+    title: 'Learning guide',
+    close: 'Close',
+    intro: "Let's explore Jeju specialties together. Ask by region, season or taste, or ask for a quiz.",
+    notice: "Answers use only this site's data. AI can be wrong, so please check the details on the screen. Chats are not saved.",
+    placeholder: 'Ask about Jeju specialties',
+    send: 'Send',
+    thinking: 'Looking through the data…',
+    reset: 'New chat',
+    examples: ['Which vegetables grow in Jeju in winter?', 'What can be made from omegi-tteok?', 'Compare Gujwa carrots and Daejeong garlic', 'Give me a quiz about Gujwa carrots', 'Show only markets I can reach without a car'],
+    level: {ChatLevel.easy: 'Simple', ChatLevel.deep: 'More detail'},
+    errors: {
+      ChatErrorKind.notReady: "The guide isn't ready yet. Please come back a little later.",
+      ChatErrorKind.tooFast: 'That was a bit fast. Please wait a moment and ask again.',
+      ChatErrorKind.failed: "Couldn't get an answer. Please try again.",
+    },
+    retry: 'Try again',
+    showRegion: (n) => 'Show $n on the map',
+    openSpecialty: (n) => 'Open $n',
+    openPlace: (n) => 'Show $n on the map',
+    filterPlaces: (k, c) => 'Show ${k ?? 'places'}${c ? ' reachable without a car' : ''}',
+    showSeason: (m) => 'In season in ${_enMonthsFull[m - 1]}',
+    hint: 'Give me a hint',
+    why: 'Why is that the answer?',
+    quizTitle: 'Quiz',
+  ),
   formatDay: (d) => '${_weekEn[d.weekday % 7]}, ${_enMonths[d.month - 1]} ${d.day}',
 );
 
@@ -835,6 +947,9 @@ final _ja = Messages(
     yearRound: '通年',
     month: (m) => '$m月',
     rangeSep: '〜',
+    pickedTitle: (m) => '$m月が旬',
+    pickedBody: 'ガイドが選んだ月に旬を迎える特産品です。押すと、どこで採れてどう使われるかを見られます。',
+    backToNow: '今月に戻る',
   ),
   detail: DetailText(
     seasonLegend: '一年の旬（枠：今月）',
@@ -940,6 +1055,33 @@ final _ja = Messages(
       none: 'この種類の問題を作るデータがまだ足りません。',
     ),
   ),
+  chat: ChatText(
+    open: 'ガイドに聞く',
+    title: '学びのガイド',
+    close: '閉じる',
+    intro: '済州の特産物を一緒に探しましょう。地域・旬・味で聞いたり、クイズを頼んだりしてみてください。',
+    notice: 'このサイトの情報だけで答えます。AIの答えは間違うことがあるので、画面の情報でも確かめてください。会話は保存しません。',
+    placeholder: '知りたいことを書いてください',
+    send: '送信',
+    thinking: '情報を探しています…',
+    reset: '新しい会話',
+    examples: ['冬に済州でとれる野菜を教えて', 'オメギトックで何が作れる？', '旧左のニンジンと大静のニンニクを比べて', '旧左のニンジンのクイズを出して', '車なしで行ける市場だけ見せて'],
+    level: {ChatLevel.easy: 'やさしく', ChatLevel.deep: 'くわしく'},
+    errors: {
+      ChatErrorKind.notReady: 'ガイドはまだ準備中です。しばらくしてからまた来てください。',
+      ChatErrorKind.tooFast: '質問が少し速すぎます。少し待ってからもう一度どうぞ。',
+      ChatErrorKind.failed: '答えを受け取れませんでした。もう一度お試しください。',
+    },
+    retry: 'もう一度',
+    showRegion: (n) => '地図で$nを見る',
+    openSpecialty: (n) => '$nをくわしく見る',
+    openPlace: (n) => '地図で$nを見る',
+    filterPlaces: (k, c) => '${c ? '車なしで行ける' : ''}${k ?? '場所'}を見る',
+    showSeason: (m) => '$m月の旬を見る',
+    hint: 'ヒントをちょうだい',
+    why: 'どうしてそれが正解？',
+    quizTitle: 'クイズ',
+  ),
   formatDay: (d) => '${d.month}月${d.day}日(${_weekJa[d.weekday % 7]})',
 );
 
@@ -1003,6 +1145,9 @@ final _zh = Messages(
     yearRound: '全年',
     month: (m) => '$m月',
     rangeSep: '~',
+    pickedTitle: (m) => '$m月当季',
+    pickedBody: '向导所选月份的当季特产。点击可了解它产自哪里、如何利用。',
+    backToNow: '回到本月',
   ),
   detail: DetailText(
     seasonLegend: '一年中的时令（边框：本月）',
@@ -1107,6 +1252,33 @@ final _zh = Messages(
       explain: '解析',
       none: '目前数据还不足以出这类题。',
     ),
+  ),
+  chat: ChatText(
+    open: '问问向导',
+    title: '学习向导',
+    close: '关闭',
+    intro: '一起来探索济州特产吧。可以按地区、时令或口味提问，也可以让我出题。',
+    notice: '只根据本网站的资料回答。AI 可能出错，请再对照页面上的资料确认。对话不会保存。',
+    placeholder: '写下你想知道的',
+    send: '发送',
+    thinking: '正在查找资料…',
+    reset: '新对话',
+    examples: ['告诉我冬天济州产的蔬菜', '用 Omegi 糕能做什么？', '比较旧左胡萝卜和大静大蒜', '出一道关于旧左胡萝卜的题', '只显示不开车也能去的市场'],
+    level: {ChatLevel.easy: '简单', ChatLevel.deep: '更详细'},
+    errors: {
+      ChatErrorKind.notReady: '向导还在准备中，请稍后再来。',
+      ChatErrorKind.tooFast: '提问有点快，请稍等再问。',
+      ChatErrorKind.failed: '没能收到回答，请再试一次。',
+    },
+    retry: '再试一次',
+    showRegion: (n) => '在地图上看$n',
+    openSpecialty: (n) => '查看$n详情',
+    openPlace: (n) => '在地图上看$n',
+    filterPlaces: (k, c) => '查看${c ? '不开车也能去的' : ''}${k ?? '地点'}',
+    showSeason: (m) => '查看$m月时令',
+    hint: '给个提示',
+    why: '为什么那是正确答案？',
+    quizTitle: '测验',
   ),
   formatDay: (d) => '${d.month}月${d.day}日 (${_weekZh[d.weekday % 7]})',
 );

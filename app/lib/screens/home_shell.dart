@@ -7,6 +7,7 @@ import '../controllers/guide_controller.dart';
 import '../i18n.dart';
 import '../theme.dart';
 import '../widgets/state_views.dart';
+import 'chat_screen.dart';
 import 'list_screens.dart';
 import 'map_screen.dart';
 
@@ -57,6 +58,16 @@ class HomeShell extends StatelessWidget {
                 index: shell.tab,
                 children: const [MapScreen(), SeasonScreen(), AllSpecialtiesScreen(), PlacesScreen()],
               ),
+          // 학습 안내자(챗봇) 열기. 데이터를 받은 뒤에만 보여 줍니다(안내자가 지도 · 특산물 데이터를 함께 씀).
+          floatingActionButton: hasData
+              ? FloatingActionButton.extended(
+                  onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ChatScreen())),
+                  backgroundColor: AppColors.ink,
+                  foregroundColor: AppColors.sand,
+                  icon: const Icon(Icons.chat_bubble_outline),
+                  label: Text(t.chat.open),
+                )
+              : null,
           bottomNavigationBar: NavigationBar(
             selectedIndex: shell.tab,
             onDestinationSelected: shell.goTab,

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'api/api_client.dart';
 import 'app_scope.dart';
 import 'brand.dart';
+import 'controllers/chat_controller.dart';
 import 'controllers/events_controller.dart';
 import 'controllers/guide_controller.dart';
 import 'i18n.dart';
@@ -27,6 +28,7 @@ class _JejuAppState extends State<JejuApp> {
   late final ShellController _shell = ShellController();
   late final GuideController _guide = GuideController(api: widget.api, lang: widget.lang)..load();
   late final EventsController _events = EventsController(api: widget.api, lang: widget.lang)..load();
+  late final ChatController _chat = ChatController(api: widget.api, guide: _guide);
 
   @override
   void initState() {
@@ -42,6 +44,7 @@ class _JejuAppState extends State<JejuApp> {
     _guide.removeListener(_followLang);
     _guide.dispose();
     _events.dispose();
+    _chat.dispose();
     _shell.dispose();
     super.dispose();
   }
@@ -53,6 +56,7 @@ class _JejuAppState extends State<JejuApp> {
       guide: _guide,
       events: _events,
       shell: _shell,
+      chat: _chat,
       child: MaterialApp(
         title: Brand.name,
         debugShowCheckedModeBanner: false,
