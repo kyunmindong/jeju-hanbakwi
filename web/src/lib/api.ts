@@ -1,6 +1,7 @@
 // 서버(api)를 부르는 곳은 이 파일 하나입니다. 화면·훅은 fetch 를 직접 쓰지 않고 여기 함수만 부릅니다.
 // 서버는 DB 에서 꺼낸 그대로 snake_case(season_months)로 주고, 화면은 camelCase(seasonMonths)를 씁니다.
 // 그 이름 바꾸기를 아래 순수 함수(toRegion, toPlace)로 떼어 두어 서버 없이 테스트합니다.
+import { toGuideActions, type ChatLevel, type GuideAction, type quizForServer } from "./chat";
 import type { FestivalEvent } from "./events";
 import type { Lang } from "./i18n";
 import type { Place, PlaceKind, TravelMode } from "./places";
@@ -195,4 +196,41 @@ export async function fetchGuideData(lang: Lang = "ko"): Promise<GuideData> {
 export async function fetchEvents(lang: Lang = "ko"): Promise<FestivalEvent[]> {
   const data = await getJson<{ items: ApiEvent[] }>(`/events?lang=${lang}`);
   return data.items.map(toEvent);
+}
+
+// ── 특산물 학습 안내자(챗봇) ──
+
+/** 서버가 오류 번호와 함께 실패했을 때 (화면이 503 · 429 를 구분해 안내합니다) */
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    path: string,
+  ) {
+    super(`${path} → ${status}`);
+  }
+}
+
+export type GuideChatRequest = {
+  messages: { role: "user" | "assistant"; text: string }[];
+  level: ChatLevel;
+  month: number;
+  quiz: ReturnType<typeof quizForServer> | null;
+};
+export type GuideChatResult = { reply: string; level: ChatLevel; actions: GuideAction[] };
+
+/** 안내자에게 묻기. 화면은 Gemini 를 직접 부르지 않고 이 서버 주소만 부릅니다(키는 서버에만). */
+export async function postGuideChat(body: GuideChatRequest, lang: Lang = "ko"): Promise<GuideChatResult> {
+  const path = `/guide/chat?lang=${lang}`;
+  const res = await fetch(`${API_URL}${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) throw new ApiError(res.status, path);
+  const data = (await res.json()) as { reply?: string; level?: string; actions?: unknown };
+  return {
+    reply: data.reply ?? "",
+    level: data.level === "deep" ? "deep" : "easy",
+    actions: toGuideActions(data.actions),
+  };
 }
