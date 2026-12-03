@@ -11,10 +11,11 @@ import { LANGS, isLang } from "@/lib/i18n";
 export function SiteHeader() {
   const { lang, t, setLang } = useLang();
   const nav = [
+    // 배우는 부분(지도 · 모든 특산물) 다음에 더 탐색하는 부분(제철 · 축제 · 만날 곳). 화면의 구역 순서와 같습니다.
     { href: "#map", label: t.nav.map },
+    { href: "#all", label: t.nav.all },
     { href: "#season", label: t.nav.season },
     { href: "#calendar", label: t.nav.calendar },
-    { href: "#all", label: t.nav.all },
     { href: "#places", label: t.nav.places },
   ];
 
@@ -84,12 +85,29 @@ export function SiteFooter() {
 
 /** 첫 화면 인사말 글. 배경(사진·그라데이션)은 page.tsx 가 그립니다. */
 export function HeroText() {
-  const { t } = useLang();
+  const { lang, t } = useLang();
+  // 한국어는 "사 / 람들의"처럼 낱말 가운데서 끊기지 않게 띄어쓰기에서만 줄을 바꿉니다(break-keep).
+  // 일본어·중국어는 띄어쓰기가 없어 그렇게 하면 한 덩어리로 화면 밖에 넘치므로 한국어에만 씁니다.
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-6 px-4 pb-16 pt-24 md:pb-20">
+    <div className={`mx-auto w-full max-w-6xl space-y-6 px-4 pb-16 pt-24 md:pb-20 ${lang === "ko" ? "break-keep" : ""}`}>
       <p className="text-xs uppercase tracking-widest text-cat-fruit">{t.brand.eyebrow}</p>
       <h1 className="max-w-4xl font-serif text-4xl leading-snug drop-shadow-sm md:text-6xl md:leading-tight">{t.brand.greeting}</h1>
       <p className="max-w-2xl text-lg leading-relaxed text-sand/85">{t.brand.lead}</p>
+      {/* 이 사이트가 "배우는 곳"임을 첫 화면에서 바로 알 수 있게, 상세 화면과 같은 네 단계 순서를 미리 보여 줍니다. */}
+      <div className="max-w-4xl space-y-3">
+        <p className="text-xs uppercase tracking-widest text-sand/60">{t.path.title}</p>
+        <ol className="grid grid-cols-2 gap-x-6 gap-y-4 md:grid-cols-4">
+          {t.path.steps.map(([title, body], i) => (
+            <li key={title} className="border-t border-sand/30 pt-3">
+              <p className="font-serif text-lg leading-snug">
+                <span className="mr-1.5 text-cat-fruit">{i + 1}</span>
+                {title}
+              </p>
+              <p className="mt-1 text-sm text-sand/70">{body}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
       <a href="#map" className="inline-block border-b border-sand pb-0.5 text-sm hover:border-cat-fruit hover:text-cat-fruit">
         {t.hero.viewMap}
       </a>

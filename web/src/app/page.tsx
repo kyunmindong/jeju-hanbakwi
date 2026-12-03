@@ -1,4 +1,4 @@
-// 첫 화면: 귤나무 배경 위 인사말 → 지도로 보는 특산물 → 이달의 제철 → 모든 특산물 → 만날 수 있는 곳
+// 첫 화면: 인사말과 배우는 순서 → 지역과 특산물 지도(배우기) → 모든 특산물 → 더 탐색하기(제철 · 축제 · 만날 곳)
 import { HeroBackdrop } from "@/components/HeroBackdrop";
 import { HeroText } from "@/components/SiteHeader";
 import { SpecialtyExplorer } from "@/components/SpecialtyExplorer";
