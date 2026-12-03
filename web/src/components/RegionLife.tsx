@@ -7,6 +7,29 @@ import { useLang } from "@/hooks/useLang";
 
 const FACTOR_ICON: Record<EnvFactor, LucideIcon> = { 바람: Wind, 흙: Layers, 바다: Waves, 지형: Mountain, 햇볕: Sun, 물: Droplets };
 
+/** 자연환경 목록. 지역 설명과 특산물 상세의 "왜 거기서 날까" 단계가 함께 씁니다. */
+export function EnvironmentList({ items }: { items: Region["environment"] }) {
+  const { t } = useLang();
+  return (
+    <ul className="space-y-3">
+      {items.map((e) => {
+        const Icon = FACTOR_ICON[e.factor] ?? Layers;
+        return (
+          <li key={e.factor + e.text} className="flex gap-3">
+            <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-pill bg-sand text-secondary">
+              <Icon size={16} aria-hidden="true" />
+            </span>
+            <p className="text-sm leading-relaxed">
+              <span className="mr-1 font-semibold text-secondary">{t.life.factors[e.factor] ?? e.factor}</span>
+              {e.text}
+            </p>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 export function RegionLife({ region }: { region: Region }) {
   const { t } = useLang();
   if (region.environment.length === 0 && region.stories.length === 0) return null;
@@ -18,22 +41,7 @@ export function RegionLife({ region }: { region: Region }) {
           <h4 id={`why-${region.id}`} className="font-serif text-xl">
             {t.life.why}
           </h4>
-          <ul className="space-y-3">
-            {region.environment.map((e) => {
-              const Icon = FACTOR_ICON[e.factor] ?? Layers;
-              return (
-                <li key={e.factor + e.text} className="flex gap-3">
-                  <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-pill bg-sand text-secondary">
-                    <Icon size={16} aria-hidden="true" />
-                  </span>
-                  <p className="text-sm leading-relaxed">
-                    <span className="mr-1 font-semibold text-secondary">{t.life.factors[e.factor] ?? e.factor}</span>
-                    {e.text}
-                  </p>
-                </li>
-              );
-            })}
-          </ul>
+          <EnvironmentList items={region.environment} />
         </section>
       )}
       {region.stories.length > 0 && (
