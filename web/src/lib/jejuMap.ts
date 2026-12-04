@@ -3,7 +3,8 @@
 // 지역은 한라산(가운데)에서 바깥으로 뻗는 구불구불한 경계로 나누고, 섬 모양으로 잘라 냅니다.
 // 진짜 행정 경계가 아니라 "어느 쪽에 있는지" 알려 주는 그림 지도입니다.
 
-export const MAP = { width: 800, height: 380, cx: 400, cy: 192, rx: 360, ry: 148, tilt: -7 };
+// cx · rx: 섬을 왼쪽으로 조금 옮기고 줄여, 동쪽 끝 우도(와 우도 핀)가 안쪽 테두리선에 걸리지 않게.
+export const MAP = { width: 800, height: 380, cx: 392, cy: 192, rx: 350, ry: 148, tilt: -7 };
 
 const rad = (deg: number) => (deg * Math.PI) / 180;
 
@@ -102,9 +103,20 @@ export function mapLabelLines(name: string, maxLength = 10): { lines: string[]; 
   const lines = name
     .split(/\s*[·・]\s*/) // 일본어는 가운뎃점이 전각(・)
     .filter(Boolean)
-    .flatMap((part) => (part.length > 12 ? part.split(/\s+/) : [part]));
+    .flatMap((part) => (part.length > 12 ? packWords(part.split(/\s+/), 12) : [part]));
   const longest = Math.max(...lines.map((l) => l.length));
   return { lines, size: lines.length > 2 || longest > 12 ? "sm" : "md" };
+}
+
+/** 낱말을 한 줄에 limit 글자까지 차례로 채웁니다("Jeju City Center" → "Jeju City" / "Center", 세 줄로 흩어지지 않게). */
+function packWords(words: string[], limit: number): string[] {
+  const lines: string[] = [];
+  for (const word of words) {
+    const last = lines.length - 1;
+    if (last >= 0 && lines[last].length + 1 + word.length <= limit) lines[last] += ` ${word}`;
+    else lines.push(word);
+  }
+  return lines;
 }
 
 /** 이 구역에서 한 줄에 둘 이름 길이. 좁은 구역(25도 이하, 서귀포·남원)은 이름이 옆 구역으로 넘치지 않게 짧게 끊습니다. */
@@ -114,8 +126,11 @@ export function labelMaxLength(angles: [number, number] | null): number {
   return width <= 25 ? 6 : 10;
 }
 
-/** 지역 이름 아래 작은 특산물 줄. 너무 길면 옆 구역과 겹치므로 그리지 않습니다(null). 특산물은 옆 목록과 상세에도 나옵니다. */
+/** 지역 이름 아래 작은 특산물 줄. 다 적으면 너무 길 때는 첫 이름 + 나머지 개수("Carrots +2"),
+ *  그래도 길면 옆 구역과 겹치므로 그리지 않습니다(null). 특산물은 옆 목록과 상세에도 나옵니다. */
 export function mapSubLabel(names: string[], max = 24): string | null {
   const text = names.join(" · ");
-  return text.length <= max ? text : null;
+  if (text.length <= max) return text;
+  const short = `${names[0]} +${names.length - 1}`;
+  return short.length <= max ? short : null;
 }

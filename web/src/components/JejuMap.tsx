@@ -126,7 +126,7 @@ export function JejuMap({ regions, selectedId, onSelect, places, highlightedPlac
           const [lx, ly] = labelPoint(region.angles);
           const label = mapLabelLines(shortName(region.name), labelMaxLength(region.angles));
           const sub = mapSubLabel(region.specialties.map((sp) => shortName(sp.name)));
-          const lineHeight = label.size === "sm" ? 13 : 16;
+          const lineHeight = label.size === "sm" ? 15 : 19;
           // 여러 줄이면 위로 올려 가운데를 맞추고, 특산물 줄은 마지막 이름 줄 아래에 붙입니다.
           const top = ly - 4 - ((label.lines.length - 1) * lineHeight) / 2;
           return (
@@ -135,7 +135,7 @@ export function JejuMap({ regions, selectedId, onSelect, places, highlightedPlac
                 x={lx}
                 y={top}
                 textAnchor="middle"
-                className={`font-serif ${label.size === "sm" ? "text-[12px]" : "text-[15px]"} font-semibold ${selected ? "fill-white" : "fill-ink"}`}
+                className={`font-serif ${label.size === "sm" ? "text-[13.5px]" : "text-[17px]"} font-semibold ${selected ? "fill-white" : "fill-ink"}`}
               >
                 {label.lines.map((line, i) => (
                   <tspan key={line} x={lx} dy={i === 0 ? 0 : lineHeight}>
@@ -146,7 +146,7 @@ export function JejuMap({ regions, selectedId, onSelect, places, highlightedPlac
               {sub && (
                 <text
                   x={lx}
-                  y={top + (label.lines.length - 1) * lineHeight + (label.size === "sm" ? 13 : 18)}
+                  y={top + (label.lines.length - 1) * lineHeight + (label.size === "sm" ? 15 : 20)}
                   textAnchor="middle"
                   className={`${label.size === "sm" ? "text-[9px]" : "text-[11px]"} ${selected ? "fill-white" : "fill-muted"}`}
                 >
@@ -178,14 +178,16 @@ export function JejuMap({ regions, selectedId, onSelect, places, highlightedPlac
               onClick={() => onSelectPlace(place.id)}
               onKeyDown={pressKeys(() => onSelectPlace(place.id))}
             >
-              {selected && <circle cx={x} cy={y} r={14} className="fill-none stroke-ink" strokeWidth={2} />}
-              <circle cx={x} cy={y} r={big ? 8 : 5.5} className={`${PIN[place.kind].fill} stroke-white`} strokeWidth={2} />
+              {/* 눈에 보이는 점보다 넓게 눌리도록 투명한 원을 깝니다(손가락으로 누르기 쉽게). */}
+              <circle cx={x} cy={y} r={16} fill="transparent" />
+              {selected && <circle cx={x} cy={y} r={16} className="fill-none stroke-ink" strokeWidth={2} />}
+              <circle cx={x} cy={y} r={big ? 10 : 7} className={`${PIN[place.kind].fill} stroke-white`} strokeWidth={2} />
               {big && (
                 <text
                   x={x}
-                  y={below ? y + 22 : y - 13}
+                  y={below ? y + 26 : y - 16}
                   textAnchor="middle"
-                  className="pointer-events-none fill-ink stroke-sand text-[12px] font-semibold"
+                  className="pointer-events-none fill-ink stroke-sand text-[13.5px] font-semibold"
                   strokeWidth={4}
                   paintOrder="stroke"
                 >

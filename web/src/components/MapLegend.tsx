@@ -9,7 +9,8 @@ export function MapLegend({ kind, onChange }: Props) {
   const { t } = useLang();
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs" role="group" aria-label={t.map.legendAria}>
-      <span className="text-muted">{t.map.legend}</span>
+      {/* 휴대폰에서는 제목을 한 줄로 따로 두어, 버튼 네 개가 한 줄에 들어가게(마지막 하나만 남는 줄바꿈 방지) */}
+      <span className="basis-full text-muted sm:basis-auto">{t.map.legend}</span>
       {PLACE_KINDS.map((k) => {
         const active = kind === k;
         return (
@@ -18,11 +19,14 @@ export function MapLegend({ kind, onChange }: Props) {
             type="button"
             onClick={() => onChange(active ? null : k)}
             aria-pressed={active}
-            className={`flex items-center gap-1.5 rounded-pill border px-2.5 py-1 transition-colors ${
-              active ? "border-ink bg-ink text-white" : kind ? "border-transparent text-muted" : "border-transparent hover:border-line"
+            // 글자처럼 보이지 않게 처음부터 테두리 · 바탕이 있는 버튼으로(누르면 거르는 단추라는 것이 보이게)
+            className={`flex min-h-9 items-center gap-1.5 rounded-pill border px-2.5 py-1.5 sm:px-3 transition-colors ${
+              active
+                ? "border-ink bg-ink text-white"
+                : `border-line bg-surface hover:border-ink ${kind ? "text-muted" : ""}`
             }`}
           >
-            <span className={`h-2.5 w-2.5 rounded-pill ${PIN[k].bg}`} aria-hidden="true" />
+            <span className={`h-3 w-3 rounded-pill ${PIN[k].bg} ring-2 ring-white`} aria-hidden="true" />
             {t.kinds[k]}
           </button>
         );

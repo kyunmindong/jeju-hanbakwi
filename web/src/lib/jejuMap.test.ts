@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HALLA, MAP, borderLine, hallaPath, islandPath, labelMaxLength, labelPoint, mapPoint, wedgePath, mapLabelLines, mapSubLabel } from "./jejuMap";
+import { HALLA, MAP, UDO, borderLine, hallaPath, islandPath, labelMaxLength, labelPoint, mapPoint, wedgePath, mapLabelLines, mapSubLabel } from "./jejuMap";
 import { REGIONS } from "./specialties";
 
 describe("mapPoint", () => {
@@ -25,7 +25,7 @@ describe("mapPoint", () => {
 describe("경로", () => {
   it("섬과 부채꼴 경로는 닫힌 모양이다", () => {
     expect(islandPath()).toMatch(/^M.* Z$/);
-    expect(wedgePath([0, 30])).toMatch(/^M400 192 L.* Z$/);
+    expect(wedgePath([0, 30])).toMatch(/^M392 192 L.* Z$/);
   });
   it("동쪽(0도)을 지나는 구역도 그려진다", () => {
     // 345 → 25 를 거꾸로(345 → -335) 그리지 않고 40도만큼만 그리는지: 점 개수로 확인
@@ -68,6 +68,8 @@ describe("그림 지도 지역 이름 줄 나누기", () => {
   it("긴 이름은 · 에서, 그래도 길면 띄어쓰기에서 끊고, 세 줄이면 작은 글씨", () => {
     expect(mapLabelLines("Seogwipo Downtown·Jungmun")).toEqual({ lines: ["Seogwipo", "Downtown", "Jungmun"], size: "sm" });
     expect(mapLabelLines("Gujwa·Jocheon")).toEqual({ lines: ["Gujwa", "Jocheon"], size: "md" });
+    // 띄어 쓴 긴 이름은 낱말을 한 줄에 채워 두 줄로(세 줄로 흩어지지 않게)
+    expect(mapLabelLines("Jeju City Center")).toEqual({ lines: ["Jeju City", "Center"], size: "md" });
   });
 });
 
@@ -75,6 +77,8 @@ describe("그림 지도 특산물 줄", () => {
   it("짧으면 · 로 잇고, 길면 그리지 않는다", () => {
     expect(mapSubLabel(["모슬포 방어", "대정 마늘", "청보리"])).toBe("모슬포 방어 · 대정 마늘 · 청보리");
     expect(mapSubLabel(["Hallabong·Cheonhyehyang", "Silver Hairtail"])).toBeNull();
+    // 다 적으면 길 때는 첫 이름 + 나머지 개수
+    expect(mapSubLabel(["Gujwa Carrots", "Abalone", "Turban Shell"])).toBe("Gujwa Carrots +2");
   });
 });
 
@@ -115,6 +119,18 @@ describe("구불구불한 경계", () => {
         for (let s = 0; s <= 1.4; s += 0.05) straight = Math.min(straight, dist(mapPoint(deg, s), label));
       }
       expect(wavy, r.id).toBeGreaterThan(straight * 0.9);
+    }
+  });
+
+  it("우도 · 우도 핀과 섬 둘레의 핀이 지도 안쪽 테두리선(가장자리 10) 안에 들어온다", () => {
+    expect(UDO.at[0] + UDO.r).toBeLessThan(MAP.width - 10);
+    expect(mapPoint(352, 1.1)[0] + 10).toBeLessThan(MAP.width - 10); // 우도 항구 카페 핀(반지름 10)
+    for (let deg = 0; deg < 360; deg += 10) {
+      const [x, y] = mapPoint(deg, 1);
+      expect(x - 10, String(deg)).toBeGreaterThan(10);
+      expect(x + 10, String(deg)).toBeLessThan(MAP.width - 10);
+      expect(y, String(deg)).toBeGreaterThan(10);
+      expect(y, String(deg)).toBeLessThan(MAP.height - 10);
     }
   });
 
