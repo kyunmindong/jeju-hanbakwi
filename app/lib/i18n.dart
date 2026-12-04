@@ -420,7 +420,7 @@ class LearnText {
     required this.quiz,
   });
   final String pathTitle;
-  final List<(String, String)> steps; // 네 단계 [제목, 설명]: 어디서 → 왜 거기서 → 어떻게 써 왔나 → 오늘은 무엇이 되나
+  final List<(String, String)> steps; // 네 단계 [제목, 설명]: 어디서 → 왜 거기서 → 어떻게 써 왔나 → 요즘은 어떻게 즐기나
   final String mapLead; // 지도는 "찾아보는 학습 도구"라는 설명
   final String more, whereLabel;
   final String Function(String region) whyNote; // 이 특산물과 바로 이어진 글이 없을 때: 지역 공통 바탕이라는 안내
@@ -737,7 +737,7 @@ final _ko = Messages(
       ('어디서 날까', '특산물이 나는 지역과 제철'),
       ('왜 거기서 날까', '그 지역의 바람 · 흙 · 바다'),
       ('어떻게 써 왔을까', '제주 사람들의 음식과 생활'),
-      ('오늘은 무엇이 될까', '음식과 가공 특산품'),
+      ('요즘은 어떻게 즐길까', '음식과 가공 특산품'),
     ],
     mapLead: '지도는 어느 지역에서 무엇이 나는지 찾아보는 학습 도구예요. 지역을 누르면 그곳의 자연과 특산물이, 특산물을 누르면 쓰임과 특산품이 이어서 나와요.',
     more: '더 알아보기',
@@ -748,9 +748,9 @@ final _ko = Messages(
     nutrientsMore: '참고: 들어 있는 성분 보기',
     quizLink: '퀴즈로 확인하기',
     detailSteps: {
-      StepGroup.grown: ['어디서 자랄까', '왜 거기서 잘 자랄까', '어떻게 써 왔을까', '오늘은 무엇이 될까'],
-      StepGroup.caught: ['어디서 잡힐까', '왜 거기서 잘 잡힐까', '어떻게 먹어 왔을까', '오늘은 무엇이 될까'],
-      StepGroup.raised: ['어디서 기를까', '어떻게 이 지역 특산물이 되었을까', '어떻게 먹어 왔을까', '오늘은 무엇이 될까'],
+      StepGroup.grown: ['어디서 자랄까', '왜 거기서 잘 자랄까', '어떻게 써 왔을까', '요즘은 어떻게 즐길까'],
+      StepGroup.caught: ['어디서 잡힐까', '왜 거기서 잘 잡힐까', '어떻게 먹어 왔을까', '요즘은 어떻게 즐길까'],
+      StepGroup.raised: ['어디서 기를까', '어떻게 이 지역 특산물이 되었을까', '어떻게 먹어 왔을까', '요즘은 어떻게 즐길까'],
       StepGroup.food: ['어느 지역 음식일까', '어떻게 이 지역 음식이 되었을까', '어떻게 먹어 왔을까', '어떻게 상품으로 이어졌을까'],
     },
     quiz: QuizText(

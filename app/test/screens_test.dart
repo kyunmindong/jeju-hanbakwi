@@ -88,7 +88,7 @@ void main() {
     await pumpApp(tester, FakeApi());
     expect(find.text('제주의 땅과 바다가 키운 재료, 사람들의 손으로 이어진 맛.'), findsOneWidget);
     expect(find.text('이렇게 배워요'), findsOneWidget);
-    for (final step in ['어디서 날까', '왜 거기서 날까', '어떻게 써 왔을까', '오늘은 무엇이 될까']) {
+    for (final step in ['어디서 날까', '왜 거기서 날까', '어떻게 써 왔을까', '요즘은 어떻게 즐길까']) {
       expect(find.textContaining(step, findRichText: true), findsOneWidget, reason: step);
     }
     // 지도는 "찾아보는 학습 도구"라는 설명
@@ -106,7 +106,7 @@ void main() {
     // ① 나는 곳: 지역 이름은 글자 모양을 섞은 Text.rich 라 findRichText 로 찾습니다.
     expect(find.descendant(of: find.byType(SpecialtyDetailScreen), matching: find.textContaining('남원', findRichText: true)), findsWidgets);
     // 노지 감귤은 기르는 과일이라 "자랄까"로 묻습니다(음식 · 수산물은 다른 물음).
-    final titles = ['어디서 자랄까', '왜 거기서 잘 자랄까', '어떻게 써 왔을까', '오늘은 무엇이 될까', '더 알아보기'];
+    final titles = ['어디서 자랄까', '왜 거기서 잘 자랄까', '어떻게 써 왔을까', '요즘은 어떻게 즐길까', '더 알아보기'];
     // 아래로만 내리며 차례로 찾으므로, 찾아지면 위에서 아래로 이 순서대로 있다는 뜻입니다.
     for (final title in titles) {
       await tester.scrollUntilVisible(inDetail(title), 100); // 200 씩이면 ② 가 접혀 짧아진 뒤 ④ 제목을 건너뛰어 지나침
