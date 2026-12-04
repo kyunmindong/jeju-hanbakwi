@@ -5,8 +5,20 @@
 """
 
 import json
+import logging
+import time
 
 import httpx
+
+log = logging.getLogger("gemini")
+
+# Gemini 가 잠깐 바쁠 때 오는 응답(2026-12-04 실측: 3.5-flash-lite 가 16번 중 5번 503 UNAVAILABLE). 다시 물으면 대개 답합니다.
+TRANSIENT = {500, 502, 503, 504}
+# 다시 묻기 전 쉬는 시간(초): 같은 모델로 한 번, 그다음 예비 모델로 한 번
+RETRY_PAUSES = (0.5, 1.0)
+# 한 요청에 Gemini 를 기다리는 전체 시간(초). 다시 묻기까지 합쳐 이 안에서 끝냅니다(서버 함수 시간 안에 들게).
+BUDGET = 22.0
+sleep = time.sleep  # 테스트는 기다리지 않게 바꿔 끼웁니다
 
 API = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 
@@ -22,22 +34,51 @@ def thinking_config(model: str) -> dict:
 class LLMError(Exception):
     """Gemini 가 답하지 못했거나 답이 약속한 모양(JSON)이 아닐 때. status: Gemini 의 응답 번호(있으면)"""
 
-    def __init__(self, message: str, status: int | None = None):
+    def __init__(self, message: str, status: int | None = None, transient: bool = False):
         super().__init__(message)
         self.status = status
+        # 잠깐의 실패(바쁨 · 연결 끊김)라 다시 물어볼 만한지
+        self.transient = transient or status in TRANSIENT
 
 
 class GeminiClient:
-    def __init__(self, api_key: str, model: str, timeout: float = 25.0):
+    def __init__(self, api_key: str, model: str, timeout: float = 25.0, fallback_model: str = "", budget: float = BUDGET):
         self.api_key = api_key
         self.model = model
         self.timeout = timeout
+        # 같은 모델이 두 번 바쁘면 마지막으로 물어볼 예비 모델(없으면 같은 모델로 두 번만)
+        self.fallback_model = fallback_model if fallback_model and fallback_model != model else ""
+        self.budget = budget
 
     def generate_json(self, system: str, turns: list[dict], schema: dict) -> dict:
         """system: 지시와 자료, turns: [{"role": "user"|"model", "text": ...}], schema: 답의 JSON 모양.
 
         답은 schema 모양의 dict 로 돌려줍니다. 실패하면 LLMError.
+        Gemini 가 잠깐 바쁘면(500 · 502 · 503 · 504, 연결 끊김) 같은 모델로 한 번 더, 그래도 안 되면 예비 모델로 한 번 더 묻습니다.
+        키 · 한도 · 요청 오류(400 · 401 · 403 · 404 · 429)와 시간 초과는 다시 묻지 않습니다.
         """
+        plan = [self.model, self.model] + ([self.fallback_model] if self.fallback_model else [])
+        start = time.monotonic()
+        last: LLMError | None = None
+        for i, model in enumerate(plan):
+            if i:
+                pause = RETRY_PAUSES[min(i - 1, len(RETRY_PAUSES) - 1)]
+                left = self.budget - (time.monotonic() - start) - pause
+                if left < 5:  # 다시 물어도 답을 기다릴 시간이 모자라면 그만
+                    break
+                log.warning("Gemini 다시 묻기 %d (%s → %s)", i, last, model)
+                sleep(pause)
+            left = self.budget - (time.monotonic() - start)
+            try:
+                return self._once(model, system, turns, schema, min(self.timeout, left))
+            except LLMError as e:
+                if not e.transient:
+                    raise
+                last = e
+        assert last is not None
+        raise last
+
+    def _once(self, model: str, system: str, turns: list[dict], schema: dict, timeout: float) -> dict:
         body = {
             "systemInstruction": {"parts": [{"text": system}]},
             "contents": [{"role": t["role"], "parts": [{"text": t["text"]}]} for t in turns],
@@ -47,18 +88,20 @@ class GeminiClient:
                 "temperature": 0.4,
                 "maxOutputTokens": 2048,
                 # 생각하는 단계를 줄이면 답이 빨라 Vercel 함수 시간 안에 듭니다(자료를 함께 넘기므로 깊은 추론은 덜 필요).
-                "thinkingConfig": thinking_config(self.model),
+                "thinkingConfig": thinking_config(model),
             },
         }
         try:
             res = httpx.post(
-                API.format(model=self.model),
+                API.format(model=model),
                 headers={"x-goog-api-key": self.api_key, "Content-Type": "application/json"},
                 json=body,
-                timeout=self.timeout,
+                timeout=timeout,
             )
-        except httpx.HTTPError as e:  # 시간 초과도 여기(ReadTimeout)
+        except httpx.TimeoutException as e:  # 시간을 다 썼으므로 다시 묻지 않습니다
             raise LLMError(f"연결 실패: {type(e).__name__}") from e
+        except httpx.HTTPError as e:  # 연결 끊김 등은 다시 물어볼 만함
+            raise LLMError(f"연결 실패: {type(e).__name__}", transient=True) from e
         if res.status_code != 200:
             # 기록에는 상태 번호와 이유 낱말(예: RESOURCE_EXHAUSTED)만 남깁니다(받은 글 · 키는 남기지 않음).
             try:

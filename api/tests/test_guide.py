@@ -25,6 +25,11 @@ class FakeLLM:
 
 
 @pytest.fixture(autouse=True)
+def no_retry_pause(monkeypatch):
+    monkeypatch.setattr(gemini, "sleep", lambda seconds: None)  # 다시 묻기 전 쉬는 시간을 기다리지 않음
+
+
+@pytest.fixture(autouse=True)
 def fresh_limiter(monkeypatch):
     monkeypatch.setattr(guide, "limiter", guide.RateLimiter(limit=1000))
     # 답의 모양을 보는 테스트는 횟수에 걸리지 않게 넉넉히. 횟수 테스트는 3 으로 다시 정합니다.
@@ -259,6 +264,83 @@ def test_gemini_client_reads_json_and_reports_errors(monkeypatch):
         GeminiClient("k", "m").generate_json("s", [], {})
 
 
+OK_BODY = {"candidates": [{"content": {"parts": [{"text": '{"reply": "네", "level": "easy", "actions": []}'}]}}]}
+
+
+def scripted_post(monkeypatch, replies):
+    """replies 를 차례로 돌려주는 가짜 Gemini. 부른 모델 이름을 기록합니다."""
+    models = []
+
+    def fake_post(url, headers, json, timeout):
+        models.append(url.split("models/")[1].split(":")[0])
+        r = replies[len(models) - 1]
+        if isinstance(r, Exception):
+            raise r
+        return httpx.Response(r, json=OK_BODY if r == 200 else {"error": {"status": "UNAVAILABLE"}})
+
+    monkeypatch.setattr(gemini.httpx, "post", fake_post)
+    return models
+
+
+def test_gemini_busy_once_is_asked_again_with_same_model(monkeypatch):
+    models = scripted_post(monkeypatch, [503, 200])
+    out = GeminiClient("k", "main-model", fallback_model="spare-model").generate_json("s", [], {})
+    assert out["reply"] == "네"
+    assert models == ["main-model", "main-model"]
+
+
+def test_gemini_busy_twice_goes_to_fallback_model(monkeypatch):
+    models = scripted_post(monkeypatch, [503, 500, 200])
+    assert GeminiClient("k", "main-model", fallback_model="spare-model").generate_json("s", [], {})["reply"] == "네"
+    assert models == ["main-model", "main-model", "spare-model"]
+
+
+def test_gemini_busy_every_time_gives_up_after_three_tries(monkeypatch):
+    models = scripted_post(monkeypatch, [503, 503, 503, 200])
+    with pytest.raises(LLMError) as e:
+        GeminiClient("k", "main-model", fallback_model="spare-model").generate_json("s", [], {})
+    assert e.value.status == 503 and len(models) == 3
+    # 예비 모델이 없거나 같으면 두 번만
+    models = scripted_post(monkeypatch, [503, 503, 200])
+    with pytest.raises(LLMError):
+        GeminiClient("k", "main-model", fallback_model="main-model").generate_json("s", [], {})
+    assert len(models) == 2
+
+
+@pytest.mark.parametrize("status", [400, 401, 403, 404, 429])
+def test_gemini_key_or_quota_errors_are_not_asked_again(monkeypatch, status):
+    models = scripted_post(monkeypatch, [status, 200])
+    with pytest.raises(LLMError) as e:
+        GeminiClient("k", "main-model", fallback_model="spare-model").generate_json("s", [], {})
+    assert e.value.status == status and len(models) == 1
+
+
+def test_gemini_dropped_connection_is_retried_but_timeout_is_not(monkeypatch):
+    models = scripted_post(monkeypatch, [httpx.ConnectError("끊김"), 200])
+    assert GeminiClient("k", "m").generate_json("s", [], {})["reply"] == "네"
+    assert len(models) == 2
+    models = scripted_post(monkeypatch, [httpx.ReadTimeout("느림"), 200])
+    with pytest.raises(LLMError):
+        GeminiClient("k", "m").generate_json("s", [], {})
+    assert len(models) == 1
+
+
+def test_gemini_does_not_retry_without_time_left(monkeypatch):
+    models = scripted_post(monkeypatch, [503, 200])
+    with pytest.raises(LLMError):
+        GeminiClient("k", "m", budget=3).generate_json("s", [], {})
+    assert len(models) == 1
+
+
+def test_server_and_user_clients_get_fallback_model(monkeypatch):
+    from config import settings
+    from deps import get_user_llm
+    monkeypatch.setattr(settings, "gemini_api_key", "abc")
+    monkeypatch.setattr(settings, "gemini_fallback_model", "spare-model")
+    assert get_llm().fallback_model == "spare-model"
+    assert get_user_llm(USER_KEY).fallback_model == "spare-model"
+
+
 def test_thinking_config_by_model_family():
     assert gemini.thinking_config("gemini-2.5-flash") == {"thinkingBudget": 0}
     assert gemini.thinking_config("gemini-3.5-flash-lite") == {"thinkingLevel": "minimal"}
@@ -310,7 +392,7 @@ def use_user_key(monkeypatch, llm):
     """본인 키(X-Gemini-Key)로 만든 Gemini 대신 가짜를 돌려주고, 받은 키를 기록합니다."""
     seen = []
 
-    def fake_client(key, model):
+    def fake_client(key, model, **kwargs):
         seen.append(key)
         return llm
 

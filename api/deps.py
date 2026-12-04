@@ -27,7 +27,7 @@ def get_llm() -> GeminiClient | None:
     """챗봇이 쓸 Gemini. 키가 없으면 None. 테스트는 이 함수를 가짜로 바꿔 끼웁니다."""
     if not settings.gemini_api_key:
         return None
-    return GeminiClient(settings.gemini_api_key, settings.gemini_model)
+    return GeminiClient(settings.gemini_api_key, settings.gemini_model, fallback_model=settings.gemini_fallback_model)
 
 
 def get_user_llm(x_gemini_key: str | None = Header(default=None)) -> GeminiClient | None:
@@ -40,7 +40,7 @@ def get_user_llm(x_gemini_key: str | None = Header(default=None)) -> GeminiClien
     key = x_gemini_key.strip()
     if not USER_KEY_PATTERN.fullmatch(key):
         raise HTTPException(status_code=400, detail="Gemini API 키 모양이 아니에요. 다시 확인해 주세요.")
-    return GeminiClient(key, settings.gemini_model)
+    return GeminiClient(key, settings.gemini_model, fallback_model=settings.gemini_fallback_model)
 
 
 # 화면이 처음 열 때 만든 무작위 UUID. 누구인지 알 수 없는 번호라 무료 횟수를 세는 데만 씁니다.
