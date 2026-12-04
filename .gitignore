@@ -18,3 +18,6 @@ Thumbs.db
 # 도구가 만드는 작업 폴더
 .omc/
 .claude/
+
+# dev.cmd 가 남기는 실행 기록 · 프로세스 번호
+.dev/
