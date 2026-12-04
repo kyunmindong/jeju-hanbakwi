@@ -441,3 +441,9 @@ VS Code 에서는 `Ctrl+Shift+P` → `Tasks: Run Task` 의 "검사: …" 작업�
 |---|---|---|---|
 | 1. 웹 | `lib/quizRecord.ts`(기록 · 배지 계산 · 저장) · `lib/quizRecordText.ts`(4개 언어) · `components/QuizRecordCard.tsx`(숫자 넷 + 배지 6개, 못 받은 배지는 흐리게 진행도) · `DeckQuiz.tsx`(답할 때 · 판 끝날 때 기록, 판 결과에 "새 배지를 받았어요!", 기록 지우기는 확인 창) | vitest 159 통과(새 `quizRecord.test.ts` 7개), tsc · eslint 통과 | ✅ 헤드리스 크롬(배포 서버 연결): 한 판 풀기 → "새 배지 · 🌱 첫걸음" → 새로고침해도 기록 유지 → 영어로 바꾸면 카드 글도 영어, 휴대폰 폭 2칸 배치, 콘솔 오류 없음 |
 | 2. 앱 | `lib/quiz_record.dart`(웹과 같은 규칙 · 글) · `QuizRecordStore`(main.dart 가 휴대폰 저장소로, AppScope 로 전달) · `quiz_screen.dart`(기록 카드 · 새 배지 알림 · 기록 지우기 확인 창) | flutter analyze 문제 없음, GitHub Actions 앱 테스트 169 통과(새 `quiz_record_test.dart` 7개 + 화면 테스트 2개) | ✅ 에뮬레이터(영어): 한 판 풀기 → 새 배지 알림 → 앱을 껐다 켜도 기록 유지 → 기록 지우기 확인 창 → 빈 기록 |
+
+### 제주 곳간 — 빠진 특산품 사진 채우기 (2026-12-04)
+
+| 조각 | 한 일 | 검사 | 확인 |
+|---|---|---|---|
+| 1. 갈치국 · 방어 맑은탕 · 말린 고사리 사진 | 위키미디어 공용에 그 음식 사진이 없어 가장 비슷한 사진(대구탕 2장 · 절인 고사리, 모두 CC BY-SA 4.0)을 `web/public/photos/products/` 에 넣고 alt 에 실제 보이는 것을 적음. 앱은 같은 웹 주소의 사진을 씀(`app/lib/photos.dart`). 특산물 20/20 · 특산품 40/40 · 첫 화면 사진 모두 있음(만날 곳은 원래 사진 없이 설계) | vitest `photos.test.ts` 에 "특산품 40가지 모두 사진" 검사 추가 · 통과, flutter analyze 문제 없음 | ✅ 로컬 웹(배포 서버 연결)에서 모슬포 방어 상세 → 방어 맑은탕 카드에 사진과 출처 줄 |

@@ -71,9 +71,11 @@ final Map<String, Photo> productPhotos = {
   'hallabong-syrup': _product("hallabong-syrup", "작은 그릇에 담은 유자청과 그 청을 탄 차 한 잔", "국립국어원", "CC BY-SA 2.0 KR", "Yujacha.jpg"),
   'hallabong-juice': _product("hallabong-juice", "유리잔에 따르는 주황빛 감귤 주스", "미국 농무부", "퍼블릭 도메인", "Orange_juice_1_edit1.jpg"),
   'galchi-jorim': _product("galchi-jorim", "무쇠 냄비에 갈치·감자·고추를 넣고 졸인 갈치조림", "세미짱", "CC BY 4.0", "Galchi-jorim.jpg"),
+  'galchi-guk': _product("galchi-guk", "뚝배기에 흰 생선 살과 무 · 파를 넣어 맑게 끓인 생선국(사진은 대구탕)", "대경라이프", "CC BY-SA 4.0", "Daegu-tang_1.jpg"),
   'matcha-latte': _product("matcha-latte", "나무 탁자 위 검은 잔에 나뭇잎 모양 라테 아트를 올린 말차 라테", "Irvan Ary Maulana", "CC BY-SA 4.0", "Matcha_tea_latte_with_rosetta_latte_art.jpg"),
   'green-tea-roll': _product("green-tea-roll", "오설록 녹차 아이스크림과 녹차 롤케이크 두 조각", "Norton Ip", "CC BY-SA 2.0", "Green_tea_ice_cream_and_tea_roll_cakes.jpg"),
   'yellowtail-sashimi': _product("yellowtail-sashimi", "큰 접시에 붉은 뱃살과 흰 살을 두툼하게 썰어 둥글게 담은 방어회", "Choi2451", "CC BY-SA 4.0", "Bangeo-hoe_in_Daegu,_South_Korea.jpg"),
+  'yellowtail-jiri': _product("yellowtail-jiri", "무와 파를 넣어 맑게 끓인 생선탕과 밥 · 반찬 한 상(사진은 대구탕)", "Jocelyndurrey", "CC BY-SA 4.0", "%EB%8C%80%EA%B5%AC%ED%83%95.jpg"),
   'black-garlic': _product("black-garlic", "통 흑마늘과 반으로 잘라 까맣게 익은 속이 보이는 흑마늘", "Jacek Halicki", "CC BY-SA 4.0", "2023_Czarny_czosnek_fermentowany_(1).jpg"),
   'garlic-pickle': _product("garlic-pickle", "간장물에 담근 통마늘 장아찌를 흰 그릇에 담은 모습", "wizdata", "CC0", "Maneul-jangajji.jpg"),
   'bori-ppang': _product("bori-ppang", "보리 이삭과 곡물 옆에 차려 놓은 여러 가지 빵", "Peggy Greb (미국 농무부)", "퍼블릭 도메인", "Oats,_barley_and_bread.jpg"),
@@ -85,6 +87,7 @@ final Map<String, Photo> productPhotos = {
   'shiitake-dried': _product("shiitake-dried", "갓 표면이 꽃무늬처럼 하얗게 갈라진 말린 표고(화고)", "Fumikas Sagisavas", "CC0", "Large_basswood_white_shiitake_mushroom_(1).jpg"),
   'shiitake-powder': _product("shiitake-powder", "말린 버섯을 방금 곱게 간 가루와 계량 숟가락", "Alex Ex", "CC BY-SA 4.0", "Mushroom_powder,_Boletus_edulis,_dried_and_freshly_ground.jpg"),
   'gosari-yukgaejang': _product("gosari-yukgaejang", "고사리가 듬뿍 든 육개장과 밥·반찬 한 상", "HEEYON KIM", "CC BY 2.0", "%EC%9C%A1%EA%B0%9C%EC%9E%A5.jpg"),
+  'gosari-dried': _product("gosari-dried", "말려 두었다 불린 것처럼 갈색이 된 고사리 줄기를 접시에 담은 모습(소금에 절여 둔 고사리)", "Andshel", "CC BY-SA 4.0", "%D0%A1%D0%BE%D0%BB%D0%B5%D0%BD%D1%8B%D0%B9_%D0%BF%D0%B0%D0%BF%D0%BE%D1%80%D0%BE%D1%82%D0%BD%D0%B8%D0%BA-%D0%BE%D1%80%D0%BB%D1%8F%D0%BA_%D0%BA%D1%83%D0%BB%D0%B8%D0%BD%D0%B0%D1%80%D0%BD%D1%8B%D0%B9_%D0%BF%D0%BE%D0%BB%D1%83%D1%84%D0%B0%D0%B1%D1%80%D0%B8%D0%BA%D0%B0%D1%82.JPG"),
 };
 
 Photo _hero(String id, String author, String license, String file) =>

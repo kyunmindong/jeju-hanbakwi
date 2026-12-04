@@ -105,12 +105,15 @@
 | `specialties/shiitake.jpg` | 표고버섯 | 갓 겉면에 흰 무늬가 있는 표고버섯 두 개 | Batholith | 퍼블릭 도메인 | [보기](https://commons.wikimedia.org/wiki/File:Lentinula_edodes_20101113_a.jpg) |
 | `specialties/bracken.jpg` | 고사리 | 삶아서 보랏빛이 도는 고사리 줄기를 한데 모은 모습 | Fumikas Sagisavas | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Mild_bracken.jpg) |
 
-### 특산품 (37 / 40)
+### 특산품 (40 / 40)
 
-사진이 없어 분류 그림으로 나오는 것: 갈치국, 방어 맑은탕, 말린 고사리
+갈치국 · 방어 맑은탕 · 말린 고사리는 그 음식 사진이 공용에 없어, 가장 비슷한 사진을 쓰고 "사진에 보이는 것"에 실제 내용을 적었습니다(2026-12-04).
 
 | 파일 | 대상 | 사진에 보이는 것 | 저작자 | 라이선스 | 원본 |
 |---|---|---|---|---|---|
+| `products/galchi-guk.jpg` | 갈치국 | 뚝배기에 흰 생선 살과 무 · 파를 넣어 맑게 끓인 생선국(사진은 대구탕) | 대경라이프 | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Daegu-tang_1.jpg) |
+| `products/yellowtail-jiri.jpg` | 방어 맑은탕 | 무와 파를 넣어 맑게 끓인 생선탕과 밥 · 반찬 한 상(사진은 대구탕) | Jocelyndurrey | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:%EB%8C%80%EA%B5%AC%ED%83%95.jpg) |
+| `products/gosari-dried.jpg` | 말린 고사리 | 말려 두었다 불린 것처럼 갈색이 된 고사리 줄기를 접시에 담은 모습(소금에 절여 둔 고사리) | Andshel | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:%D0%A1%D0%BE%D0%BB%D0%B5%D0%BD%D1%8B%D0%B9_%D0%BF%D0%B0%D0%BF%D0%BE%D1%80%D0%BE%D1%82%D0%BD%D0%B8%D0%BA-%D0%BE%D1%80%D0%BB%D1%8F%D0%BA_%D0%BA%D1%83%D0%BB%D0%B8%D0%BD%D0%B0%D1%80%D0%BD%D1%8B%D0%B9_%D0%BF%D0%BE%D0%BB%D1%83%D1%84%D0%B0%D0%B1%D1%80%D0%B8%D0%BA%D0%B0%D1%82.JPG) |
 | `products/omegi-sul.jpg` | 오메기술 (오메기떡) | 술을 빚으려고 나무 그릇에 잘게 부숴 담은 누룩 | 대한민국 정부(Korea.net) | CC BY-SA 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Jeju_Island_20141129_13_(15742850077).jpg) |
 | `products/omegi-dessert.jpg` | 오메기떡 디저트 (오메기떡) | 흑임자·콩·팥 등 여러 색 고물을 묻혀 접시에 담은 작은 경단 | Hyeon-Jeong Suk | CC BY 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Gyeongdan.jpg) |
 | `products/dombe.jpg` | 돔베고기 (흑돼지) | 나무 도마에 썰어 올린 삶은 돼지고기(돔베고기)와 상추 | 신동혁 | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Dombe-gogi.jpg) |
