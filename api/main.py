@@ -13,7 +13,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from config import settings
-from routers import gotgan, guide, spots, system
+from routers import gotgan, guide, members, spots, system
 
 app = FastAPI(title="제주 한 바퀴 API", version="1.1.0")
 
@@ -32,3 +32,4 @@ app.include_router(system.router)   # /health
 app.include_router(spots.router)    # /meta, /spots
 app.include_router(gotgan.router)   # /regions, /specialties, /places, /events (제주 곳간)
 app.include_router(guide.router)    # /guide/chat (특산물 학습 안내자 챗봇)
+app.include_router(members.router)  # /members/... (사이트 회원 가입 · 로그인 · 탈퇴)
