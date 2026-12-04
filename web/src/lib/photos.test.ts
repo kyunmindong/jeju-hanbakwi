@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { HERO_PHOTO, PRODUCT_PHOTOS, SPECIALTY_PHOTOS, type Photo } from "./photos";
+import { HERO_PHOTOS, PRODUCT_PHOTOS, SPECIALTY_PHOTOS, type Photo } from "./photos";
 import { REGIONS } from "./specialties";
 
 const specialties = REGIONS.flatMap((r) => r.specialties);
@@ -47,9 +47,16 @@ describe("특산품 사진", () => {
 });
 
 describe("첫 화면 배경 사진", () => {
-  it("파일이 있고 저작권 걱정이 없다", () => {
-    expect(existsSync(path.join(process.cwd(), "public", HERO_PHOTO.src))).toBe(true);
-    expect(["CC0", "퍼블릭 도메인"]).toContain(HERO_PHOTO.license);
-    expect(HERO_PHOTO.page.startsWith("https://commons.wikimedia.org/wiki/File:")).toBe(true);
+  it("여러 장이 차례로 바뀌고, 모두 파일이 있고 쓸 수 있는 라이선스이며 출처를 적었다", () => {
+    expect(HERO_PHOTOS.length).toBeGreaterThanOrEqual(5);
+    expect(HERO_PHOTOS[0].src).toBe("/photos/hero/tangerine-tree.jpg"); // 첫 장은 지금처럼 감귤
+    expect(new Set(HERO_PHOTOS.map((p) => p.src)).size).toBe(HERO_PHOTOS.length);
+    for (const p of HERO_PHOTOS) {
+      expect(existsSync(path.join(process.cwd(), "public", p.src)), p.src).toBe(true);
+      expect(p.license, p.src).toMatch(ALLOWED);
+      expect(p.author.trim(), p.src).not.toBe("");
+      expect(p.alt, p.src).toBe(""); // 꾸밈용 배경
+      expect(p.page.startsWith("https://commons.wikimedia.org/wiki/File:"), p.src).toBe(true);
+    }
   });
 });
