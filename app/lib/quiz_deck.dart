@@ -53,10 +53,16 @@ List<BankItem> parseQuizBank(String json) =>
 
 /// 앱에 함께 넣은 문제은행(웹의 content/quiz-bank.json 과 같은 파일)을 읽습니다.
 /// 한 번 읽으면 그 결과를 계속 씁니다(탭을 다시 열어도 다시 읽지 않음).
-/// 위젯 테스트에서는 파일 읽기가 가짜 시계 안에서 끝나지 않으므로, 테스트가 먼저 tester.runAsync 로 읽어 둡니다.
+/// 위젯 테스트에서는 파일 읽기가 가짜 시계 안에서 끝나지 않으므로, 테스트가 먼저 tester.runAsync 로 읽어 두고
+/// 화면은 이미 읽은 목록([loadedQuizBank])이 있으면 기다리지 않고 바로 씁니다.
 Future<List<BankItem>>? _bankCache;
-Future<List<BankItem>> loadQuizBank() =>
-    _bankCache ??= rootBundle.loadString('assets/quiz-bank.json').then(parseQuizBank);
+List<BankItem>? _bankLoaded;
+List<BankItem>? get loadedQuizBank => _bankLoaded;
+Future<List<BankItem>> loadQuizBank() => _bankCache ??= rootBundle.loadString('assets/quiz-bank.json').then((text) {
+      final bank = parseQuizBank(text);
+      _bankLoaded = bank;
+      return bank;
+    });
 
 const perRound = 3;
 
