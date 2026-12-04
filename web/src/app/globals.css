@@ -88,6 +88,14 @@ body {
 
 html {
   scroll-behavior: smooth;
+  /* 탭 · 앵커로 옮길 때 제목이 고정 헤더(메뉴 두 줄 ≈ 93px) 밑에 가려지지 않게 */
+  scroll-padding-top: 7rem;
+}
+@media (min-width: 1280px) {
+  /* xl 부터는 헤더가 한 줄(56px) */
+  html {
+    scroll-padding-top: 6rem;
+  }
 }
 
 /* 키보드로 이동할 때 포커스가 항상 보이게 합니다(접근성). */
