@@ -99,7 +99,7 @@ cd app; flutter analyze; cd ..                               # 앱 (테스트는
 
 - DB 표가 바뀌면(`supabase\migrations\` 에 새 파일): Supabase 대시보드 > **SQL Editor** 에 그 파일을 붙여 넣고 실행합니다. 번호 순서대로, 이미 실행한 것은 다시 하지 않습니다.
 - 서버의 비밀 키는 Vercel 프로젝트(jeju-gotgan-api) > Settings > Environment Variables 에 있습니다.
-- 앱 스토어 출시는 [앱 스토어 출시 안내](store-release.md).
+- 앱 스토어 출시는 이번에 취소했습니다. 다시 할 때 [앱 스토어 출시 안내](store-release.md).
 
 ## 7. 막힐 때
 
