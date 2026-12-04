@@ -92,7 +92,7 @@ git checkout my-jeju
 | [구조와 설계](docs/architecture.md) | 층 나누기, 자료가 흐르는 길, 테스트 전략 |
 | [화면 · 디자인 기준](docs/design.md) | 디자인 토큰, 화면 구성 |
 | [배포 안내](docs/deploy.md) | Supabase + Vercel 에 올리는 순서 |
-| [앱 스토어 출시 안내](docs/store-release.md) | 구글 플레이 · 앱 스토어 비용과 조건, 업로드 키, `.aab` 만들기 (지금은 출시 대기) |
+| [앱 스토어 출시 안내](docs/store-release.md) | 구글 플레이 · 앱 스토어 비용과 조건, 업로드 키, `.aab` 만들기 (이번에는 출시 취소 — 준비한 것만 남김) |
 | [개인정보 처리방침](api/content/privacy.md) · [수집 · 이용 동의서](api/content/consent.md) | 서버가 웹 · 앱 화면에 내려주는 원문 |
 | [체크리스트](docs/CHECKLIST.md) | 무엇을 확인했고(✅) 무엇이 남았는지(⏳) |
 | [사진 출처](docs/photo-credits.md) | 사진의 저작자와 라이선스 |
