@@ -133,7 +133,7 @@ class AllSpecialtiesScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   SectionHeader(title: t.allTitle, trailing: t.allCount(all.length)),
-                  for (final group in countByCategory(guide.regions)) ...[
+                  for (final group in categoryGroups(guide.regions)) ...[
                     const SizedBox(height: 24),
                     Container(
                       padding: const EdgeInsets.only(bottom: 6),
@@ -141,14 +141,14 @@ class AllSpecialtiesScreen extends StatelessWidget {
                       child: Row(
                         children: [
                           Expanded(
-                            child: Text(t.category(group.category),
+                            child: Text(group.categories.map(t.category).join(' · '),
                                 style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
                           ),
                           Text('${group.count}', style: const TextStyle(fontSize: 14, color: AppColors.muted)),
                         ],
                       ),
                     ),
-                    for (final x in all.where((x) => x.specialty.category == group.category))
+                    for (final x in all.where((x) => group.categories.contains(x.specialty.category)))
                       InkWell(
                         onTap: () => openSpecialty(context, x.specialty.id),
                         child: Padding(
@@ -167,7 +167,11 @@ class AllSpecialtiesScreen extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(width: 8),
-                              Text(x.region.name, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                              // 여러 분류를 모은 묶음에서는 어느 분류인지도 적습니다.
+                              Text(
+                                group.categories.length > 1 ? '${t.category(x.specialty.category)} · ${x.region.name}' : x.region.name,
+                                style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                              ),
                             ],
                           ),
                         ),

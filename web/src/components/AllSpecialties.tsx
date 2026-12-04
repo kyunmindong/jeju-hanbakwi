@@ -1,6 +1,6 @@
 // 모든 특산물: 분류별 묶음과 개수. 지도를 거치지 않고 바로 고를 수 있게 합니다.
 import { SeasonTag } from "./SeasonTag";
-import { countByCategory } from "@/lib/guide";
+import { categoryGroups } from "@/lib/guide";
 import type { Region } from "@/lib/specialties";
 import { useLang } from "@/hooks/useLang";
 
@@ -20,16 +20,16 @@ export function AllSpecialties({ regions, month, onSelectSpecialty }: Props) {
         <span className="text-sm text-muted">{t.all.count(total)}</span>
       </div>
       <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-3">
-        {countByCategory(regions).map(({ category, count }) => (
+        {categoryGroups(regions).map(({ categories, count }) => (
           // min-w-0: 한 줄 칸(휴대폰)에서 긴 이름이 칸을 화면보다 0.x px 넓히지 않게 합니다.
-          <div key={category} className="min-w-0">
+          <div key={categories.join()} className="min-w-0">
             <h3 className="flex items-baseline justify-between border-b border-line pb-2 text-sm font-semibold">
-              {t.categories[category]}
+              {categories.map((c) => t.categories[c]).join(" · ")}
               <span className="font-normal text-muted">{count}</span>
             </h3>
             <ul>
               {all
-                .filter((x) => x.specialty.category === category)
+                .filter((x) => categories.includes(x.specialty.category))
                 .map(({ region, specialty }) => (
                   <li key={specialty.id}>
                     <button
@@ -41,7 +41,11 @@ export function AllSpecialties({ regions, month, onSelectSpecialty }: Props) {
                         <span className="font-serif text-lg [overflow-wrap:anywhere]">{specialty.name}</span>
                         <SeasonTag months={specialty.seasonMonths} month={month} />
                       </span>
-                      <span className="text-xs text-muted">{region.name}</span>
+                      <span className="text-right text-xs text-muted">
+                        {/* 여러 분류를 모은 묶음에서는 어느 분류인지도 적습니다. */}
+                        {categories.length > 1 && `${t.categories[specialty.category]} · `}
+                        {region.name}
+                      </span>
                     </button>
                   </li>
                 ))}

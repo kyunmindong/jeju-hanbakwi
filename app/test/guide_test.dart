@@ -23,6 +23,23 @@ void main() {
     expect(inSeason(regions, 7), isEmpty);
   });
 
+  test('categoryGroups: 한 가지뿐인 분류는 맨 뒤 묶음 하나로, 모두 한 가지씩이면 그대로', () {
+    // 테스트 자료는 세 분류가 모두 한 가지씩이라 합치지 않음
+    expect(categoryGroups(regions).map((g) => g.categories.length), [1, 1, 1]);
+    final more = [
+      ...regions,
+      Region.fromJson({
+        'id': 'extra', 'name': '더', 'city': '', 'summary': '', 'angles': [0, 10],
+        'specialties': [specialtyJson(id: 'a', name: 'A', category: '과일', months: [1])],
+      }),
+    ];
+    final groups = categoryGroups(more);
+    expect(groups.first.categories, ['과일']);
+    expect(groups.first.count, 2);
+    expect(groups.last.categories, ['전통 음식', '임산물']);
+    expect(groups.last.count, 2);
+  });
+
   test('countByCategory: 처음 나온 차례대로 분류별 개수', () {
     expect(countByCategory(regions).map((c) => '${c.category} ${c.count}'), ['전통 음식 1', '과일 1', '임산물 1']);
   });
