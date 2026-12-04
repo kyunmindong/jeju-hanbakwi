@@ -4,6 +4,7 @@
 import type { PlaceKind, TravelMode } from "./places";
 import type { QuizKind } from "./quiz";
 import type { EnvFactor } from "./regionStories";
+import { MEMBER_TEXT, type MemberText } from "./memberText";
 import type { Category } from "./specialties";
 
 export const LANGS = [
@@ -244,6 +245,8 @@ export type Messages = {
   };
   /** 날짜를 그 언어 모양으로 (예: 12월 7일 (월)) */
   formatDay: (date: Date) => string;
+  /** 회원 가입 · 로그인 · 내 정보 · 개인정보 처리방침 (lib/memberText.ts) */
+  member: MemberText;
 };
 
 const WEEK_KO = ["일", "월", "화", "수", "목", "금", "토"];
@@ -490,6 +493,7 @@ export const MESSAGES: Record<Lang, Messages> = {
       showOnMap: "지도에서 보기",
     },
     formatDay: (d) => `${d.getMonth() + 1}월 ${d.getDate()}일 (${WEEK_KO[d.getDay()]})`,
+    member: MEMBER_TEXT.ko,
   },
 
   en: {
@@ -727,6 +731,7 @@ export const MESSAGES: Record<Lang, Messages> = {
       showOnMap: "Show on map",
     },
     formatDay: (d) => `${WEEK_EN[d.getDay()]}, ${EN_MONTHS[d.getMonth()]} ${d.getDate()}`,
+    member: MEMBER_TEXT.en,
   },
 
   ja: {
@@ -964,6 +969,7 @@ export const MESSAGES: Record<Lang, Messages> = {
       showOnMap: "地図で見る",
     },
     formatDay: (d) => `${d.getMonth() + 1}月${d.getDate()}日(${WEEK_JA[d.getDay()]})`,
+    member: MEMBER_TEXT.ja,
   },
 
   zh: {
@@ -1201,6 +1207,7 @@ export const MESSAGES: Record<Lang, Messages> = {
       showOnMap: "在地图上查看",
     },
     formatDay: (d) => `${d.getMonth() + 1}月${d.getDate()}日 (${WEEK_ZH[d.getDay()]})`,
+    member: MEMBER_TEXT.zh,
   },
 };
 
