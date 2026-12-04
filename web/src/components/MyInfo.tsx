@@ -85,7 +85,7 @@ export function MyInfo() {
       await member.withdraw(password);
       router.push("/");
     } catch (err) {
-      setError(errorMessage(err, lang, m.errors));
+      setError(errorMessage(err, lang, m.errors, true));
       setSending(false);
     }
   }

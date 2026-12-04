@@ -93,15 +93,16 @@ export function clearToken(store: KeyStore | null = browserStore()) {
 
 // ── 오류 문구 ──
 
-export type ErrorTexts = { network: string; badInput: string; idTaken: string; wrongLogin: string; tooFast: string; failed: string };
+export type ErrorTexts = { network: string; badInput: string; idTaken: string; wrongLogin: string; wrongPassword: string; tooFast: string; failed: string };
 
 /** 서버 설명(detail)은 한국어라 한국어 화면에서는 그대로, 다른 언어에서는 상태 번호에 맞는 번역 문구를 보여 줍니다. */
-export function errorMessage(err: unknown, lang: Lang, texts: ErrorTexts): string {
+/** withdrawing: 회원 탈퇴에서는 401 이 "비밀번호가 틀림"이라 그 문구로. */
+export function errorMessage(err: unknown, lang: Lang, texts: ErrorTexts, withdrawing = false): string {
   if (!(err instanceof ApiError)) return texts.network; // fetch 자체가 실패 = 서버에 닿지 못함
   if (lang === "ko" && err.detail) return err.detail;
   if (err.status === 400) return texts.badInput;
   if (err.status === 409) return texts.idTaken;
-  if (err.status === 401) return texts.wrongLogin;
+  if (err.status === 401) return withdrawing ? texts.wrongPassword : texts.wrongLogin;
   if (err.status === 429) return texts.tooFast;
   return texts.failed;
 }

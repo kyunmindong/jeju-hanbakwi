@@ -91,7 +91,7 @@ class _MyInfoScreenState extends State<MyInfoScreen> {
                   label: Text(m.viewPolicy),
                 ),
               ),
-              memberErrorLine(_member, t, scope.guide.lang),
+              memberErrorLine(_member, t, scope.guide.lang, withdrawing: true),
               const SizedBox(height: 16),
               OutlinedButton.icon(
                 key: const Key('me-logout'),
