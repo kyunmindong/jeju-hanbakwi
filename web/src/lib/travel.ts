@@ -51,6 +51,15 @@ export function eventCountsByMonth(events: FestivalEvent[]): number[] {
   return Array.from({ length: 12 }, (_, i) => eventsInMonth(events, i + 1).length);
 }
 
+/** 고른 달 다음으로(해를 넘겨 돌아) 축제가 있는 달. 축제가 하나도 없으면 null. counts 는 eventCountsByMonth 의 결과. */
+export function nextFestivalMonth(counts: number[], month: number): number | null {
+  for (let k = 1; k <= 12; k++) {
+    const m = ((month - 1 + k) % 12) + 1;
+    if (counts[m - 1] > 0) return m;
+  }
+  return null;
+}
+
 export type SeasonalExperience = { region: Region; specialty: Specialty; experience: Experience };
 
 /** 그 달이 제철인 특산물의 체험. 체험에는 따로 달이 없어 특산물의 제철을 따릅니다. */
