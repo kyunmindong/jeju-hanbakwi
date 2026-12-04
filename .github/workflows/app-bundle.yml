@@ -1,0 +1,32 @@
+# 스토어 출시용 .aab 를 GitHub 서버에서 만듭니다. (손으로 실행: Actions > app-bundle > Run workflow)
+# 왜: 이 PC 의 Windows 스마트 앱 컨트롤이 릴리스 빌드 도구(gen_snapshot)를 막기 때문입니다.
+# 업로드 키는 GitHub 에 올리지 않습니다. 여기서는 디버그 키로 서명된 .aab 를 만들고,
+# 내려받은 뒤 내 PC 에서 업로드 키로 다시 서명합니다(docs/store-release.md "2. 출시용 파일 만들기").
+name: app-bundle
+
+on:
+  workflow_dispatch:
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.1 # 로컬과 같은 버전
+          channel: stable
+          cache: true
+      # 배포 주소(비밀 아님). env.json 은 git 에 없어서 여기서 만듭니다.
+      - run: |
+          echo '{ "API_URL": "https://jeju-gotgan-api.vercel.app", "WEB_URL": "https://jeju-gotgan-web.vercel.app" }' > env.json
+      - run: flutter pub get
+      - run: flutter build appbundle --release --dart-define-from-file=env.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-release-unsigned-upload
+          path: app/build/app/outputs/bundle/release/app-release.aab
+          retention-days: 7
