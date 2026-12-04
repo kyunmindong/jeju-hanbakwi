@@ -87,11 +87,16 @@ final Map<String, Photo> productPhotos = {
   'gosari-yukgaejang': _product("gosari-yukgaejang", "고사리가 듬뿍 든 육개장과 밥·반찬 한 상", "HEEYON KIM", "CC BY 2.0", "%EC%9C%A1%EA%B0%9C%EC%9E%A5.jpg"),
 };
 
-/// 첫 화면 배경 사진(귤나무에 달린 온주밀감, 퍼블릭 도메인).
-const heroPhoto = Photo(
-  path: '/photos/hero/tangerine-tree.jpg',
-  alt: '',
-  author: 'Batholith',
-  license: '퍼블릭 도메인',
-  page: '${_commons}Citrus_unshiu_20101127_b.jpg',
-);
+Photo _hero(String id, String author, String license, String file) =>
+    Photo(path: '/photos/hero/$id.jpg', alt: '', author: author, license: license, page: '$_commons$file');
+
+/// 첫 화면 배경 사진: 이 차례로 7초마다 겹쳐 바뀝니다(웹의 HERO_PHOTOS 와 같은 목록 · 출처는 docs/photo-credits.md).
+/// 꾸밈용 배경이라 alt 는 비워 둡니다.
+final List<Photo> heroPhotos = [
+  _hero('tangerine-tree', 'Batholith', '퍼블릭 도메인', 'Citrus_unshiu_20101127_b.jpg'),
+  _hero('hallasan', 'Basile Morin', 'CC BY-SA 4.0', 'Green_vegetation_on_the_low_cloud-swept_relief_in_Hallasan_National_Park_Jeju_South_Korea.jpg'),
+  _hero('cactus-fruit', 'Petro Stelte', 'CC BY-SA 4.0', 'Opuntia-ficus-indica-(fruit)-Sitia-Crete.jpg'),
+  _hero('turban-shell', 'Σ64', 'CC BY 4.0', 'Turbo_sazae_01.jpg'),
+  _hero('dol-hareubang', 'Bernard Gagnon', 'CC0', 'Dol_Hareubangs_in_Jeju_Stone_Park_03.jpg'),
+  _hero('seongsan', 'Bernard Gagnon', 'CC0', 'Seongsan_Ilchulbong_01.jpg'),
+];
