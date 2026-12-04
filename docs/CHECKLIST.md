@@ -431,3 +431,13 @@ VS Code 에서는 `Ctrl+Shift+P` → `Tasks: Run Task` 의 "검사: …" 작업�
 | 1. 한 줄 실행 명령 | `dev.cmd` / `dev.ps1`: `setup`(가상환경 · pip · npm · flutter pub get · 설정 파일 복사) · `start`(서버 8000 + 웹 3000 을 뒤에서) · `start -LocalDb`(Docker 로컬 DB) · `status` · `stop` · `app`. 기록은 `.dev/logs`(git 제외). 다시 열 때 보는 `docs/start.md` | 사용자 폴더(`C:\work\jeju\jeju-hanbakwi`)를 my-jeju 최신으로 받은 뒤: setup 끝까지 → start → 서버 `/health` 200 · `/regions` 진짜 Supabase 자료 · 웹 `/` · `/privacy` 200 → stop 후 둘 다 꺼짐 → `start -LocalDb` → 로컬 DB healthy · `/members/privacy` 200 → stop 후 로컬 DB 도 멈춤 | ✅ (2026-12-04) |
 | 2. 스토어 출시 준비 (2026-12-04 출시 취소, app-bundle 자동 빌드 끔) | 업로드 키(저장소 밖 `C:\Users\user\.jeju-gotgan-keys`), `build.gradle.kts` 는 `key.properties` 가 있으면 출시용 서명. 이 PC 는 스마트 앱 컨트롤이 `gen_snapshot` 을 막아 로컬 릴리스 빌드 불가 → `.github/workflows/app-bundle.yml`(앱 버전을 올려 푸시하면 .aab) + `dev/sign_aab.py`(내 PC 에서 업로드 키로 다시 서명, 키는 GitHub 에 안 올림). 안내 `docs/store-release.md` | GitHub 에서 .aab 빌드 성공 → 내려받아 서명 → `jarsigner -verify` 성공 · 서명자 `CN=Jeju Gotgan` → `C:\gotgan\jeju-gotgan-1.0.0-1.aab`. 대상 API 36(Flutter 기본값) | ✅ (2026-12-04) · ⏳ 실제 폰 · 플레이 콘솔 |
 | 3. GitHub Actions 앱 테스트가 멈추던 것 | 원인: 퀴즈 탭(IndexedStack 이라 늘 그려짐)이 문제은행 파일을 읽는 동안 도는 표시가 가짜 시계 안에서 끝나지 않아 `pumpAndSettle` 시간 초과(5653901 부터 18~24개 실패). 에뮬레이터 테스트는 진짜 시간이라 통과해서 몰랐음. 고침: 문제은행을 한 번만 읽어 목록을 남겨 두고, 이미 있으면 화면이 기다리지 않음 + 앱 전체를 띄우는 테스트는 먼저 `runAsync` 로 읽어 둠 | 에뮬레이터에서 GitHub 과 같은 가짜 시계 바인딩(AutomatedTestWidgetsFlutterBinding)으로 재현 → 고친 뒤 GitHub Actions 앱 테스트 160개 모두 통과(a3384e9) | ✅ (2026-12-04) |
+
+### 제주 곳간 — 퀴즈 기록 · 배지 (2026-12-04, 중간 평가 2 "사용자에게 편리함 · 행복감")
+
+기록은 각 기기에만 저장(웹 localStorage `jeju-gotgan-quiz-record`, 앱 SharedPreferences 같은 키 · 같은 JSON 모양). 회원이 아니어도 쌓이고, 서버 · DB 는 바꾸지 않음. 배지는 기록에서 계산(따로 저장 안 함).
+배지 6개: 첫걸음(첫 판) · 만점(한 판 3문제 다 맞힘) · 네 갈래(네 유형 모두 맞힘) · 특산물 박사(서로 다른 특산물 10가지) · 끈기(30문제) · 꾸준함(서로 다른 3일).
+
+| 조각 | 한 일 | 검사 | 확인 |
+|---|---|---|---|
+| 1. 웹 | `lib/quizRecord.ts`(기록 · 배지 계산 · 저장) · `lib/quizRecordText.ts`(4개 언어) · `components/QuizRecordCard.tsx`(숫자 넷 + 배지 6개, 못 받은 배지는 흐리게 진행도) · `DeckQuiz.tsx`(답할 때 · 판 끝날 때 기록, 판 결과에 "새 배지를 받았어요!", 기록 지우기는 확인 창) | vitest 159 통과(새 `quizRecord.test.ts` 7개), tsc · eslint 통과 | ✅ 헤드리스 크롬(배포 서버 연결): 한 판 풀기 → "새 배지 · 🌱 첫걸음" → 새로고침해도 기록 유지 → 영어로 바꾸면 카드 글도 영어, 휴대폰 폭 2칸 배치, 콘솔 오류 없음 |
+| 2. 앱 | `lib/quiz_record.dart`(웹과 같은 규칙 · 글) · `QuizRecordStore`(main.dart 가 휴대폰 저장소로, AppScope 로 전달) · `quiz_screen.dart`(기록 카드 · 새 배지 알림 · 기록 지우기 확인 창) | flutter analyze 문제 없음, GitHub Actions 앱 테스트 169 통과(새 `quiz_record_test.dart` 7개 + 화면 테스트 2개) | ✅ 에뮬레이터(영어): 한 판 풀기 → 새 배지 알림 → 앱을 껐다 켜도 기록 유지 → 기록 지우기 확인 창 → 빈 기록 |
