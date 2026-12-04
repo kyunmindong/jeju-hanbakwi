@@ -30,7 +30,7 @@
 | 번호 | 무엇 | 어디 |
 |---|---|---|
 | 1 | 포트폴리오 (PPT) | [portfolio/jeju_portfolio.pptx](portfolio/jeju_portfolio.pptx) |
-| 2 | 기능 소개 영상 (앱 화면 녹화 1분 39초: 첫 화면 · 지도 · 상세 · 제철 · 만날 곳 · 퀴즈 · 4개 언어 · 회원 가입과 동의) | [portfolio/jeju_intro.mp4](portfolio/jeju_intro.mp4) |
+| 2 | 웹 소개 영상 (1분 33초, 한국어 음성 안내 + 자막: 첫 화면 · 지도 · 특산물 상세 · 제철 · 축제 · 만날 곳 · 퀴즈 · 기록과 배지 · 곳간이 · 4개 언어 · 회원 가입과 동의) | [portfolio/jeju_intro.mp4](portfolio/jeju_intro.mp4) |
 | 3 | Vercel 배포 주소 | 웹 <https://jeju-gotgan-web.vercel.app> · 서버 <https://jeju-gotgan-api.vercel.app/docs> |
 | 4 | 웹 주소 QR 코드 | [portfolio/qr_web.png](portfolio/qr_web.png) |
 
