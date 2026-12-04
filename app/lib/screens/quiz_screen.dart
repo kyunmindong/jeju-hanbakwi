@@ -32,6 +32,9 @@ class _QuizScreenState extends State<QuizScreen> {
   @override
   void initState() {
     super.initState();
+    // 이미 읽어 둔 문제은행이 있으면 바로 씁니다(기다리는 동안 도는 표시가 남지 않게).
+    _bank = loadedQuizBank;
+    if (_bank != null) return;
     loadQuizBank().then((b) => b, onError: (Object _) => <BankItem>[]).then((b) {
       if (mounted) setState(() => _bank = b);
     });
