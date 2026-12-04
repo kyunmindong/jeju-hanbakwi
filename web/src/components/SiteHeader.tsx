@@ -4,9 +4,12 @@
 // 넓은 화면(xl 이상): [메뉴 | 이름 | 학습용 표시 · 언어]  /  그보다 좁으면: [이름 · 언어] 아래에 옆으로 미는 메뉴 한 줄
 // (메뉴가 여섯 개라 1280px 보다 좁으면 한 줄에 넣을 때 서비스 이름을 밀어내서 xl 부터 한 줄로 둡니다)
 // (영어 등은 메뉴 글이 길어 휴대폰 한 줄에 다 들어가지 않으므로 메뉴를 둘째 줄로 내렸습니다)
-import { Globe } from "lucide-react";
+import { Globe, UserRound } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { useLang } from "@/hooks/useLang";
+import { useMember } from "@/hooks/useMember";
 import { useTab } from "@/hooks/useTab";
 import { LANGS, isLang } from "@/lib/i18n";
 import { TAB_ANCHOR } from "@/lib/tabs";
@@ -14,12 +17,14 @@ import { TAB_ANCHOR } from "@/lib/tabs";
 export function SiteHeader() {
   const { lang, t, setLang } = useLang();
   const { tab } = useTab();
+  const onHome = usePathname() === "/";
   // 메뉴는 화면의 탭과 같습니다(지도 | 제철 · 축제 | 모든 특산물 · 만날 곳 | 퀴즈).
+  // 주소 앞에 "/" 를 붙여 회원 · 처리방침 화면에서 눌러도 첫 화면의 그 탭으로 갑니다(첫 화면에서는 # 만 바뀜).
   const nav = [
-    { tab: "map", href: `#${TAB_ANCHOR.map}`, label: t.nav.map },
-    { tab: "season", href: `#${TAB_ANCHOR.season}`, label: t.nav.seasonTab },
-    { tab: "explore", href: `#${TAB_ANCHOR.explore}`, label: t.nav.exploreTab },
-    { tab: "quiz", href: `#${TAB_ANCHOR.quiz}`, label: t.nav.quiz },
+    { tab: "map", href: `/#${TAB_ANCHOR.map}`, label: t.nav.map },
+    { tab: "season", href: `/#${TAB_ANCHOR.season}`, label: t.nav.seasonTab },
+    { tab: "explore", href: `/#${TAB_ANCHOR.explore}`, label: t.nav.exploreTab },
+    { tab: "quiz", href: `/#${TAB_ANCHOR.quiz}`, label: t.nav.quiz },
   ];
 
   // 화면 읽기 프로그램·번역기·글꼴이 언어를 알 수 있게 <html lang> 을 바꿉니다.
@@ -31,8 +36,8 @@ export function SiteHeader() {
     <a
       key={item.href}
       href={item.href}
-      aria-current={tab === item.tab ? "page" : undefined}
-      className={`shrink-0 hover:text-cat-fruit ${tab === item.tab ? "font-semibold text-cat-fruit" : "text-sand/85"}`}
+      aria-current={onHome && tab === item.tab ? "page" : undefined}
+      className={`shrink-0 hover:text-cat-fruit ${onHome && tab === item.tab ? "font-semibold text-cat-fruit" : "text-sand/85"}`}
     >
       {item.label}
     </a>
@@ -47,11 +52,12 @@ export function SiteHeader() {
           <nav aria-label={t.nav.aria} className="hidden gap-4 text-sm xl:flex">
             {menu}
           </nav>
-          <a href="#" className="font-serif text-lg font-semibold tracking-wide xl:text-center">
+          <Link href="/" className="font-serif text-lg font-semibold tracking-wide xl:text-center">
             {t.brand.name}
-          </a>
+          </Link>
           <div className="flex items-center justify-end gap-3">
             <p className="hidden text-xs text-sand/60 lg:block">{t.brand.sampleBadge}</p>
+            <MemberLink />
             <label className="flex items-center gap-1.5 text-sm">
               <Globe size={16} aria-hidden="true" className="text-sand/70" />
               <select
@@ -79,6 +85,27 @@ export function SiteHeader() {
   );
 }
 
+/** 로그아웃 상태면 "로그인", 로그인했으면 닉네임(→ 내 정보). 확인 중에는 자리만 둡니다(글자가 바뀌며 깜빡이지 않게). */
+function MemberLink() {
+  const { t } = useLang();
+  const { status, me } = useMember();
+  if (status === "checking") return null;
+  if (status === "member" && me) {
+    return (
+      <Link href="/account" aria-label={`${t.member.myInfo}: ${me.nickname}`} className="flex min-w-0 items-center gap-1 text-sm hover:text-cat-fruit">
+        <UserRound size={16} aria-hidden="true" className="shrink-0 text-sand/70" />
+        {/* 닉네임은 12자까지라 휴대폰에서는 줄여 보여 줍니다 */}
+        <span className="max-w-[6rem] truncate sm:max-w-[10rem]">{me.nickname}</span>
+      </Link>
+    );
+  }
+  return (
+    <Link href="/account/login" className="shrink-0 whitespace-nowrap text-sm hover:text-cat-fruit">
+      {t.member.login}
+    </Link>
+  );
+}
+
 export function SiteFooter() {
   const { t } = useLang();
   return (
@@ -86,6 +113,9 @@ export function SiteFooter() {
       <div className="mx-auto max-w-6xl px-4 py-8 text-xs text-muted">
         <p className="font-serif text-sm text-ink">{t.brand.name}</p>
         <p className="mt-1">{t.brand.sampleNotice}</p>
+        <Link href="/privacy" className="mt-3 inline-block font-semibold text-ink underline underline-offset-2 hover:text-primary">
+          {t.member.privacyTitle}
+        </Link>
       </div>
     </footer>
   );

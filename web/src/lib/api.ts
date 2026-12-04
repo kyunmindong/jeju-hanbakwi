@@ -205,6 +205,8 @@ export class ApiError extends Error {
   constructor(
     readonly status: number,
     path: string,
+    /** 서버가 준 한국어 설명({detail}). 회원 주소처럼 이유를 알려 주는 곳에서만 채워집니다. */
+    readonly detail: string = "",
   ) {
     super(`${path} → ${status}`);
   }
@@ -256,4 +258,91 @@ export async function fetchGuideUsage(deviceId: string): Promise<GuideUsage> {
   const limit = Number(data.limit) || 0;
   const left = Math.max(0, Math.min(limit, Number(data.left) || 0));
   return { limit, used: limit - left, left };
+}
+
+// ── 회원 (사이트 회원 가입, docs/api.md "회원") ──
+// 회원 토큰은 Authorization: Bearer 로 보냅니다. 실패하면 서버의 {detail} 을 ApiError.detail 에 담아 화면이 그대로 보여 줍니다.
+
+export type PrivacySection = { heading: string; lines: string[] };
+export type PrivacyPart = { title: string; sections: PrivacySection[] };
+/** 개인정보 처리방침(policy)과 수집 · 이용 동의서(consent). 한국어 원문, version 은 가입할 때 그대로 돌려보냅니다. */
+export type PrivacyDoc = { version: string; policy: PrivacyPart; consent: PrivacyPart };
+
+export type Member = { loginId: string; nickname: string; joinedAt: string };
+export type MemberInfo = Member & { privacyVersion: string; privacyAgreedAt: string };
+export type SignupRequest = { loginId: string; nickname: string; password: string; over14: boolean; agreePrivacy: boolean; privacyVersion: string };
+
+type ApiMember = { login_id: string; nickname: string; joined_at: string };
+type ApiMemberMe = ApiMember & { privacy_version: string; privacy_agreed_at: string };
+
+export function toMember(m: ApiMember): Member {
+  return { loginId: m.login_id, nickname: m.nickname, joinedAt: m.joined_at };
+}
+
+export function toMemberInfo(m: ApiMemberMe): MemberInfo {
+  return { ...toMember(m), privacyVersion: m.privacy_version, privacyAgreedAt: m.privacy_agreed_at };
+}
+
+/** 오류 응답에서 {detail: "한국어 설명"} 을 꺼냅니다. 모양이 다르면 "" */
+async function readDetail(res: Response): Promise<string> {
+  try {
+    const data = (await res.json()) as { detail?: unknown };
+    return typeof data.detail === "string" ? data.detail : "";
+  } catch {
+    return "";
+  }
+}
+
+async function memberCall(path: string, init: { method?: string; token?: string | null; body?: unknown } = {}): Promise<Response> {
+  const headers: Record<string, string> = {};
+  if (init.body !== undefined) headers["Content-Type"] = "application/json";
+  if (init.token) headers["Authorization"] = `Bearer ${init.token}`;
+  const res = await fetch(`${API_URL}${path}`, {
+    method: init.method ?? "GET",
+    headers,
+    body: init.body === undefined ? undefined : JSON.stringify(init.body),
+  });
+  if (!res.ok) throw new ApiError(res.status, path, await readDetail(res));
+  return res;
+}
+
+export async function fetchPrivacy(): Promise<PrivacyDoc> {
+  return (await memberCall("/members/privacy")).json() as Promise<PrivacyDoc>;
+}
+
+/** 가입하면 바로 로그인됩니다: 회원 토큰과 회원 정보를 돌려줍니다. */
+export async function postSignup(req: SignupRequest): Promise<{ token: string; member: Member }> {
+  const res = await memberCall("/members/signup", {
+    method: "POST",
+    body: {
+      login_id: req.loginId,
+      nickname: req.nickname,
+      password: req.password,
+      over_14: req.over14,
+      agree_privacy: req.agreePrivacy,
+      privacy_version: req.privacyVersion,
+    },
+  });
+  const data = (await res.json()) as { token: string; member: ApiMember };
+  return { token: data.token, member: toMember(data.member) };
+}
+
+export async function postLogin(loginId: string, password: string): Promise<{ token: string; member: Member }> {
+  const res = await memberCall("/members/login", { method: "POST", body: { login_id: loginId, password } });
+  const data = (await res.json()) as { token: string; member: ApiMember };
+  return { token: data.token, member: toMember(data.member) };
+}
+
+export async function fetchMe(token: string): Promise<MemberInfo> {
+  const res = await memberCall("/members/me", { token });
+  return toMemberInfo((await res.json()) as ApiMemberMe);
+}
+
+export async function postLogout(token: string): Promise<void> {
+  await memberCall("/members/logout", { method: "POST", token });
+}
+
+/** 회원 탈퇴. 비밀번호가 틀리면 401(지우지 않음). */
+export async function deleteMe(token: string, password: string): Promise<void> {
+  await memberCall("/members/me", { method: "DELETE", token, body: { password } });
 }
