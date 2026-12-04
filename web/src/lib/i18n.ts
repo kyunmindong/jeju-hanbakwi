@@ -232,6 +232,8 @@ export type Messages = {
     monthsAria: string;
     festivals: (month: number) => string;
     none: string;
+    /** 축제가 없는 달에서, 다음으로 축제가 있는 달로 옮기는 버튼 */
+    nextFestival: (month: number) => string;
     experiences: string;
     noExperiences: string;
     count: (n: number) => string;
@@ -483,6 +485,7 @@ export const MESSAGES: Record<Lang, Messages> = {
       body: "달마다 열리는 특산물 축제와, 제철에 해 볼 수 있는 체험이에요.",
       monthsAria: "달 고르기",
       festivals: (m) => `${m}월의 축제`,
+      nextFestival: (m) => `다음 축제가 있는 ${m}월 보기`,
       none: "이 달에는 소개할 축제가 없어요. 아래 체험을 둘러보세요.",
       experiences: "이 달에 해 볼 수 있는 체험",
       noExperiences: "이 달이 제철인 특산물의 체험이 아직 없어요.",
@@ -724,6 +727,7 @@ export const MESSAGES: Record<Lang, Messages> = {
       body: "Specialty festivals held each month, and hands-on experiences you can try while things are in season.",
       monthsAria: "Choose a month",
       festivals: (m) => `Festivals in ${EN_MONTHS[m - 1]}`,
+      nextFestival: (m) => `See the next festival in ${EN_MONTHS[m - 1]}`,
       none: "No festivals to show this month. Take a look at the experiences below.",
       experiences: "Experiences this month",
       noExperiences: "No experiences for this month's seasonal specialties yet.",
@@ -965,6 +969,7 @@ export const MESSAGES: Record<Lang, Messages> = {
       body: "月ごとに開かれる特産品の祭りと、旬の時期にできる体験です。",
       monthsAria: "月を選ぶ",
       festivals: (m) => `${m}月の祭り`,
+      nextFestival: (m) => `次の祭りがある${m}月を見る`,
       none: "この月に紹介する祭りはありません。下の体験をご覧ください。",
       experiences: "この月にできる体験",
       noExperiences: "この月が旬の特産品の体験はまだありません。",
@@ -1206,6 +1211,7 @@ export const MESSAGES: Record<Lang, Messages> = {
       body: "每月举办的特产节庆，以及应季时可以参加的体验。",
       monthsAria: "选择月份",
       festivals: (m) => `${m}月的节庆`,
+      nextFestival: (m) => `查看下一个有节庆的${m}月`,
       none: "这个月没有可介绍的节庆。请看看下面的体验。",
       experiences: "这个月可以参加的体验",
       noExperiences: "这个月应季的特产还没有体验项目。",

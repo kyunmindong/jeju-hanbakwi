@@ -42,6 +42,7 @@ class FestivalCalendar extends StatelessWidget {
         final month = events.month;
         final counts = eventCountsByMonth(events.events);
         final festivals = eventsInMonth(events.events, month);
+        final next = festivals.isEmpty ? nextFestivalMonth(counts, month) : null;
         final experiences = experiencesInMonth(regions, month);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -95,8 +96,19 @@ class FestivalCalendar extends StatelessWidget {
                   ],
                 ),
               ),
-            if (events.status == LoadStatus.ready && festivals.isEmpty)
+            if (events.status == LoadStatus.ready && festivals.isEmpty) ...[
               Text(c.none, style: const TextStyle(fontSize: 14, color: AppColors.muted)),
+              // 빈 달에서 멈추지 않게, 다음으로 축제가 있는 달로 바로 옮겨 가는 버튼
+              if (next != null)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: OutlinedButton(
+                    key: const Key('next-festival'),
+                    onPressed: () => events.setMonth(next),
+                    child: Text('${c.nextFestival(next)} →'),
+                  ),
+                ),
+            ],
             for (final e in festivals) ...[
               _FestivalCard(
                 event: e,

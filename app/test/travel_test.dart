@@ -92,4 +92,15 @@ void main() {
     expect(messagesOf(Lang.zh).formatDay(d), '12月7日 (周一)');
     expect(messagesOf(Lang.ko).formatDay(DateTime(2026, 12, 6)), '12월 6일 (일)'); // 일요일 = weekday 7
   });
+
+  test('nextFestivalMonth: 고른 달 다음으로 축제가 있는 달, 해를 넘겨 돌고, 하나도 없으면 null', () {
+    const counts = [0, 0, 0, 2, 1, 0, 0, 0, 0, 1, 0, 0];
+    expect(nextFestivalMonth(counts, 1), 4);
+    expect(nextFestivalMonth(counts, 6), 10);
+    expect(nextFestivalMonth(counts, 11), 4); // 12월 → 다음 해 4월
+    expect(nextFestivalMonth(List.filled(12, 0), 3), isNull);
+    for (final lang in Lang.values) {
+      expect(messagesOf(lang).calendar.nextFestival(4), matches(RegExp('4|Apr')));
+    }
+  });
 }

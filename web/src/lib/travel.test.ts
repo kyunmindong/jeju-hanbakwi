@@ -13,7 +13,9 @@ import {
   nextMarketDay,
   parseDay,
   placesWithoutCar,
+  nextFestivalMonth,
 } from "./travel";
+import { MESSAGES } from "./i18n";
 
 const ymd = (d: Date | null) =>
   d ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}` : null;
@@ -145,5 +147,20 @@ describe("달력", () => {
     expect(ymd(parseDay("2026-04-18"))).toBe("2026-04-18");
     expect(parseDay("4월 18일")).toBeNull();
     expect(parseDay(null)).toBeNull();
+  });
+});
+
+describe("nextFestivalMonth", () => {
+  it("고른 달 다음으로 축제가 있는 달, 해를 넘겨 돌고, 하나도 없으면 null", () => {
+    const counts = [0, 0, 0, 2, 1, 0, 0, 0, 0, 1, 0, 0];
+    expect(nextFestivalMonth(counts, 1)).toBe(4);
+    expect(nextFestivalMonth(counts, 6)).toBe(10);
+    expect(nextFestivalMonth(counts, 11)).toBe(4); // 12월 → 다음 해 4월
+    expect(nextFestivalMonth(counts, 4)).toBe(5);
+    expect(nextFestivalMonth(Array(12).fill(0), 3)).toBeNull();
+  });
+
+  it("버튼 글은 4개 언어 모두 그 달을 말한다", () => {
+    for (const lang of ["ko", "en", "ja", "zh"] as const) expect(MESSAGES[lang].calendar.nextFestival(4)).toMatch(/4|Apr/);
   });
 });

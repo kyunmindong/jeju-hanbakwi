@@ -374,6 +374,7 @@ class CalendarText {
     required this.title,
     required this.body,
     required this.festivals,
+    required this.nextFestival,
     required this.none,
     required this.experiences,
     required this.noExperiences,
@@ -393,6 +394,9 @@ class CalendarText {
   final String title, body;
   final String Function(int month) festivals;
   final String none, experiences, noExperiences;
+
+  /// 축제가 없는 달에서, 다음으로 축제가 있는 달로 옮기는 버튼
+  final String Function(int month) nextFestival;
   final String Function(int n) count;
   final String themes, experienceYes, experienceNo, lastDates, noDates, past, official, source;
   final String Function(String date) checked;
@@ -710,6 +714,7 @@ final _ko = Messages(
     title: '축제 달력',
     body: '달마다 열리는 특산물 축제와, 제철에 해 볼 수 있는 체험이에요.',
     festivals: (m) => '$m월의 축제',
+    nextFestival: (m) => '다음 축제가 있는 $m월 보기',
     none: '이 달에는 소개할 축제가 없어요. 아래 체험을 둘러보세요.',
     experiences: '이 달에 해 볼 수 있는 체험',
     noExperiences: '이 달이 제철인 특산물의 체험이 아직 없어요.',
@@ -955,6 +960,7 @@ final _en = Messages(
     title: 'Festival calendar',
     body: 'Specialty festivals held each month, and hands-on experiences you can try while things are in season.',
     festivals: (m) => 'Festivals in ${_enMonths[m - 1]}',
+    nextFestival: (m) => 'See the next festival in ${_enMonths[m - 1]}',
     none: 'No festivals to show this month. Take a look at the experiences below.',
     experiences: 'Experiences this month',
     noExperiences: "No experiences for this month's seasonal specialties yet.",
@@ -1200,6 +1206,7 @@ final _ja = Messages(
     title: '祭りカレンダー',
     body: '月ごとに開かれる特産品の祭りと、旬の時期にできる体験です。',
     festivals: (m) => '$m月の祭り',
+    nextFestival: (m) => '次の祭りがある$m月を見る',
     none: 'この月に紹介する祭りはありません。下の体験をご覧ください。',
     experiences: 'この月にできる体験',
     noExperiences: 'この月が旬の特産品の体験はまだありません。',
@@ -1445,6 +1452,7 @@ final _zh = Messages(
     title: '节庆日历',
     body: '每月举办的特产节庆，以及应季时可以参加的体验。',
     festivals: (m) => '$m月的节庆',
+    nextFestival: (m) => '查看下一个有节庆的$m月',
     none: '这个月没有可介绍的节庆。请看看下面的体验。',
     experiences: '这个月可以参加的体验',
     noExperiences: '这个月应季的特产还没有体验项目。',

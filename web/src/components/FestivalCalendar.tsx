@@ -7,7 +7,7 @@ import { useLang } from "@/hooks/useLang";
 import type { FestivalEvent } from "@/lib/events";
 import { priceText } from "@/lib/i18n";
 import type { Region } from "@/lib/specialties";
-import { eventCountsByMonth, eventsInMonth, experiencesInMonth, isPast, parseDay } from "@/lib/travel";
+import { eventCountsByMonth, eventsInMonth, experiencesInMonth, isPast, nextFestivalMonth, parseDay } from "@/lib/travel";
 
 type Props = {
   regions: Region[];
@@ -22,6 +22,7 @@ export function FestivalCalendar({ regions, today, onSelectSpecialty, onShowOnMa
   const counts = eventCountsByMonth(cal.events);
   const festivals = eventsInMonth(cal.events, cal.month);
   const experiences = experiencesInMonth(regions, cal.month);
+  const next = festivals.length === 0 ? nextFestivalMonth(counts, cal.month) : null;
 
   return (
     <section id="calendar" className="scroll-mt-28 xl:scroll-mt-16 space-y-6" aria-labelledby="calendar-title">
@@ -72,7 +73,21 @@ export function FestivalCalendar({ regions, today, onSelectSpecialty, onShowOnMa
               </button>
             </div>
           )}
-          {cal.status === "ready" && festivals.length === 0 && <p className="text-sm text-muted">{t.calendar.none}</p>}
+          {cal.status === "ready" && festivals.length === 0 && (
+            <div className="space-y-3">
+              <p className="text-sm text-muted">{t.calendar.none}</p>
+              {/* 빈 달에서 멈추지 않게, 다음으로 축제가 있는 달로 바로 옮겨 가는 버튼 */}
+              {next !== null && (
+                <button
+                  type="button"
+                  onClick={() => cal.setMonth(next)}
+                  className="rounded-pill border border-line bg-surface px-4 py-1.5 text-sm hover:border-primary hover:text-primary"
+                >
+                  {t.calendar.nextFestival(next)} →
+                </button>
+              )}
+            </div>
+          )}
           {festivals.map((e) => (
             <FestivalCard key={e.id} event={e} regions={regions} today={today} onSelectSpecialty={onSelectSpecialty} onShowOnMap={onShowOnMap} />
           ))}
