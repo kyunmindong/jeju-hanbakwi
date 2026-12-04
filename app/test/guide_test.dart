@@ -31,6 +31,14 @@ void main() {
     expect(placesForRegion(places, regions[2]).map((p) => p.id), ['forest-museum']);
   });
 
+  test('placesForRegion: 다른 지역에 있는 곳은 특산물이 같아도 빼고, 장소마다 한 지역에만 속한다', () {
+    // 남원 감귤을 파는 동문시장(제주시내 자리)은 남원을 골라도 켜지지 않음
+    expect(placesForRegion(places, regions[1]).map((p) => p.id), ['namwon-cafe']);
+    for (final p in places) {
+      expect(regions.where((r) => placeInRegion(p, r)).length, 1, reason: p.id);
+    }
+  });
+
   test('placesOfKind: null 이면 전부, 아니면 그 종류만', () {
     expect(placesOfKind(places, null).length, 3);
     expect(placesOfKind(places, '카페').single.id, 'namwon-cafe');

@@ -60,10 +60,25 @@ Place? findPlace(List<Place> places, String? id) {
 List<Place> placesFor(List<Place> places, String specialtyId) =>
     places.where((p) => p.specialtyIds.contains(specialtyId)).toList();
 
-/// 이 지역의 특산물을 하나라도 만날 수 있는 곳들 (지역을 고르면 지도에서 함께 크게 표시)
+/// 그린 지도에서 한라산(가운데 원)으로 보는 거리. 해안까지를 1 로 봅니다. (웹 guide.ts 와 같은 값)
+const double hallaReach = 0.35;
+
+/// 장소가 그린 지도에서 이 지역 구역 안에 있는지 (각도 구역, 한라산은 가운데 원)
+bool placeInRegion(Place place, Region region) {
+  final (deg, dist) = place.at;
+  final angles = region.angles;
+  if (angles == null) return dist < hallaReach;
+  if (dist < hallaReach) return false;
+  final (from, to) = angles;
+  final d = ((deg % 360) + 360) % 360;
+  return from < to ? d >= from && d < to : d >= from || d < to; // 345 → 25 처럼 동쪽(0도)을 지나는 구역
+}
+
+/// 이 지역 안에 있으면서 이 지역 특산물을 하나라도 만날 수 있는 곳들 (지역을 고르면 지도에서 함께 크게 표시).
+/// 다른 지역에 있는 곳은 빼서, 지역 경계가 잘못된 것처럼 보이지 않게 합니다.
 List<Place> placesForRegion(List<Place> places, Region region) {
   final ids = {for (final s in region.specialties) s.id};
-  return places.where((p) => p.specialtyIds.any(ids.contains)).toList();
+  return places.where((p) => placeInRegion(p, region) && p.specialtyIds.any(ids.contains)).toList();
 }
 
 /// 종류로 거르기. null 이면 전부
