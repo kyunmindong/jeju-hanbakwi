@@ -453,4 +453,4 @@ VS Code 에서는 `Ctrl+Shift+P` → `Tasks: Run Task` 의 "검사: …" 작업�
 | 조각 | 한 일 | 검사 | 확인 |
 |---|---|---|---|
 | 1. 웹 | 4개 언어 문구(곳간이에게 묻기 · Ask Gotgani · コッカニに聞く · 问问 Gotgani, 제목 · 첫인사 · 준비 중 문구), `public/gotgani.png`(256px) 를 여는 버튼 · 대화 제목 · 곳간이 답 옆에 표시 | vitest 162 통과(새 "챗봇 캐릭터 곳간이" 2개), tsc · eslint 통과. 사진 저작자 검사에 대경라이프(위키미디어 사용자 이름) 추가 | ✅ 로컬 웹(한국어 · 일본어): 버튼 · 대화 창 제목 · 첫인사에 곳간이 |
-| 2. 앱 | 같은 문구, `assets/gotgani.png` · `GotganiFace` 를 하단 버튼 · 대화 화면 제목 · 답 말풍선 옆에 | flutter analyze 문제 없음, GitHub Actions 앱 테스트 | ⏳ CI 결과 · ✅ 에뮬레이터(영어): Ask Gotgani 버튼 → Gotgani 제목과 얼굴 · 첫인사 |
+| 2. 앱 | 같은 문구, `assets/gotgani.png` · `GotganiFace` 를 하단 버튼 · 대화 화면 제목 · 답 말풍선 옆에 | flutter analyze 문제 없음, GitHub Actions 앱 테스트 통과 | ✅ GitHub Actions 앱 테스트 통과 · 에뮬레이터(영어): Ask Gotgani 버튼 → Gotgani 제목과 얼굴 · 첫인사 |
