@@ -7,6 +7,7 @@ import 'controllers/chat_controller.dart';
 import 'controllers/events_controller.dart';
 import 'controllers/guide_controller.dart';
 import 'controllers/member_controller.dart';
+import 'quiz_record.dart';
 
 /// 하단 탭 이동을 맡는 작은 컨트롤러. (다른 탭에서 "지도에서 보기"를 누르면 지도 탭으로 옮기려고)
 class ShellController extends ChangeNotifier {
@@ -35,6 +36,7 @@ class AppScope extends InheritedWidget {
     required this.shell,
     required this.chat,
     required this.member,
+    required this.quizRecords,
     required super.child,
   });
 
@@ -48,6 +50,9 @@ class AppScope extends InheritedWidget {
 
   /// 사이트 회원(선택). 로그인하지 않아도 다른 기능은 그대로입니다.
   final MemberController member;
+
+  /// 퀴즈 기록 · 배지를 이 기기에 읽고 쓰는 곳
+  final QuizRecordStore quizRecords;
 
   static AppScope of(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<AppScope>();

@@ -9,6 +9,7 @@ import 'app.dart';
 import 'guide_access.dart';
 import 'i18n.dart';
 import 'member.dart';
+import 'quiz_record.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -25,16 +26,19 @@ Future<void> main() async {
   // 회원 토큰도 같은 저장소에 둡니다.
   GuideAccess access;
   MemberTokenStore memberTokens;
+  QuizRecordStore quizRecords;
   try {
     final store = PrefsStore(await SharedPreferences.getInstance());
     access = GuideAccess(store);
     memberTokens = MemberTokenStore(store);
+    quizRecords = QuizRecordStore(store);
   } catch (_) {
     access = GuideAccess();
     memberTokens = MemberTokenStore();
+    quizRecords = QuizRecordStore();
   }
 
-  runApp(JejuApp(api: ApiClient(), lang: lang, access: access, memberTokens: memberTokens));
+  runApp(JejuApp(api: ApiClient(), lang: lang, access: access, memberTokens: memberTokens, quizRecords: quizRecords));
 }
 
 Future<void> _loadFonts() async {
