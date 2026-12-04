@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import '../chat.dart';
 import '../config.dart';
 import '../i18n.dart';
+import '../member.dart';
 import '../models/gotgan.dart';
 
 /// 서버가 돌려준 오류(또는 서버에 닿지 못한 상황)를 담습니다.
@@ -16,7 +17,10 @@ class ApiException implements Exception {
   final String message; // 개발자가 읽는 설명(로그용)
   final int? statusCode; // 서버에 닿지 못했으면 null
 
-  const ApiException(this.message, {this.statusCode});
+  /// 서버가 `{detail: "..."}` 로 준 한국어 설명(회원 주소처럼 이유를 화면에 그대로 보여 줄 때). 없으면 null.
+  final String? detail;
+
+  const ApiException(this.message, {this.statusCode, this.detail});
 
   @override
   String toString() => message;
@@ -109,6 +113,87 @@ class ApiClient {
     return ((json['left'] as num?)?.toInt() ?? 0).clamp(0, limit);
   }
 
+  // ── 회원 (docs/api.md 의 "회원") ──
+  // 회원 토큰은 Authorization 머리글로만 보냅니다(주소 · 본문에 넣지 않음).
+
+  static Map<String, String> _bearer(String token) => {'Authorization': 'Bearer $token'};
+
+  /// 개인정보 처리방침과 수집 · 이용 동의서 (한국어 원문)
+  Future<PrivacyDocs> getPrivacy() async =>
+      PrivacyDocs.fromJson(await _get('/members/privacy') as Map<String, dynamic>);
+
+  /// 가입 → 바로 로그인. 만 14세 확인 · 동의는 화면에서 고른 값을 그대로 보냅니다(서버가 다시 확인).
+  Future<({String token, Member member})> signup({
+    required String loginId,
+    required String nickname,
+    required String password,
+    required bool over14,
+    required bool agreePrivacy,
+    required String privacyVersion,
+  }) async {
+    final json = await _send('POST', '/members/signup', body: {
+      'login_id': normalizeLoginId(loginId),
+      'nickname': nickname.trim(),
+      'password': password,
+      'over_14': over14,
+      'agree_privacy': agreePrivacy,
+      'privacy_version': privacyVersion,
+    }) as Map<String, dynamic>;
+    return _session(json);
+  }
+
+  Future<({String token, Member member})> login({required String loginId, required String password}) async {
+    final json = await _send('POST', '/members/login', body: {'login_id': normalizeLoginId(loginId), 'password': password})
+        as Map<String, dynamic>;
+    return _session(json);
+  }
+
+  Future<Member> getMe(String token) async =>
+      Member.fromJson(await _get('/members/me', headers: _bearer(token)) as Map<String, dynamic>);
+
+  /// 이 기기의 토큰을 끝냅니다(토큰이 이미 없어도 서버는 204).
+  Future<void> logout(String token) => _send('POST', '/members/logout', token: token);
+
+  /// 회원 탈퇴. 비밀번호가 틀리면 401 이고 지우지 않습니다.
+  Future<void> withdraw(String token, String password) =>
+      _send('DELETE', '/members/me', token: token, body: {'password': password});
+
+  ({String token, Member member}) _session(Map<String, dynamic> json) => (
+        token: (json['token'] as String?) ?? '',
+        member: Member.fromJson((json['member'] as Map<String, dynamic>?) ?? const {}),
+      );
+
+  /// JSON 본문을 보내는 요청(POST · DELETE). 204 처럼 본문이 없으면 null.
+  Future<Object?> _send(String method, String path, {Map<String, Object?>? body, String? token}) async {
+    final uri = Uri.parse('$baseUrl$path');
+    final http.Response res;
+    try {
+      final req = http.Request(method, uri)
+        ..headers.addAll({'Content-Type': 'application/json', if (token != null) ..._bearer(token)});
+      if (body != null) req.body = jsonEncode(body);
+      res = await http.Response.fromStream(await _client.send(req).timeout(const Duration(seconds: 20)));
+    } catch (e) {
+      throw ApiException('서버에 연결할 수 없어요 ($uri): $e');
+    }
+    return _decode(path, res, allowEmpty: true);
+  }
+
+  /// 오류면 서버의 detail 을 담은 ApiException, 아니면 JSON. [allowEmpty] 면 빈 본문(204)은 null.
+  Object? _decode(String path, http.Response res, {bool allowEmpty = false}) {
+    Object? json;
+    try {
+      // 한글이 깨지지 않게 바이트를 직접 UTF-8 로 풉니다.
+      json = res.bodyBytes.isEmpty && allowEmpty ? null : jsonDecode(utf8.decode(res.bodyBytes));
+    } on FormatException {
+      if (res.statusCode < 400) throw ApiException('$path → 응답이 JSON 이 아니에요', statusCode: res.statusCode);
+    }
+    if (res.statusCode >= 400) {
+      final detail = json is Map && json['detail'] is String ? json['detail'] as String : null;
+      throw ApiException('$path → ${res.statusCode}', statusCode: res.statusCode, detail: detail);
+    }
+    return json;
+  }
+
   Future<Object?> _get(String path, {Map<String, String>? query, Map<String, String>? headers}) async {
     final uri = Uri.parse('$baseUrl$path').replace(queryParameters: query);
     final http.Response res;
@@ -118,14 +203,6 @@ class ApiClient {
     } catch (e) {
       throw ApiException('서버에 연결할 수 없어요 ($uri): $e');
     }
-    if (res.statusCode >= 400) {
-      throw ApiException('$path → ${res.statusCode}', statusCode: res.statusCode);
-    }
-    try {
-      // 한글이 깨지지 않게 바이트를 직접 UTF-8 로 풉니다.
-      return jsonDecode(utf8.decode(res.bodyBytes));
-    } on FormatException {
-      throw ApiException('$path → 응답이 JSON 이 아니에요', statusCode: res.statusCode);
-    }
+    return _decode(path, res);
   }
 }

@@ -4,6 +4,7 @@
 // 번역은 AI 로 만든 초안입니다. 원어민 검수를 받으면 여기만 고치면 됩니다.
 
 import 'chat.dart';
+import 'member_i18n.dart';
 import 'quiz.dart';
 import 'quiz_deck.dart';
 
@@ -518,6 +519,7 @@ class Messages {
     required this.learn,
     required this.deck,
     required this.chat,
+    required this.member,
     required this.formatDay,
   });
   final BrandText brand;
@@ -549,6 +551,9 @@ class Messages {
   final LearnText learn;
   final DeckText deck;
   final ChatText chat;
+
+  /// 회원 화면 문구 (member_i18n.dart)
+  final MemberText member;
 
   /// 날짜를 그 언어 모양으로 (예: 12월 7일 (월)). intl 패키지 없이 씁니다.
   final String Function(DateTime day) formatDay;
@@ -811,6 +816,7 @@ final _ko = Messages(
       shared: '여럿이 함께 쓰는 기기라면 다 쓴 뒤 키를 지워 주세요.',
     ),
   ),
+  member: memberKo,
   formatDay: (d) => '${d.month}월 ${d.day}일 (${_weekKo[d.weekday % 7]})',
 );
 
@@ -1052,6 +1058,7 @@ final _en = Messages(
       shared: "On a shared device, remove the key when you're done.",
     ),
   ),
+  member: memberEn,
   formatDay: (d) => '${_weekEn[d.weekday % 7]}, ${_enMonths[d.month - 1]} ${d.day}',
 );
 
@@ -1293,6 +1300,7 @@ final _ja = Messages(
       shared: '共用の端末なら、使い終わったらキーを消してください。',
     ),
   ),
+  member: memberJa,
   formatDay: (d) => '${d.month}月${d.day}日(${_weekJa[d.weekday % 7]})',
 );
 
@@ -1534,5 +1542,6 @@ final _zh = Messages(
       shared: '如果是多人共用的设备，用完后请删除密钥。',
     ),
   ),
+  member: memberZh,
   formatDay: (d) => '${d.month}月${d.day}日 (${_weekZh[d.weekday % 7]})',
 );
