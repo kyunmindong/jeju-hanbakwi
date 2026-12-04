@@ -204,4 +204,12 @@ void main() {
       expect(deckPhase(startDeck(const [], 1)), DeckPhase.done);
     });
   });
+
+  test('resetScore: 지금까지 점수만 0, 판 · 문제 자리는 그대로', () {
+    final s = choose(startDeck(['a', 'b', 'c', 'd'], 1), 0, true);
+    expect(s.total, 1);
+    final r = resetScore(s);
+    expect([r.correct, r.total], [0, 0]);
+    expect([r.index, r.chosen, r.round], [s.index, s.chosen, s.round]);
+  });
 }
