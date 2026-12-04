@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { lifeOf } from "./regionStories";
 import {
+  categoryGroups,
   countByCategory,
   findPlace,
   findRegion,
@@ -98,6 +99,27 @@ describe("countByCategory", () => {
   it("분류별 개수의 합이 전체 특산물 수와 같다", () => {
     const counts = countByCategory(REGIONS);
     expect(counts.reduce((n, c) => n + c.count, 0)).toBe(SPECIALTIES.length);
+  });
+});
+
+describe("categoryGroups", () => {
+  it("한 가지뿐인 분류는 맨 뒤 묶음 하나로 모으고, 개수 합은 그대로", () => {
+    const groups = categoryGroups(REGIONS);
+    expect(groups.reduce((n, g) => n + g.count, 0)).toBe(SPECIALTIES.length);
+    const last = groups[groups.length - 1];
+    expect(last.categories.length).toBeGreaterThan(1);
+    expect(last.count).toBe(last.categories.length);
+    for (const g of groups.slice(0, -1)) expect(g.count, g.categories.join()).toBeGreaterThan(1);
+  });
+
+  it("모든 분류가 한 가지씩이면 합치지 않는다", () => {
+    const first = SPECIALTIES[0];
+    const other = SPECIALTIES.find((s) => s.category !== first.category)!;
+    const one = [
+      { ...REGIONS[0], specialties: [first] },
+      { ...REGIONS[1], specialties: [other] },
+    ];
+    expect(categoryGroups(one).map((g) => g.categories.length)).toEqual([1, 1]);
   });
 });
 

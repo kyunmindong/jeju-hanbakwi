@@ -43,6 +43,21 @@ List<({String category, int count})> countByCategory(List<Region> regions) {
   return [for (final e in counts.entries) (category: e.key, count: e.value)];
 }
 
+/// '모든 특산물' 화면의 묶음. 한 가지뿐인 분류(예: 차 · 축산물 · 전통 음식)는 묶음 하나로 모아,
+/// 한 줄짜리 칸이 여럿 생기지 않게 합니다. 데이터의 분류는 그대로이고 보여 주는 묶음만 합칩니다.
+/// 모든 분류가 한 가지씩이면(묶을 기준이 없으면) 그대로 둡니다. (웹 categoryGroups 와 같은 규칙)
+List<({List<String> categories, int count})> categoryGroups(List<Region> regions) {
+  final counts = countByCategory(regions);
+  final singles = counts.where((c) => c.count == 1).toList();
+  if (singles.length < 2 || singles.length == counts.length) {
+    return [for (final c in counts) (categories: [c.category], count: c.count)];
+  }
+  return [
+    for (final c in counts.where((c) => c.count > 1)) (categories: [c.category], count: c.count),
+    (categories: [for (final c in singles) c.category], count: singles.length),
+  ];
+}
+
 /// 이번 달이 제철인 특산물 (일 년 내내 나는 것은 빼서 '제철'의 의미를 살립니다)
 List<({Region region, Specialty specialty})> inSeason(List<Region> regions, int month) => [
       for (final x in allSpecialties(regions))
