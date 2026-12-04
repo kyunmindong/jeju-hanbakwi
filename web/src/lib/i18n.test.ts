@@ -185,3 +185,9 @@ describe("참고 비용", () => {
     expect(priceText(15000, "ko")).toBe("참고 비용 1인 15,000원");
   });
 });
+
+describe("공공데이터 안내", () => {
+  it("모든 지역에 나오는 출처 줄에는 감귤 자료처럼 특정 지역에만 해당하는 안내를 넣지 않는다", () => {
+    for (const { code } of LANGS) expect(MESSAGES[code].region.source, code).not.toMatch(/감귤|tangerine|みかん|柑橘/);
+  });
+});
