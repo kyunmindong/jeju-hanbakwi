@@ -109,7 +109,7 @@ void main() {
     final titles = ['어디서 자랄까', '왜 거기서 잘 자랄까', '어떻게 써 왔을까', '오늘은 무엇이 될까', '더 알아보기'];
     // 아래로만 내리며 차례로 찾으므로, 찾아지면 위에서 아래로 이 순서대로 있다는 뜻입니다.
     for (final title in titles) {
-      await tester.scrollUntilVisible(inDetail(title), 200);
+      await tester.scrollUntilVisible(inDetail(title), 100); // 200 씩이면 ② 가 접혀 짧아진 뒤 ④ 제목을 건너뛰어 지나침
       expect(inDetail(title), findsOneWidget, reason: title);
     }
 
