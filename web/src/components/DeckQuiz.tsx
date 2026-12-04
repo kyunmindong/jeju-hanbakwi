@@ -2,11 +2,15 @@
 
 // 퀴즈 탭: 섞은 덱에서 3문제씩, 보기 3개. 답을 고르면 맞고 틀린 까닭을 한두 문장으로 보여 주고 그 특산물 상세로 바로 갈 수 있게 합니다.
 // 판이 끝나면 점수보다 "이번에 새로 알게 된 것"(풀이)을 먼저 보여 주고, 덱을 다 풀면 몇 문제 중 몇 개를 맞혔는지와 다시 풀기를 안내합니다.
+// 푼 기록과 배지는 이 기기에 쌓고(lib/quizRecord.ts) 아래 "내 퀴즈 기록" 카드로 보여 주며, 판이 끝날 때 새로 받은 배지를 알려 줍니다.
 // 상태 바꾸기는 lib/quizDeck.ts 의 함수로만 하고, 글은 문제 id 로 그때그때 그 언어로 만듭니다(풀다가 언어를 바꿔도 같은 문제).
 import { Check, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useLang } from "@/hooks/useLang";
 import { advance, choose, deckIds, deckPhase, makeDeckQuestion, playNextRound, startDeck, type DeckState } from "@/lib/quizDeck";
+import { clearRecord, dayKey, emptyRecord, loadRecord, newBadges, recordAnswer, recordRound, saveRecord, type BadgeId, type QuizRecord } from "@/lib/quizRecord";
+import { QUIZ_RECORD_TEXT } from "@/lib/quizRecordText";
+import { QuizRecordCard } from "./QuizRecordCard";
 import type { Region } from "@/lib/specialties";
 
 type Props = { regions: Region[]; onSelectSpecialty: (id: string) => void };
@@ -19,6 +23,12 @@ export function DeckQuiz({ regions, onSelectSpecialty }: Props) {
   const month = useMemo(() => new Date().getMonth() + 1, []);
   const ids = useMemo(() => deckIds(regions, month), [regions, month]);
   const [state, setState] = useState<DeckState>(() => startDeck(ids, newSeed()));
+  // 퀴즈 탭은 브라우저에서만 그려지므로(덱을 Math.random 으로 섞음) 처음부터 이 기기의 기록을 읽습니다.
+  const [record, setRecord] = useState<QuizRecord>(() => loadRecord());
+  /** 이번 판을 시작할 때의 기록(판이 끝나면 새로 받은 배지를 견줌) */
+  const [roundStart, setRoundStart] = useState<QuizRecord>(record);
+  const [fresh, setFresh] = useState<BadgeId[]>([]);
+  const rt = QUIZ_RECORD_TEXT[lang];
   const phase = deckPhase(state);
   const ask = (id: string) => makeDeckQuestion(id, regions, lang, month, state.seed);
   const question = phase === "question" ? ask(state.round[state.index]) : null;
@@ -28,7 +38,41 @@ export function DeckQuiz({ regions, onSelectSpecialty }: Props) {
 
   function pick(i: number) {
     if (!question) return;
-    setState((s) => choose(s, i, question.options[i] === question.answer));
+    if (state.chosen !== null) return;
+    const right = question.options[i] === question.answer;
+    setState((s) => choose(s, i, right));
+    keep(recordAnswer(record, { type: question.type, specialtyId: question.specialtyId, right, day: dayKey(new Date()) }));
+  }
+
+  function keep(next: QuizRecord) {
+    setRecord(next);
+    saveRecord(next);
+  }
+
+  /** 다음 문제로. 판의 마지막 문제였으면 판을 기록하고 새 배지를 견줍니다. */
+  function goNext() {
+    if (state.chosen === null) return;
+    if (state.index + 1 >= state.round.length) {
+      const done = recordRound(record, state.picks);
+      keep(done);
+      setFresh(newBadges(roundStart, done));
+    }
+    setState(advance);
+  }
+
+  /** 새 판을 시작할 때: 지난 판의 새 배지 알림을 지우고 지금 기록을 기준으로. */
+  function beginRound(next: DeckState) {
+    setState(next);
+    setRoundStart(record);
+    setFresh([]);
+  }
+
+  function forget() {
+    clearRecord();
+    const empty = emptyRecord();
+    setRecord(empty);
+    setRoundStart(empty);
+    setFresh([]);
   }
 
   const scoreLine = state.total > 0 && <p className="text-sm text-muted">{d.totalScore(state.correct, state.total)}</p>;
@@ -87,7 +131,7 @@ export function DeckQuiz({ regions, onSelectSpecialty }: Props) {
                 <button type="button" onClick={() => onSelectSpecialty(question.specialtyId)} className="border-b border-ink pb-0.5 text-sm hover:border-primary hover:text-primary">
                   {d.open(nameOf(question.specialtyId))}
                 </button>
-                <button type="button" onClick={() => setState(advance)} className="rounded-pill bg-ink px-4 py-2 text-sm text-sand hover:bg-primary">
+                <button type="button" onClick={goNext} className="rounded-pill bg-ink px-4 py-2 text-sm text-sand hover:bg-primary">
                   {state.index + 1 < state.round.length ? d.next : d.seeResult}
                 </button>
               </div>
@@ -116,10 +160,16 @@ export function DeckQuiz({ regions, onSelectSpecialty }: Props) {
             })}
           </ul>
           <p className="text-sm">{d.roundScore(state.picks.filter((p) => p.right).length, state.picks.length)}</p>
+          {fresh.length > 0 && (
+            <div className="rounded-card border border-secondary bg-secondary/10 px-4 py-3" data-testid="new-badges">
+              <p className="font-semibold text-secondary">{rt.newBadge}</p>
+              <p className="mt-1 text-sm">{fresh.map((id) => `${rt.badges[id].icon} ${rt.badges[id].name}`).join(" · ")}</p>
+            </div>
+          )}
           {phase === "result" ? (
             <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
               {scoreLine}
-              <button type="button" onClick={() => setState(playNextRound)} className="rounded-pill bg-ink px-4 py-2 text-sm text-sand hover:bg-primary">
+              <button type="button" onClick={() => beginRound(playNextRound(state))} className="rounded-pill bg-ink px-4 py-2 text-sm text-sand hover:bg-primary">
                 {d.nextRound}
               </button>
             </div>
@@ -127,13 +177,15 @@ export function DeckQuiz({ regions, onSelectSpecialty }: Props) {
             <div className="space-y-3 border-t border-line pt-4">
               <p className="font-serif text-xl">{d.doneTitle}</p>
               <p className={`text-sm ${ko}`}>{d.doneBody(state.correct, state.total)}</p>
-              <button type="button" onClick={() => setState(startDeck(ids, newSeed()))} className="rounded-pill bg-ink px-4 py-2 text-sm text-sand hover:bg-primary">
+              <button type="button" onClick={() => beginRound(startDeck(ids, newSeed()))} className="rounded-pill bg-ink px-4 py-2 text-sm text-sand hover:bg-primary">
                 {d.again}
               </button>
             </div>
           )}
         </div>
       )}
+
+      {ids.length > 0 && <QuizRecordCard record={record} onClear={forget} />}
     </section>
   );
 }
