@@ -28,13 +28,14 @@ void _showMyInfo(BuildContext context) {
 }
 
 /// 서버가 준 이유(또는 연결 실패) 한 줄. 오류가 없으면 빈칸.
-Widget memberErrorLine(MemberController member, Messages t, Lang lang) {
+/// [withdrawing]: 내 정보(회원 탈퇴) 화면이면 401 을 "비밀번호가 틀림"으로.
+Widget memberErrorLine(MemberController member, Messages t, Lang lang, {bool withdrawing = false}) {
   final e = member.error;
   if (e == null) return const SizedBox.shrink();
   return Padding(
     padding: const EdgeInsets.only(top: 12),
     child: Text(
-      t.member.errorText(e, korean: lang == Lang.ko),
+      t.member.errorText(e, korean: lang == Lang.ko, withdrawing: withdrawing),
       key: const Key('member-error'),
       style: TextStyle(color: Colors.red.shade800, fontSize: 14),
     ),

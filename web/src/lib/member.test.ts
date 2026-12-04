@@ -172,6 +172,16 @@ describe("오류 문구", () => {
     expect(errorMessage(new ApiError(503, "/x"), "en", en)).toBe(en.failed);
   });
 
+  it("회원 탈퇴의 401 은 다른 언어에서도 '비밀번호가 틀림'(아이디는 말하지 않음)", () => {
+    for (const lang of ["en", "ja", "zh"] as const) {
+      const t = MESSAGES[lang].member.errors;
+      expect(errorMessage(new ApiError(401, "/members/me"), lang, t, true)).toBe(t.wrongPassword);
+      expect(t.wrongPassword).not.toBe(t.wrongLogin);
+    }
+    const wrong = new ApiError(401, "/members/me", "비밀번호가 맞지 않아요. 탈퇴하지 않았어요.");
+    expect(errorMessage(wrong, "ko", ko, true)).toBe(wrong.detail);
+  });
+
   it("서버에 닿지 못하면(fetch 실패) 연결 안내", () => {
     expect(errorMessage(new TypeError("Failed to fetch"), "ko", ko)).toBe(ko.network);
   });

@@ -82,6 +82,12 @@ void main() {
     const wrong = ApiException('x', statusCode: 401, detail: '아이디 또는 비밀번호가 맞지 않아요');
     expect(messagesOf(Lang.ko).member.errorText(wrong, korean: true), '아이디 또는 비밀번호가 맞지 않아요');
     expect(messagesOf(Lang.en).member.errorText(wrong, korean: false), 'The ID or password is incorrect.');
+    // 회원 탈퇴의 401 은 다른 언어에서도 "비밀번호가 틀림"
+    expect(messagesOf(Lang.en).member.errorText(wrong, korean: false, withdrawing: true), contains('password is incorrect'));
+    expect(messagesOf(Lang.ko).member.errorText(wrong, korean: true, withdrawing: true), wrong.detail);
+    for (final lang in Lang.values) {
+      expect(messagesOf(lang).member.wrongPassword, isNot(messagesOf(lang).member.byStatus[401]), reason: lang.code);
+    }
     expect(messagesOf(Lang.ja).member.errorText(const ApiException('x'), korean: false), contains('サーバー'));
     // 모르는 상태 번호는 서버 설명, 그것도 없으면 일반 안내
     expect(messagesOf(Lang.zh).member.errorText(const ApiException('x', statusCode: 500), korean: false), '请稍后再试。');

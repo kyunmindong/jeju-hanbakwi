@@ -42,6 +42,7 @@ class MemberText {
     required this.cancel,
     required this.loggedOut,
     required this.withdrawn,
+    required this.wrongPassword,
     required this.offline,
     required this.byStatus,
   });
@@ -62,6 +63,9 @@ class MemberText {
   final String joinedAt, agreedVersion, agreedAt, meError;
   final String withdrawWarn, withdrawAsk, cancel, loggedOut, withdrawn;
 
+  /// 회원 탈퇴에서 비밀번호가 틀렸을 때(401). 로그인의 "아이디 또는 비밀번호" 안내와 구분
+  final String wrongPassword;
+
   /// 서버에 닿지 못했을 때
   final String offline;
 
@@ -69,9 +73,11 @@ class MemberText {
   final Map<int, String> byStatus;
 
   /// 회원 요청이 실패했을 때 보여 줄 한 줄.
-  String errorText(ApiException e, {required bool korean}) {
+  /// [withdrawing] 이면 401 은 "비밀번호가 틀림"입니다.
+  String errorText(ApiException e, {required bool korean, bool withdrawing = false}) {
     if (e.statusCode == null) return offline;
     if (korean && e.detail != null) return e.detail!;
+    if (withdrawing && e.statusCode == 401) return wrongPassword;
     return byStatus[e.statusCode] ?? e.detail ?? byStatus[0]!;
   }
 }
@@ -118,6 +124,7 @@ const memberKo = MemberText(
   cancel: '취소',
   loggedOut: '로그아웃했어요.',
   withdrawn: '탈퇴했어요. 회원 정보를 모두 지웠어요.',
+  wrongPassword: '비밀번호가 맞지 않아요. 탈퇴하지 않았어요.',
   offline: '서버에 연결할 수 없어요. 잠시 뒤에 다시 시도해 주세요.',
   byStatus: {0: '잠시 뒤에 다시 시도해 주세요.'},
 );
@@ -169,6 +176,7 @@ const memberEn = MemberText(
   cancel: 'Cancel',
   loggedOut: 'You are logged out.',
   withdrawn: 'Your account has been deleted.',
+  wrongPassword: 'The password is incorrect. Your account was not deleted.',
   offline: 'Cannot reach the server. Please try again later.',
   byStatus: {
     0: 'Please try again later.',
@@ -221,6 +229,7 @@ const memberJa = MemberText(
   cancel: 'キャンセル',
   loggedOut: 'ログアウトしました。',
   withdrawn: '退会しました。会員情報をすべて削除しました。',
+  wrongPassword: 'パスワードが正しくありません。退会していません。',
   offline: 'サーバーに接続できません。しばらくしてからもう一度お試しください。',
   byStatus: {
     0: 'しばらくしてからもう一度お試しください。',
@@ -273,6 +282,7 @@ const memberZh = MemberText(
   cancel: '取消',
   loggedOut: '已退出登录。',
   withdrawn: '账号已注销，会员信息已全部删除。',
+  wrongPassword: '密码不正确，账号未注销。',
   offline: '无法连接服务器，请稍后再试。',
   byStatus: {
     0: '请稍后再试。',
