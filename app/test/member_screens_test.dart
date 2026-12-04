@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jeju_hanbakwi/app.dart';
+import 'package:jeju_hanbakwi/quiz_deck.dart';
 import 'package:jeju_hanbakwi/guide_access.dart';
 import 'package:jeju_hanbakwi/member.dart';
 import 'package:jeju_hanbakwi/screens/member_screens.dart';
@@ -19,6 +20,8 @@ void main() {
     // 첫 화면 사진 바뀌기 때문에 pumpAndSettle 이 끝나지 않으니 "동작 줄이기"를 켭니다(screens_test.dart 와 같음).
     tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    // 퀴즈 탭이 읽는 문제은행을 진짜 시간에서 먼저 읽어 둡니다(가짜 시계 안에서는 파일 읽기가 끝나지 않아 pumpAndSettle 이 멈춤).
+    await tester.runAsync(loadQuizBank);
     await tester.pumpWidget(JejuApp(api: api, memberTokens: MemberTokenStore(store ?? MemoryStore())));
     await tester.pumpAndSettle();
   }
