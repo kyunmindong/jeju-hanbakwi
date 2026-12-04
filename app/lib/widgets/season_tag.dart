@@ -18,13 +18,15 @@ class SeasonTag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = messagesOf(lang).season;
-    final now = isInSeason(months, month);
+    // 일 년 내내 나는 것(오메기떡 · 흑돼지 등)은 "제철"이 아니라 "연중"으로, 강조하지 않음
+    final yearRound = months.length >= 12;
+    final now = !yearRound && isInSeason(months, month);
     final (Color border, Color? fill, Color text) = dark
         ? (now
             ? (AppColors.catFruit, AppColors.catFruit, AppColors.basalt)
             : (AppColors.sand.withValues(alpha: 0.4), null, AppColors.sand.withValues(alpha: 0.7)))
         : (now ? (AppColors.secondary, AppColors.secondary, Colors.white) : (AppColors.line, null, AppColors.muted));
-    final label = t.tag(formatSeasonIn(months, lang));
+    final label = yearRound ? t.yearTag : t.tag(formatSeasonIn(months, lang));
     return Semantics(
       label: now ? '$label${t.nowSr}' : label,
       excludeSemantics: true,

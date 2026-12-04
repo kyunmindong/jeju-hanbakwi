@@ -171,3 +171,9 @@ describe("챗봇 캐릭터 곳간이", () => {
     expect(existsSync(path.join(process.cwd(), "public", "gotgani.png"))).toBe(true);
   });
 });
+
+describe("연중 배지", () => {
+  it("4개 언어 모두 일 년 내내 나는 것은 '제철'이 아닌 연중 표기", () => {
+    expect(LANGS.map(({ code }) => MESSAGES[code].season.yearTag)).toEqual(["연중", "Year-round", "通年", "全年"]);
+  });
+});

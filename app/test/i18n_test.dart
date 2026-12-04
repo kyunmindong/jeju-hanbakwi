@@ -1,5 +1,8 @@
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jeju_hanbakwi/i18n.dart';
+import 'package:jeju_hanbakwi/widgets/season_tag.dart';
 import 'package:jeju_hanbakwi/models/gotgan.dart';
 import 'package:jeju_hanbakwi/photos.dart';
 import 'package:jeju_hanbakwi/quiz.dart';
@@ -127,5 +130,18 @@ void main() {
     }
     expect(messagesOf(Lang.en).category('과일'), 'Fruit');
     expect(messagesOf(Lang.ko).category('모르는 분류'), '모르는 분류');
+  });
+
+  testWidgets('연중 배지: 일 년 내내 나는 것은 "제철" 대신 "연중", 제철인 것은 "제철 …"', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: Column(children: [
+        SeasonTag(months: List.generate(12, (i) => i + 1), month: 12, lang: Lang.ko),
+        const SeasonTag(months: [12, 1, 2], month: 12, lang: Lang.ko),
+      ]),
+    ));
+    expect(find.text('연중'), findsOneWidget);
+    expect(find.text('제철 일 년 내내'), findsNothing);
+    expect(find.text('제철 12월~2월'), findsOneWidget);
+    expect([for (final l in Lang.values) messagesOf(l).season.yearTag], ['연중', 'Year-round', '通年', '全年']);
   });
 }
