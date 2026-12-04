@@ -60,6 +60,12 @@ export function inSeason(regions: Region[], month: number): { region: Region; sp
   );
 }
 
+/** 상세 ② "왜 거기서": 이 특산물을 이름으로 말하는 환경 글(linked)과 지역의 나머지 글(others) */
+export function environmentFor(region: Region, specialtyId: string): { linked: Region["environment"]; others: Region["environment"] } {
+  const linked = region.environment.filter((e) => e.specialties?.includes(specialtyId));
+  return { linked, others: region.environment.filter((e) => !linked.includes(e)) };
+}
+
 // ── 만날 수 있는 곳 ──
 
 export function findPlace(places: Place[], id: string | null): Place | null {

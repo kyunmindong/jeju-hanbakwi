@@ -10,6 +10,7 @@ import { EnvironmentList } from "./RegionLife";
 import { PIN } from "./placeStyle";
 import { SeasonBar, SeasonTag } from "./SeasonTag";
 import { SpecialtyPhoto } from "./SpecialtyPhoto";
+import { environmentFor } from "@/lib/guide";
 import { priceText, shortName, stepGroupOf } from "@/lib/i18n";
 import type { Place } from "@/lib/places";
 import type { Nutrient, Region, Specialty } from "@/lib/specialties";
@@ -66,6 +67,7 @@ function Pending() {
 export function SpecialtyDetail({ region, specialty, places, month, onSelectPlace, onClose }: Props) {
   const { lang, t } = useLang();
   const [where, why, use, today] = t.detail.steps[stepGroupOf(specialty.category, specialty.id)];
+  const { linked: envLinked, others: envOthers } = environmentFor(region, specialty.id);
   return (
     <article className="space-y-12 border-t border-line pt-10" aria-labelledby="specialty-title">
       <SpecialtyPhoto specialty={specialty} />
@@ -110,8 +112,25 @@ export function SpecialtyDetail({ region, specialty, places, month, onSelectPlac
             <Pending />
           ) : (
             <div className="max-w-3xl space-y-3">
-              <EnvironmentList items={region.environment} />
-              <p className="text-[11px] text-muted">{t.detail.whyNote(region.name)}</p>
+              {/* 이 특산물을 직접 말하는 환경 글을 먼저, 지역의 나머지 글은 접어 둠(지역 설명을 그대로 되풀이하지 않게) */}
+              {envLinked.length > 0 ? (
+                <>
+                  <EnvironmentList items={envLinked} />
+                  {envOthers.length > 0 && (
+                    <details className="group text-sm">
+                      <summary className="cursor-pointer text-xs text-muted hover:text-primary">{t.detail.whyMore(region.name)}</summary>
+                      <div className="mt-3 opacity-80">
+                        <EnvironmentList items={envOthers} />
+                      </div>
+                    </details>
+                  )}
+                </>
+              ) : (
+                <>
+                  <EnvironmentList items={region.environment} />
+                  <p className="text-[11px] text-muted">{t.detail.whyNote(region.name)}</p>
+                </>
+              )}
             </div>
           )}
         </Step>

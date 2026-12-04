@@ -196,6 +196,8 @@ export type Messages = {
     more: string;
     whereLabel: string;
     whyNote: (region: string) => string;
+    /** 이 특산물과 바로 이어지는 환경 글을 먼저 보이고, 나머지를 접어 둘 때의 제목 */
+    whyMore: (region: string) => string;
     pending: string;
     nutrientsMore: string;
     quizLink: string;
@@ -369,7 +371,8 @@ export const MESSAGES: Record<Lang, Messages> = {
       feelAria: "맛과 느낌",
       more: "더 알아보기",
       whereLabel: "나는 곳",
-      whyNote: (r) => `${r} 지역 전체의 자연환경이에요. 이 특산물 하나만의 까닭이라고 단정하지는 않아요.`,
+      whyNote: (r) => `${r}의 땅과 바다 이야기예요. 이 지역 먹을거리가 자라는 공통 바탕이에요.`,
+      whyMore: (r) => `${r}의 다른 자연환경 보기`,
       pending: "정보 준비 중이에요.",
       nutrientsMore: "참고: 들어 있는 성분 보기",
       quizLink: "이 특산물 퀴즈로 확인하기",
@@ -609,7 +612,8 @@ export const MESSAGES: Record<Lang, Messages> = {
       feelAria: "Taste and texture",
       more: "Learn more",
       whereLabel: "Grown in",
-      whyNote: (r) => `This is the natural setting of ${r} as a whole, not a claim about this specialty alone.`,
+      whyNote: (r) => `The land and sea of ${r} — the shared backdrop for food from this area.`,
+      whyMore: (r) => `More about the natural setting of ${r}`,
       pending: "Information coming soon.",
       nutrientsMore: "For reference: what it contains",
       quizLink: "Check yourself with a quiz",
@@ -849,7 +853,8 @@ export const MESSAGES: Record<Lang, Messages> = {
       feelAria: "味と食感",
       more: "もっと知る",
       whereLabel: "産地",
-      whyNote: (r) => `${r}全体の自然環境です。この特産品だけの理由だと言い切るものではありません。`,
+      whyNote: (r) => `${r}の大地と海の話です。この地域の食べ物に共通する土台です。`,
+      whyMore: (r) => `${r}のほかの自然環境を見る`,
       pending: "情報は準備中です。",
       nutrientsMore: "参考：含まれる成分を見る",
       quizLink: "クイズで確かめる",
@@ -1089,7 +1094,8 @@ export const MESSAGES: Record<Lang, Messages> = {
       feelAria: "味道与口感",
       more: "了解更多",
       whereLabel: "产地",
-      whyNote: (r) => `这是${r}整体的自然环境，并不断定只是这种特产的原因。`,
+      whyNote: (r) => `这是${r}的土地与海洋——这一带食物共同的基础。`,
+      whyMore: (r) => `查看${r}的其他自然环境`,
       pending: "信息准备中。",
       nutrientsMore: "参考：查看所含成分",
       quizLink: "用测验检验一下",
