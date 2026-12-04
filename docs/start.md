@@ -40,7 +40,7 @@ git checkout my-jeju
 | `app\env.json` | `API_URL` · `WEB_URL` — 에뮬레이터로 내 PC 서버를 쓰면 `http://10.0.2.2:8000`, 배포 서버를 쓰면 배포 주소 | 올리지 않음 |
 
 > 비밀 키는 `api\.env` 에만 둡니다. 채팅 · 캡처 · 커밋에 넣지 않습니다.
-> 키 없이 연습만 할 때는 아래 `-LocalDb` 로 켜면 됩니다(안내자 챗봇만 "준비 전"으로 나옴).
+> 키 없이 연습만 할 때는 아래 `-LocalDb` 로 켜면 됩니다(곳간이(안내자 챗봇)만 "준비 전"으로 나옴).
 
 ## 3. 시작 · 종료 (매일)
 
@@ -110,4 +110,4 @@ cd app; flutter analyze; cd ..                               # 앱 (테스트는
 | 서버 기록에 `SUPABASE_URL ... 넣어 주세요` | `api\.env` 를 채우거나 `-LocalDb` 로 켬 |
 | 회원 가입이 500 | 그 DB 에 `008_members.sql` 을 아직 실행하지 않음 |
 | 에뮬레이터가 바로 꺼짐 | `emulator -avd <이름> -no-snapshot -gpu swiftshader_indirect` |
-| 안내자가 "준비 전" | `api\.env` 의 `GEMINI_API_KEY` 가 비어 있음 |
+| 곳간이(안내자)가 "준비 전" | `api\.env` 의 `GEMINI_API_KEY` 가 비어 있음 |
