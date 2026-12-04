@@ -57,12 +57,28 @@ storeFile=C:/Users/<사용자>/.jeju-gotgan-keys/upload-keystore.jks
 
 ## 2. 출시용 파일 만들기
 
+**이 PC 에서는** Windows 스마트 앱 컨트롤이 릴리스 빌드 도구(`gen_snapshot`)를 막아 `flutter build appbundle` 이 실패합니다(2026-12-04 확인). 그래서 GitHub 서버가 만들고, 내 PC 에서 업로드 키로 서명합니다. 키는 GitHub 에 올리지 않습니다.
+
+1. `app/pubspec.yaml` 의 버전을 올려(`1.0.0+1` → `1.0.0+2`) `my-jeju` 에 푸시하면 GitHub Actions 의 **app-bundle** 이 `.aab` 를 만듭니다(약 5분, `.github/workflows/app-bundle.yml`).
+2. 받아서 서명합니다(저장소 폴더에서).
+
+   ```powershell
+   gh run list --workflow app-bundle.yml -L 1                # 실행 번호 보기
+   gh run download <실행 번호> -n app-release-unsigned-upload -D C:\gotgan\ci
+   api\.venv\Scripts\python.exe dev\sign_aab.py C:\gotgan\ci\app-release.aab C:\gotgan\jeju-gotgan-1.0.0-2.aab
+   ```
+
+   "서명 확인: 성공" 이 나오면 그 파일을 플레이 콘솔에 올립니다.
+3. 2026-12-04 에 만든 첫 파일: `C:\gotgan\jeju-gotgan-1.0.0-1.aab` (업로드 키 `CN=Jeju Gotgan` 으로 서명됨).
+
+스마트 앱 컨트롤이 없는 PC(또는 Mac)에서는 바로 만들 수 있습니다.
+
 ```powershell
 cd app
 flutter build appbundle --release --dart-define-from-file=env.json
 ```
 
-- 결과: `app/build/app/outputs/bundle/release/app-release.aab`
+- 결과: `app/build/app/outputs/bundle/release/app-release.aab` (`key.properties` 가 있으면 업로드 키로 서명됨)
 - `env.json` 의 `API_URL` · `WEB_URL` 이 **배포 주소**인지 먼저 봅니다(`http://10.0.2.2:8000` 이면 에뮬레이터용이라 실제 폰에서 안 됩니다).
 - 올릴 때마다 `app/pubspec.yaml` 의 `version: 1.0.0+1` 에서 `+` 뒤 숫자(버전 코드)를 하나씩 올립니다. 같은 번호는 다시 올릴 수 없습니다.
 
