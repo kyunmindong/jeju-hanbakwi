@@ -10,7 +10,7 @@ typedef Pt = (double, double);
 
 const double mapWidth = 800;
 const double mapHeight = 380;
-const double _cx = 400, _cy = 192, _rx = 360, _ry = 148, _tilt = -7;
+const double _cx = 392, _cy = 192, _rx = 350, _ry = 148, _tilt = -7;
 
 double _rad(double deg) => deg * math.pi / 180;
 double _round(double n) => (n * 10).roundToDouble() / 10;
@@ -98,10 +98,23 @@ const double udoRadius = 13;
   final lines = name
       .split(RegExp(r'\s*[·・]\s*')) // 일본어는 가운뎃점이 전각(・)
       .where((p) => p.isNotEmpty)
-      .expand((part) => part.length > 12 ? part.split(RegExp(r'\s+')) : [part])
+      .expand((part) => part.length > 12 ? _packWords(part.split(RegExp(r'\s+')), 12) : [part])
       .toList();
   final longest = lines.map((l) => l.length).fold(0, math.max);
   return (lines: lines, small: lines.length > 2 || longest > 12);
+}
+
+/// 낱말을 한 줄에 limit 글자까지 차례로 채웁니다("Jeju City Center" → "Jeju City" / "Center", 세 줄로 흩어지지 않게).
+List<String> _packWords(List<String> words, int limit) {
+  final lines = <String>[];
+  for (final word in words) {
+    if (lines.isNotEmpty && lines.last.length + 1 + word.length <= limit) {
+      lines.last = '${lines.last} $word';
+    } else {
+      lines.add(word);
+    }
+  }
+  return lines;
 }
 
 /// 이 구역에서 한 줄에 둘 이름 길이. 좁은 구역(25도 이하, 서귀포·남원)은 짧게 끊습니다.
@@ -111,10 +124,13 @@ int labelMaxLength((double, double)? angles) {
   return width <= 25 ? 6 : 10;
 }
 
-/// 지역 이름 아래 작은 특산물 줄. 너무 길면 옆 구역과 겹치므로 그리지 않습니다(null).
+/// 지역 이름 아래 작은 특산물 줄. 다 적으면 길 때는 첫 이름 + 나머지 개수, 그래도 길면 그리지 않습니다(null).
 String? mapSubLabel(List<String> names, [int max = 24]) {
   final text = names.join(' · ');
-  return text.length <= max ? text : null;
+  if (text.length <= max) return text;
+  // 다 적으면 길 때는 첫 이름 + 나머지 개수("Carrots +2"), 그래도 길면 그리지 않음
+  final short = '${names.first} +${names.length - 1}';
+  return short.length <= max ? short : null;
 }
 
 /// 점이 다각형 안에 있는지(짝홀 규칙). 지도를 눌렀을 때 어느 구역인지 찾는 데 씁니다.
