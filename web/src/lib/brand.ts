@@ -1,6 +1,10 @@
 // 서비스 이름과 문구를 한 곳에 모았습니다. 브랜드를 바꾸려면 여기만 고치세요.
 export const BRAND = {
   name: "제주 곳간",
+  /** 배포 주소. 카카오톡 · SNS 공유 미리보기(og:image 등)의 절대 주소를 만들 때 씁니다. */
+  url: "https://jeju-gotgan-web.vercel.app",
+  /** 공유 미리보기 그림(1200×630, public/og.jpg). 바탕은 퍼블릭 도메인 감귤나무 사진(Batholith) + 곳간이 */
+  ogImage: "/og.jpg",
   tagline: "제주 특산물이 자라고 이어지는 이야기",
   description: "제주 지역의 자연과 생활이 어떻게 특산물을 만들고, 그 재료가 전통 음식과 오늘의 특산품으로 이어지는지 배우는 학습용 사이트예요.",
   eyebrow: "제주 특산물 배움터 · 학습용",

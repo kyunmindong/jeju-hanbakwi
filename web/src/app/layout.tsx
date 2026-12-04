@@ -7,8 +7,23 @@ import { BRAND } from "@/lib/brand";
 // 제목용 명조체. 한글 글꼴은 커서 미리 받지 않고(preload: false) 쓰는 글자만 받습니다.
 const serif = Noto_Serif_KR({ weight: ["400", "600"], preload: false, display: "swap", variable: "--font-noto-serif-kr" });
 
+const title = `${BRAND.name} - ${BRAND.tagline}`;
+
+// 공유 미리보기(카카오톡 · SNS): 서버가 그린 HTML 에 og · twitter 태그가 들어가야 미리보기 그림이 뜹니다.
 export const metadata: Metadata = {
+  metadataBase: new URL(BRAND.url),
+  // <title> 은 SiteHeader 가 고른 언어로 그립니다(여기 또 두면 두 번 나옴).
   description: BRAND.description,
+  openGraph: {
+    type: "website",
+    siteName: BRAND.name,
+    title,
+    description: BRAND.description,
+    url: "/",
+    locale: "ko_KR",
+    images: [{ url: BRAND.ogImage, width: 1200, height: 630, alt: `${BRAND.name} — 귤나무 사진과 캐릭터 곳간이` }],
+  },
+  twitter: { card: "summary_large_image", title, description: BRAND.description, images: [BRAND.ogImage] },
 };
 
 // 휴대폰 브라우저 주소창 색을 머리말(basalt)과 맞춥니다. 값은 globals.css 의 --color-basalt 와 같게 둡니다.
