@@ -128,8 +128,7 @@ class FestivalCalendar extends StatelessWidget {
                         Text(x.experience.name, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
                         const SizedBox(height: 2),
                         Text(
-                          '${x.specialty.name} · ${x.region.name} · ${x.experience.duration} · '
-                          '${t.detail.price(formatWon(x.experience.price, lang))}',
+                          '${x.specialty.name} · ${x.region.name} · ${x.experience.duration} · ${priceText(x.experience.price, lang)}',
                           style: const TextStyle(fontSize: 12, color: AppColors.muted),
                         ),
                       ],

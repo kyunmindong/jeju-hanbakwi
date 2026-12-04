@@ -3,7 +3,7 @@ import en from "./content/en.json";
 import ja from "./content/ja.json";
 import ko from "./content/ko.json";
 import zh from "./content/zh.json";
-import { LANGS, MESSAGES, authorName, detectLang, formatSeasonIn, formatWon, isLang, licenseName, objectParticle, shortName, stepGroupOf } from "./i18n";
+import { LANGS, MESSAGES, authorName, detectLang, formatSeasonIn, formatWon, isLang, licenseName, priceText, objectParticle, shortName, stepGroupOf } from "./i18n";
 import { HERO_PHOTOS, PRODUCT_PHOTOS, SPECIALTY_PHOTOS } from "./photos";
 import { PLACES } from "./places";
 import { REGIONS } from "./specialties";
@@ -175,5 +175,13 @@ describe("챗봇 캐릭터 곳간이", () => {
 describe("연중 배지", () => {
   it("4개 언어 모두 일 년 내내 나는 것은 '제철'이 아닌 연중 표기", () => {
     expect(LANGS.map(({ code }) => MESSAGES[code].season.yearTag)).toEqual(["연중", "Year-round", "通年", "全年"]);
+  });
+});
+
+describe("참고 비용", () => {
+  it("0원은 '1인 0원' 대신 무료, 그 밖에는 1인 금액", () => {
+    expect(priceText(0, "ko")).toBe("무료");
+    expect(priceText(0, "en")).toBe("Free");
+    expect(priceText(15000, "ko")).toBe("참고 비용 1인 15,000원");
   });
 });

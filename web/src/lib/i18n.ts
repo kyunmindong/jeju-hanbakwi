@@ -185,6 +185,8 @@ export type Messages = {
     experience: string;
     noExperience: string;
     price: (won: string) => string;
+    /** 참고 비용이 0원일 때 */
+    free: string;
     places: string;
     noPlaces: string;
     viewOnMap: string;
@@ -359,6 +361,7 @@ export const MESSAGES: Record<Lang, Messages> = {
       experience: "체험",
       noExperience: "이 특산물은 아직 소개할 체험 프로그램이 없어요.",
       price: (won) => `참고 비용 1인 ${won}`,
+      free: "무료",
       places: "만날 수 있는 곳",
       noPlaces: "아직 소개할 곳이 없어요.",
       viewOnMap: "지도에서 보기",
@@ -598,6 +601,7 @@ export const MESSAGES: Record<Lang, Messages> = {
       experience: "Experiences",
       noExperience: "No experience programs to introduce for this specialty yet.",
       price: (won) => `About ${won} per person`,
+      free: "Free",
       places: "Where to try it",
       noPlaces: "No places to introduce yet.",
       viewOnMap: "Show on map",
@@ -837,6 +841,7 @@ export const MESSAGES: Record<Lang, Messages> = {
       experience: "体験",
       noExperience: "この特産品にはまだご紹介できる体験プログラムがありません。",
       price: (won) => `参考料金 1人 ${won}`,
+      free: "無料",
       places: "出会える場所",
       noPlaces: "まだご紹介できる場所がありません。",
       viewOnMap: "地図で見る",
@@ -1076,6 +1081,7 @@ export const MESSAGES: Record<Lang, Messages> = {
       experience: "体验",
       noExperience: "这种特产暂时还没有可介绍的体验项目。",
       price: (won) => `参考费用 每人 ${won}`,
+      free: "免费",
       places: "能品尝到的地方",
       noPlaces: "暂时还没有可介绍的地方。",
       viewOnMap: "在地图上查看",
@@ -1241,6 +1247,12 @@ export function authorName(author: string, lang: Lang): string {
 
 export function formatWon(won: number, lang: Lang): string {
   return lang === "ko" ? `${won.toLocaleString("ko-KR")}원` : `₩${won.toLocaleString("en-US")}`;
+}
+
+/** 체험의 참고 비용 한 줄. 0원이면 "1인 0원" 대신 "무료". */
+export function priceText(won: number, lang: Lang): string {
+  const d = MESSAGES[lang].detail;
+  return won <= 0 ? d.free : d.price(formatWon(won, lang));
 }
 
 /** 제철 달 목록을 그 언어로. [12,1,2] → "12월~2월" / "Dec–Feb" / "12月〜2月" / "12月~2月", 일 년 내내 → "일 년 내내" / "all year" … */

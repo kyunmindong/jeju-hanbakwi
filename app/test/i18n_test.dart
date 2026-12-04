@@ -144,4 +144,10 @@ void main() {
     expect(find.text('제철 12월~2월'), findsOneWidget);
     expect([for (final l in Lang.values) messagesOf(l).season.yearTag], ['연중', 'Year-round', '通年', '全年']);
   });
+
+  test('참고 비용: 0원은 무료, 그 밖에는 1인 금액 (웹과 같음)', () {
+    expect(priceText(0, Lang.ko), '무료');
+    expect(priceText(0, Lang.en), 'Free');
+    expect(priceText(15000, Lang.ko), '참고 비용 1인 15,000원');
+  });
 }

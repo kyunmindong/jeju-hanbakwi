@@ -10,7 +10,7 @@ import { EnvironmentList } from "./RegionLife";
 import { PIN } from "./placeStyle";
 import { SeasonBar, SeasonTag } from "./SeasonTag";
 import { SpecialtyPhoto } from "./SpecialtyPhoto";
-import { formatWon, shortName, stepGroupOf } from "@/lib/i18n";
+import { priceText, shortName, stepGroupOf } from "@/lib/i18n";
 import type { Place } from "@/lib/places";
 import type { Nutrient, Region, Specialty } from "@/lib/specialties";
 import { useLang } from "@/hooks/useLang";
@@ -156,7 +156,7 @@ export function SpecialtyDetail({ region, specialty, places, month, onSelectPlac
                         <p className="text-sm text-muted">{e.description}</p>
                       </div>
                       <div className="text-sm text-muted sm:text-right">
-                        <p>{t.detail.price(formatWon(e.price, lang))}</p>
+                        <p>{priceText(e.price, lang)}</p>
                         <p className="flex items-center gap-1 sm:justify-end">
                           <Clock size={14} aria-hidden="true" />
                           {e.duration}
