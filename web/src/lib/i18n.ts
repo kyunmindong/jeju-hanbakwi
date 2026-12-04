@@ -165,6 +165,8 @@ export type Messages = {
     nowSr: string;
     barAria: (range: string, month: number) => string;
     yearRound: string;
+    /** 일 년 내내 나는 것의 배지("제철" 대신): 연중 */
+    yearTag: string;
     month: (month: number) => string;
     rangeSep: string;
     /** 안내자가 다른 달을 골라 보여 줄 때의 제목 · 설명 · 이번 달로 돌아가기 */
@@ -340,6 +342,7 @@ export const MESSAGES: Record<Lang, Messages> = {
       nowSr: " (지금 제철)",
       barAria: (r, m) => `제철 ${r}, 지금은 ${m}월`,
       yearRound: "일 년 내내",
+      yearTag: "연중",
       month: (m) => `${m}월`,
       rangeSep: "~",
       pickedTitle: (m) => `${m}월이 제철`,
@@ -578,6 +581,7 @@ export const MESSAGES: Record<Lang, Messages> = {
       nowSr: " (in season now)",
       barAria: (r, m) => `In season ${r}; this month is ${EN_MONTHS[m - 1]}`,
       yearRound: "all year",
+      yearTag: "Year-round",
       month: (m) => EN_MONTHS[m - 1],
       rangeSep: "–",
       pickedTitle: (m) => `In season in ${EN_MONTH_FULL[m - 1]}`,
@@ -816,6 +820,7 @@ export const MESSAGES: Record<Lang, Messages> = {
       nowSr: "（今が旬）",
       barAria: (r, m) => `旬 ${r}、今は${m}月`,
       yearRound: "通年",
+      yearTag: "通年",
       month: (m) => `${m}月`,
       rangeSep: "〜",
       pickedTitle: (m) => `${m}月が旬`,
@@ -1054,6 +1059,7 @@ export const MESSAGES: Record<Lang, Messages> = {
       nowSr: "（正当季）",
       barAria: (r, m) => `当季 ${r}，现在是${m}月`,
       yearRound: "全年",
+      yearTag: "全年",
       month: (m) => `${m}月`,
       rangeSep: "~",
       pickedTitle: (m) => `${m}月当季`,

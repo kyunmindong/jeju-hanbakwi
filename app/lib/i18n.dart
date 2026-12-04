@@ -210,6 +210,7 @@ class SeasonText {
     required this.nowSr,
     required this.barAria,
     required this.yearRound,
+    required this.yearTag,
     required this.month,
     required this.rangeSep,
     required this.pickedTitle,
@@ -222,6 +223,9 @@ class SeasonText {
   final String nowSr;
   final String Function(String range, int month) barAria;
   final String yearRound;
+
+  /// 일 년 내내 나는 것의 배지("제철" 대신): 연중
+  final String yearTag;
   final String Function(int month) month;
   final String rangeSep;
 
@@ -638,6 +642,7 @@ final _ko = Messages(
     nowSr: ' (지금 제철)',
     barAria: (r, m) => '제철 $r, 지금은 $m월',
     yearRound: '일 년 내내',
+    yearTag: '연중',
     month: (m) => '$m월',
     rangeSep: '~',
     pickedTitle: (m) => '$m월이 제철',
@@ -880,6 +885,7 @@ final _en = Messages(
     nowSr: ' (in season now)',
     barAria: (r, m) => 'In season $r; this month is ${_enMonths[m - 1]}',
     yearRound: 'all year',
+    yearTag: 'Year-round',
     month: (m) => _enMonths[m - 1],
     rangeSep: '–',
     pickedTitle: (m) => 'In season in ${_enMonthsFull[m - 1]}',
@@ -1122,6 +1128,7 @@ final _ja = Messages(
     nowSr: '（今が旬）',
     barAria: (r, m) => '旬 $r、今は$m月',
     yearRound: '通年',
+    yearTag: '通年',
     month: (m) => '$m月',
     rangeSep: '〜',
     pickedTitle: (m) => '$m月が旬',
@@ -1364,6 +1371,7 @@ final _zh = Messages(
     nowSr: '（正当季）',
     barAria: (r, m) => '当季 $r，现在是$m月',
     yearRound: '全年',
+    yearTag: '全年',
     month: (m) => '$m月',
     rangeSep: '~',
     pickedTitle: (m) => '$m月当季',

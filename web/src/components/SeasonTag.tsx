@@ -1,5 +1,5 @@
 // 특산물 이름 옆에 붙이는 제철 표시. "제철 12월~3월" 처럼 언제부터 언제까지인지 적고,
-// 지금이 제철이면 색을 채워 바로 눈에 띄게 합니다.
+// 지금이 제철이면 색을 채워 바로 눈에 띄게 합니다. 일 년 내내 나는 것은 "연중".
 import { isInSeason } from "@/lib/guide";
 import { formatSeasonIn } from "@/lib/i18n";
 import { useLang } from "@/hooks/useLang";
@@ -8,7 +8,9 @@ type Props = { months: number[]; month: number; tone?: "light" | "dark" };
 
 export function SeasonTag({ months, month, tone = "light" }: Props) {
   const { lang, t } = useLang();
-  const now = isInSeason(months, month);
+  // 일 년 내내 나는 것(오메기떡 · 흑돼지 등)은 "제철"이 아니라 "연중"으로, 강조하지 않음
+  const yearRound = months.length >= 12;
+  const now = !yearRound && isInSeason(months, month);
   const style =
     tone === "dark"
       ? now
@@ -22,7 +24,7 @@ export function SeasonTag({ months, month, tone = "light" }: Props) {
       className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-pill border px-2 py-0.5 text-[11px] font-medium ${style}`}
       title={now ? t.season.nowTitle : undefined}
     >
-      {t.season.tag(formatSeasonIn(months, lang))}
+      {yearRound ? t.season.yearTag : t.season.tag(formatSeasonIn(months, lang))}
       {now && <span className="sr-only">{t.season.nowSr}</span>}
     </span>
   );
