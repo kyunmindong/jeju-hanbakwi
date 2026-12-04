@@ -458,25 +458,32 @@ class _RecordCard extends StatelessWidget {
           if (record.answered == 0)
             Text(r.empty, style: const TextStyle(fontSize: 14, color: AppColors.muted))
           else
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final (label, value) in stats)
-                  Container(
-                    width: 140,
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                    decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(AppRadius.card)),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(label, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
-                        Text(value, style: titleStyle(22)),
-                      ],
-                    ),
-                  ),
-              ],
-            ),
+            // 두 칸씩 두 줄, 칸은 폭을 반씩 나눠 씀
+            for (var row = 0; row < stats.length; row += 2)
+              Padding(
+                padding: EdgeInsets.only(bottom: row + 2 < stats.length ? 8 : 0),
+                child: Row(
+                  children: [
+                    for (final (i, (label, value)) in stats.sublist(row, row + 2).indexed) ...[
+                      if (i > 0) const SizedBox(width: 8),
+                      Expanded(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          decoration:
+                              BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(AppRadius.card)),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(label, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                              Text(value, style: titleStyle(22)),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
           const SizedBox(height: 14),
           Text(r.badgesTitle, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.secondary)),
           const SizedBox(height: 8),

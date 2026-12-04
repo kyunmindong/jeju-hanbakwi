@@ -222,7 +222,8 @@ void main() {
     expect(inQuiz(find.text('준비한 문제를 모두 풀었어요')), findsOneWidget);
     expect(inQuiz(find.textContaining(RegExp(r'^모두 4문제 중 \d개를 맞혔어요'))), findsOneWidget);
     await tapVisible(tester, inQuiz(find.text('다시 풀기')));
-    expect(inQuiz(find.text('1 / 3')), findsOneWidget);
+    // 첫 문제로 돌아옴(아래 기록 카드의 배지 진행도 '꾸준함 1 / 3' 과 글이 같아서 굵은 문제 번호만 봄)
+    expect(inQuiz(find.byWidgetPredicate((w) => w is Text && w.data == '1 / 3' && w.style?.fontWeight == FontWeight.w700)), findsOneWidget);
 
     // 고른 뒤 "○○ 자세히 보기"(특산물 이름) → 그 특산물 상세
     await tapVisible(tester, options.first);
