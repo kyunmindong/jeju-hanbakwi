@@ -23,7 +23,6 @@ import { useTab } from "@/hooks/useTab";
 import type { GuideAction } from "@/lib/chat";
 import { placesFor } from "@/lib/guide";
 import { PLACE_KINDS, type PlaceKind } from "@/lib/places";
-import { TAB_ANCHOR, TABS, type Tab } from "@/lib/tabs";
 
 export function SpecialtyExplorer() {
   const { lang, t } = useLang();
@@ -48,7 +47,6 @@ export function SpecialtyExplorer() {
     go("map", "map-view");
   }
 
-  const tabLabel: Record<Tab, string> = { map: t.nav.map, season: t.nav.seasonTab, explore: t.nav.exploreTab, quiz: t.nav.quiz };
 
   // 학습 안내자(챗봇)가 보낸 화면 동작. 답이 올 때는 상태만 바꾸고(scroll=false), 대화 속 버튼을 누르면 그 자리로 옮깁니다.
   function runGuideAction(a: GuideAction, scroll: boolean) {
@@ -89,13 +87,7 @@ export function SpecialtyExplorer() {
 
   return (
     <div className="space-y-12">
-      <nav aria-label={t.nav.tabsAria} className="flex flex-wrap gap-2 border-b border-line pb-4">
-        {TABS.map((k) => (
-          <a key={k} href={`#${TAB_ANCHOR[k]}`} aria-current={tab === k ? "page" : undefined} className={tabChip(tab === k)}>
-            {tabLabel[k]}
-          </a>
-        ))}
-      </nav>
+      {/* 탭 메뉴는 위쪽 고정 헤더 하나로(본문에 같은 메뉴를 또 두지 않음). */}
 
       {tab === "map" && (
       <section id="map" className="scroll-mt-28 xl:scroll-mt-16 space-y-6" aria-labelledby="map-title">
@@ -203,11 +195,4 @@ export function SpecialtyExplorer() {
       <ChatGuide regions={guide.regions} places={guide.places} month={month} onAction={runGuideAction} />
     </div>
   );
-}
-
-/** 탭 단추 모양: 고른 탭은 현무암색으로 채웁니다. */
-function tabChip(selected: boolean) {
-  return `inline-flex shrink-0 items-center rounded-pill border px-4 py-2 text-sm font-medium transition-colors ${
-    selected ? "border-ink bg-ink text-sand" : "border-line bg-surface text-ink hover:border-primary hover:text-primary"
-  }`;
 }
