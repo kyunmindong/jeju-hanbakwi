@@ -10,6 +10,7 @@ import {
   inSeason,
   isInSeason,
   placesFor,
+  placeInRegion,
   placesForRegion,
   placesOfKind,
   regionFacts,
@@ -136,6 +137,14 @@ describe("장소 거르기", () => {
   it("지역으로 찾기: 그 지역 특산물을 만날 수 있는 곳", () => {
     const ids = placesForRegion(PLACES, findRegion(REGIONS, "daejeong")!).map((p) => p.id);
     expect(ids).toEqual(expect.arrayContaining(["moseulpo-port", "daejeong-market"]));
+  });
+  it("지역으로 찾기: 다른 지역에 있는 곳은 특산물이 같아도 빼기(제주시내 → 서귀포 올레시장 안 켜짐)", () => {
+    const ids = placesForRegion(PLACES, findRegion(REGIONS, "jeju-city")!).map((p) => p.id);
+    expect(ids).toContain("dongmun-market");
+    expect(ids).not.toContain("olle-market");
+  });
+  it("모든 장소는 그린 지도에서 정확히 한 지역 안에 있다", () => {
+    for (const p of PLACES) expect(REGIONS.filter((r) => placeInRegion(p, r)).length, p.id).toBe(1);
   });
   it("종류로 거르기, null 이면 전부", () => {
     expect(placesOfKind(PLACES, "카페").every((p) => p.kind === "카페")).toBe(true);

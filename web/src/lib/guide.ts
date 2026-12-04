@@ -71,10 +71,24 @@ export function placesFor(places: Place[], specialtyId: string): Place[] {
   return places.filter((p) => p.specialtyIds.includes(specialtyId));
 }
 
-/** 이 지역의 특산물을 하나라도 만날 수 있는 곳들 (지역을 고르면 지도에서 함께 표시) */
+/** 그린 지도에서 한라산(가운데 원)으로 보는 거리. 해안까지를 1 로 봅니다. */
+const HALLA_REACH = 0.35;
+
+/** 장소가 그린 지도에서 이 지역 구역 안에 있는지 (각도 구역, 한라산은 가운데 원) */
+export function placeInRegion(place: Place, region: Region): boolean {
+  const [deg, dist] = place.at;
+  if (!region.angles) return dist < HALLA_REACH;
+  if (dist < HALLA_REACH) return false;
+  const [from, to] = region.angles;
+  const d = ((deg % 360) + 360) % 360;
+  return from < to ? d >= from && d < to : d >= from || d < to; // 345 → 25 처럼 동쪽(0도)을 지나는 구역
+}
+
+/** 이 지역 안에 있으면서 이 지역 특산물을 하나라도 만날 수 있는 곳들 (지역을 고르면 지도에서 함께 표시).
+ * 다른 지역에 있는 곳은 빼서, 지역 경계가 잘못된 것처럼 보이지 않게 합니다. */
 export function placesForRegion(places: Place[], region: Region): Place[] {
   const ids = new Set(region.specialties.map((s) => s.id));
-  return places.filter((p) => p.specialtyIds.some((id) => ids.has(id)));
+  return places.filter((p) => placeInRegion(p, region) && p.specialtyIds.some((id) => ids.has(id)));
 }
 
 /** 종류로 거르기. null 이면 전부 */
