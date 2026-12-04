@@ -1,10 +1,10 @@
 "use client";
 
-// 특산물 학습 안내자(챗봇): 오른쪽 아래 버튼으로 여는 대화 창.
+// 특산물 학습 안내자(챗봇) "곳간이": 오른쪽 아래 버튼으로 여는 대화 창. 곳간이 그림은 public/gotgani.png.
 // 답은 서버(/guide/chat)가 사이트 자료로만 만들고, 화면 동작(지역 고르기 · 상세 열기 · 거르기 …)은 onAction 으로 지도 화면에 적용합니다.
 // 퀴즈 문제는 lib/quiz.ts 규칙으로 만들고, 안내자에게는 힌트 · 해설만 부탁합니다.
 // 기기마다 하루 무료 3번, 그 뒤는 본인 Gemini 키(이 기기에만 저장)로 묻습니다.
-import { Check, KeyRound, MessageCircle, RotateCcw, Send, X } from "lucide-react";
+import { Check, KeyRound, RotateCcw, Send, X } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useChat } from "@/hooks/useChat";
 import { useLang } from "@/hooks/useLang";
@@ -111,9 +111,9 @@ export function ChatGuide({ regions, places, month, onAction }: Props) {
         ref={openButtonRef}
         type="button"
         onClick={openChat}
-        className="fixed bottom-4 right-4 z-40 inline-flex items-center gap-2 rounded-pill bg-ink px-5 py-3 text-sm font-medium text-sand shadow-lg hover:bg-primary"
+        className="fixed bottom-4 right-4 z-40 inline-flex items-center gap-2 rounded-pill bg-ink py-1.5 pl-1.5 pr-5 text-sm font-medium text-sand shadow-lg hover:bg-primary"
       >
-        <MessageCircle size={18} aria-hidden="true" />
+        <GotganiFace size={40} />
         {c.open}
       </button>
     );
@@ -128,7 +128,8 @@ export function ChatGuide({ regions, places, month, onAction }: Props) {
       className="fixed inset-x-0 bottom-0 z-50 flex h-[85svh] flex-col rounded-t-card border border-line bg-surface text-ink shadow-2xl sm:inset-x-auto sm:bottom-4 sm:right-4 sm:h-[min(640px,85svh)] sm:w-[400px] sm:rounded-card"
     >
       <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
-        <h2 id="chat-title" className="font-serif text-xl">
+        <h2 id="chat-title" className="flex items-center gap-2 font-serif text-xl">
+          <GotganiFace size={36} />
           {c.title}
         </h2>
         <div className="flex items-center gap-1">
@@ -250,10 +251,13 @@ export function ChatGuide({ regions, places, month, onAction }: Props) {
             const buttons = m.actions.map((a) => ({ a, label: actionLabel(a) })).filter((b): b is { a: GuideAction; label: string } => b.label !== null);
             return (
               <div key={i} className="space-y-2">
-                <p className={`max-w-[92%] whitespace-pre-line rounded-card border border-line bg-sand px-3 py-2 text-sm leading-relaxed ${keep}`}>
-                  <span className="sr-only">{c.guide}: </span>
-                  {m.text}
-                </p>
+                <div className="flex items-start gap-2">
+                  <GotganiFace size={28} />
+                  <p className={`max-w-[85%] whitespace-pre-line rounded-card border border-line bg-sand px-3 py-2 text-sm leading-relaxed ${keep}`}>
+                    <span className="sr-only">{c.guide}: </span>
+                    {m.text}
+                  </p>
+                </div>
                 {buttons.length > 0 && (
                   <div className="flex flex-wrap gap-2">
                     {buttons.map(({ a, label }, j) => (
@@ -410,5 +414,21 @@ function ChatQuizCard({ quiz, regions, disabled, onChoose, onAsk, onNext, onOpen
         )}
       </div>
     </div>
+  );
+}
+
+/** 곳간이 얼굴(꾸밈 그림 · 이름은 옆 글로 읽힘) */
+function GotganiFace({ size }: { size: number }) {
+  return (
+    <img
+      src="/gotgani.png"
+      alt=""
+      aria-hidden="true"
+      width={size}
+      height={size}
+      data-testid="gotgani-face"
+      className="shrink-0 rounded-full border border-line bg-white"
+      style={{ width: size, height: size }}
+    />
   );
 }

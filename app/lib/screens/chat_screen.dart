@@ -1,4 +1,4 @@
-// 특산물 학습 안내자(챗봇) 화면: 하단 "안내자에게 묻기" 버튼으로 엽니다. (웹의 components/ChatGuide.tsx 와 같은 일)
+// 특산물 학습 안내자(챗봇) "곳간이" 화면: 하단 "곳간이에게 묻기" 버튼으로 엽니다. (웹의 components/ChatGuide.tsx 와 같은 일)
 // 답은 서버(/guide/chat)가 사이트 자료로만 만들고, 답이 오면 지도 · 장소 · 제철 상태가 바로 바뀝니다(ChatController).
 // 답 아래 버튼을 누르면 그 화면으로 옮깁니다(navigation.dart 의 runGuideAction).
 // 기기마다 하루 무료 3번, 그 뒤는 본인 Gemini 키(이 휴대폰에만 저장)로 묻습니다.
@@ -167,7 +167,11 @@ class _ChatScreenState extends State<ChatScreen> {
         _toBottom();
         return Scaffold(
           appBar: AppBar(
-            title: Text(c.title, style: titleStyle(18, color: AppColors.sand)),
+            title: Row(children: [
+              const GotganiFace(size: 34),
+              const SizedBox(width: 10),
+              Text(c.title, style: titleStyle(18, color: AppColors.sand)),
+            ]),
             actions: [
               if (chat.messages.isNotEmpty)
                 IconButton(tooltip: c.reset, onPressed: chat.reset, icon: const Icon(Icons.refresh)),
@@ -351,18 +355,44 @@ class _Bubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Align(
-      alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.85),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          decoration: BoxDecoration(
-            color: mine ? AppColors.ink : AppColors.sand,
-            border: mine ? null : Border.all(color: AppColors.line),
-            borderRadius: BorderRadius.circular(AppRadius.card),
-          ),
-          child: Text(text, style: TextStyle(fontSize: 15, height: 1.55, color: mine ? AppColors.sand : AppColors.ink)),
+    final bubble = ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * (mine ? 0.85 : 0.75)),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(
+          color: mine ? AppColors.ink : AppColors.sand,
+          border: mine ? null : Border.all(color: AppColors.line),
+          borderRadius: BorderRadius.circular(AppRadius.card),
+        ),
+        child: Text(text, style: TextStyle(fontSize: 15, height: 1.55, color: mine ? AppColors.sand : AppColors.ink)),
+      ),
+    );
+    if (mine) return Align(alignment: Alignment.centerRight, child: bubble);
+    // 곳간이의 답: 왼쪽에 곳간이 얼굴
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [const GotganiFace(size: 30), const SizedBox(width: 8), Flexible(child: bubble)],
+    );
+  }
+}
+
+/// 곳간이 얼굴(꾸밈 그림 · 이름은 옆 글로 읽힘). 그림은 assets/gotgani.png (웹은 public/gotgani.png)
+class GotganiFace extends StatelessWidget {
+  const GotganiFace({super.key, required this.size});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      child: Container(
+        key: const Key('gotgani-face'),
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: Colors.white,
+          border: Border.all(color: AppColors.line),
+          image: const DecorationImage(image: AssetImage('assets/gotgani.png'), fit: BoxFit.cover),
         ),
       ),
     );
