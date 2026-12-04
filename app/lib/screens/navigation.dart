@@ -26,8 +26,11 @@ void showRegionOnMap(BuildContext context, String regionId, String? placeId) {
   _goToMap(context);
 }
 
-/// 특산물 상세의 "퀴즈로 확인하기": 첫 탭으로 돌아가 퀴즈가 보이게 화면을 올립니다.
-void showQuiz(BuildContext context) => _goToMap(context, MapScreen.quizKey);
+/// 특산물 상세의 "퀴즈로 확인하기": 퀴즈 탭으로 옮깁니다(상세 화면은 닫힘).
+void showQuiz(BuildContext context) {
+  AppScope.of(context).shell.goTab(ShellController.quizTab);
+  Navigator.of(context).popUntil((route) => route.isFirst);
+}
 
 /// 학습 안내자 답 아래 버튼: 그 동작을 적용하고 그 화면으로 옮깁니다(대화 화면은 닫힘 · 상세는 대화 위에 열림).
 void runGuideAction(BuildContext context, GuideAction a) {

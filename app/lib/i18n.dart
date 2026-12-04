@@ -5,6 +5,7 @@
 
 import 'chat.dart';
 import 'quiz.dart';
+import 'quiz_deck.dart';
 
 enum Lang {
   ko('한국어'),
@@ -135,10 +136,11 @@ class NavText {
     required this.seasonTab,
     required this.all,
     required this.places,
+    required this.quiz,
     required this.language,
   });
   // seasonTab: 앱은 하단 탭을 넷으로 두려고 제철과 축제 달력을 한 탭에 담습니다(웹은 메뉴가 따로).
-  final String map, season, seasonTab, all, places, language;
+  final String map, season, seasonTab, all, places, quiz, language;
 }
 
 class LoadText {
@@ -436,6 +438,54 @@ class QuizText {
   final String none;
 }
 
+/// 퀴즈 탭: 재료와 음식 · 지역과 특산물 · 제철 감각 · 제주 생활 이야기 (quiz_deck.dart, 웹의 deck 과 같은 글)
+class DeckText {
+  const DeckText({
+    required this.title,
+    required this.body,
+    required this.types,
+    required this.progress,
+    required this.correct,
+    required this.wrong,
+    required this.open,
+    required this.next,
+    required this.seeResult,
+    required this.roundTitle,
+    required this.roundScore,
+    required this.totalScore,
+    required this.nextRound,
+    required this.doneTitle,
+    required this.doneBody,
+    required this.again,
+    required this.empty,
+    required this.askRegion,
+    required this.explainRegion,
+    required this.askSeason,
+    required this.explainSeason,
+    required this.seasons,
+  });
+  final String title, body;
+  final Map<DeckType, String> types;
+  final String Function(int n, int total) progress;
+  final String correct;
+  final String Function(String answer) wrong;
+
+  /// "자세히 보기" 버튼. 정답 글(문장일 수 있음)이 아니라 특산물 이름을 넣습니다.
+  final String Function(String name) open;
+  final String next, seeResult, roundTitle;
+  final String Function(int correct, int total) roundScore, totalScore;
+  final String nextRound, doneTitle;
+  final String Function(int correct, int total) doneBody;
+  final String again, empty;
+  final String Function(String region) askRegion;
+  final String Function(String region, List<String> names) explainRegion;
+  final String Function(int month, String season) askSeason;
+  final String Function(String name, String range) explainSeason;
+
+  /// 봄 · 여름 · 가을 · 겨울 차례
+  final List<String> seasons;
+}
+
 class Messages {
   const Messages({
     required this.brand,
@@ -464,6 +514,7 @@ class Messages {
     required this.life,
     required this.calendar,
     required this.learn,
+    required this.deck,
     required this.chat,
     required this.formatDay,
   });
@@ -491,6 +542,7 @@ class Messages {
   final LifeText life;
   final CalendarText calendar;
   final LearnText learn;
+  final DeckText deck;
   final ChatText chat;
 
   /// 날짜를 그 언어 모양으로 (예: 12월 7일 (월)). intl 패키지 없이 씁니다.
@@ -526,7 +578,7 @@ final _ko = Messages(
     sampleNotice: '학습용 샘플 — 내용은 참고용이에요. 성분 설명은 일반적인 영양 정보이며, 가게 영업 여부는 방문 전에 확인하세요.',
     sampleBadge: '학습용 샘플',
   ),
-  nav: const NavText(map: '지도', season: '제철', seasonTab: '제철·축제', all: '모든 특산물', places: '만날 곳', language: '언어'),
+  nav: const NavText(map: '지도', season: '제철', seasonTab: '제철·축제', all: '모든 특산물', places: '만날 곳', quiz: '퀴즈', language: '언어'),
   heroViewMap: '지도 보기',
   photoBy: '사진',
   photoCommons: '위키미디어 공용',
@@ -684,6 +736,30 @@ final _ko = Messages(
       none: '이 종류의 문제를 만들 데이터가 아직 모자라요.',
     ),
   ),
+  deck: DeckText(
+    title: '둘러보고 알아차리기',
+    body: '외운 것을 묻기보다, 둘러보며 "그래서 이 지역과 이어지는구나"를 알아차리는 퀴즈예요. 한 번에 3문제, 답을 고르면 짧은 풀이가 나와요.',
+    types: const {DeckType.food: '재료와 음식', DeckType.region: '지역과 특산물', DeckType.season: '제철 감각', DeckType.life: '제주 생활 이야기'},
+    progress: (n, total) => '$n / $total',
+    correct: '맞았어요!',
+    wrong: (a) => '아쉬워요. 정답은 「$a」예요.',
+    open: (name) => '$name 자세히 보기',
+    next: '다음 문제',
+    seeResult: '이번에 알게 된 것 보기',
+    roundTitle: '이번에 새로 알게 된 것',
+    roundScore: (c, n) => '$n문제 중 $c개를 맞혔어요.',
+    totalScore: (c, n) => '지금까지 $n문제 중 $c개',
+    nextRound: '다음 3문제 풀기',
+    doneTitle: '준비한 문제를 모두 풀었어요',
+    doneBody: (c, n) => '모두 $n문제 중 $c개를 맞혔어요. 처음부터 다시 풀어 볼까요?',
+    again: '다시 풀기',
+    empty: '지금은 문제를 만들 자료가 없어요.',
+    askRegion: (r) => '$r에서 만날 수 있는 특산물은 무엇일까요?',
+    explainRegion: (r, names) => '$r에서는 ${names.join(', ')}${objectParticle(names.isEmpty ? '' : names.last)} 만날 수 있어요.',
+    askSeason: (m, season) => '지금은 $m월, $season이에요. 이맘때 제철로 소개되는 특산물은 무엇일까요?',
+    explainSeason: (name, range) => '$name의 제철은 $range이에요.',
+    seasons: const ['봄', '여름', '가을', '겨울'],
+  ),
   chat: ChatText(
     open: '안내자에게 묻기',
     title: '학습 안내자',
@@ -741,7 +817,7 @@ final _en = Messages(
     sampleNotice: 'Learning sample — for reference only. Nutrition notes are general information; please check opening hours before you visit.',
     sampleBadge: 'Learning sample',
   ),
-  nav: const NavText(map: 'Map', season: 'In season', seasonTab: 'Seasons', all: 'All specialties', places: 'Where to go', language: 'Language'),
+  nav: const NavText(map: 'Map', season: 'In season', seasonTab: 'Seasons', all: 'All specialties', places: 'Where to go', quiz: 'Quiz', language: 'Language'),
   heroViewMap: 'See the map',
   photoBy: 'Photo',
   photoCommons: 'Wikimedia Commons',
@@ -899,6 +975,30 @@ final _en = Messages(
       none: "There isn't enough data yet for this kind of question.",
     ),
   ),
+  deck: DeckText(
+    title: 'Look around and connect',
+    body: 'Not a memory test: these questions help you notice how each region and its specialties connect. Three questions at a time, with a short explanation after each answer.',
+    types: const {DeckType.food: 'Ingredients & dishes', DeckType.region: 'Regions & specialties', DeckType.season: 'Feel the season', DeckType.life: 'Jeju life stories'},
+    progress: (n, total) => '$n / $total',
+    correct: 'Correct!',
+    wrong: (a) => 'Not quite. The answer is "$a".',
+    open: (name) => 'Open $name',
+    next: 'Next question',
+    seeResult: 'See what you learned',
+    roundTitle: 'What you just learned',
+    roundScore: (c, n) => 'You got $c of $n right.',
+    totalScore: (c, n) => 'So far: $c of $n',
+    nextRound: 'Next 3 questions',
+    doneTitle: "You've finished all the questions",
+    doneBody: (c, n) => 'You got $c of $n right in total. Want to start again?',
+    again: 'Start again',
+    empty: 'There is no data to make questions from right now.',
+    askRegion: (r) => 'Which specialty can you find in $r?',
+    explainRegion: (r, names) => 'In $r you can find ${names.join(', ')}.',
+    askSeason: (m, season) => "It's ${_enMonthsFull[m - 1]}, $season in Jeju. Which specialty is in season around now?",
+    explainSeason: (name, range) => '$name is in season $range.',
+    seasons: const ['spring', 'summer', 'autumn', 'winter'],
+  ),
   chat: ChatText(
     open: 'Ask the guide',
     title: 'Learning guide',
@@ -956,7 +1056,7 @@ final _ja = Messages(
     sampleNotice: '学習用サンプルです。内容は参考程度にご覧ください。栄養の説明は一般的な情報で、お店の営業状況は訪問前にご確認ください。',
     sampleBadge: '学習用サンプル',
   ),
-  nav: const NavText(map: '地図', season: '旬', seasonTab: '旬・祭り', all: 'すべての特産品', places: '出会える場所', language: '言語'),
+  nav: const NavText(map: '地図', season: '旬', seasonTab: '旬・祭り', all: 'すべての特産品', places: '出会える場所', quiz: 'クイズ', language: '言語'),
   heroViewMap: '地図を見る',
   photoBy: '写真',
   photoCommons: 'ウィキメディア・コモンズ',
@@ -1114,6 +1214,30 @@ final _ja = Messages(
       none: 'この種類の問題を作るデータがまだ足りません。',
     ),
   ),
+  deck: DeckText(
+    title: '見て回って気づく',
+    body: '覚えたことを問うのではなく、見て回りながら「だからこの地域とつながるんだ」と気づくクイズです。1回3問、答えを選ぶと短い解説が出ます。',
+    types: const {DeckType.food: '材料と料理', DeckType.region: '地域と特産品', DeckType.season: '旬の感覚', DeckType.life: '済州の暮らしの話'},
+    progress: (n, total) => '$n / $total',
+    correct: '正解です！',
+    wrong: (a) => '残念。正解は「$a」です。',
+    open: (name) => '$nameをくわしく見る',
+    next: '次の問題',
+    seeResult: '今回わかったことを見る',
+    roundTitle: '今回新しくわかったこと',
+    roundScore: (c, n) => '$n問中$c問正解しました。',
+    totalScore: (c, n) => 'これまで$n問中$c問',
+    nextRound: '次の3問を解く',
+    doneTitle: '用意した問題をすべて解きました',
+    doneBody: (c, n) => '全部で$n問中$c問正解しました。最初からもう一度解いてみますか？',
+    again: 'もう一度解く',
+    empty: 'いまは問題を作るための情報がありません。',
+    askRegion: (r) => '$rで出会える特産品はどれでしょう？',
+    explainRegion: (r, names) => '$rでは${names.join('、')}に出会えます。',
+    askSeason: (m, season) => 'いまは$m月、$seasonです。この時期に旬として紹介されている特産品はどれでしょう？',
+    explainSeason: (name, range) => '$nameの旬は$rangeです。',
+    seasons: const ['春', '夏', '秋', '冬'],
+  ),
   chat: ChatText(
     open: 'ガイドに聞く',
     title: '学びのガイド',
@@ -1171,7 +1295,7 @@ final _zh = Messages(
     sampleNotice: '学习用示例——内容仅供参考。营养说明为一般信息，店铺营业情况请在前往前确认。',
     sampleBadge: '学习用示例',
   ),
-  nav: const NavText(map: '地图', season: '当季', seasonTab: '当季·节庆', all: '全部特产', places: '去哪里', language: '语言'),
+  nav: const NavText(map: '地图', season: '当季', seasonTab: '当季·节庆', all: '全部特产', places: '去哪里', quiz: '测验', language: '语言'),
   heroViewMap: '查看地图',
   photoBy: '图片',
   photoCommons: '维基共享资源',
@@ -1328,6 +1452,30 @@ final _zh = Messages(
       explain: '解析',
       none: '目前数据还不足以出这类题。',
     ),
+  ),
+  deck: DeckText(
+    title: '边看边发现',
+    body: '不是考你记住了多少，而是在浏览时发现“原来它和这个地区是这样联系的”。每次 3 题，选好答案后会有简短说明。',
+    types: const {DeckType.food: '食材与美食', DeckType.region: '地区与特产', DeckType.season: '时令感觉', DeckType.life: '济州生活故事'},
+    progress: (n, total) => '$n / $total',
+    correct: '答对了！',
+    wrong: (a) => '差一点。正确答案是“$a”。',
+    open: (name) => '查看$name详情',
+    next: '下一题',
+    seeResult: '看看这次学到了什么',
+    roundTitle: '这次新学到的',
+    roundScore: (c, n) => '$n 题中答对了 $c 题。',
+    totalScore: (c, n) => '目前 $n 题中答对 $c 题',
+    nextRound: '再做 3 题',
+    doneTitle: '准备的题目都做完了',
+    doneBody: (c, n) => '一共 $n 题，答对了 $c 题。要从头再做一遍吗？',
+    again: '重新开始',
+    empty: '现在没有可以出题的资料。',
+    askRegion: (r) => '在$r可以见到哪种特产？',
+    explainRegion: (r, names) => '在$r可以见到${names.join('、')}。',
+    askSeason: (m, season) => '现在是$m月，$season。这个时候当季的特产是哪一种？',
+    explainSeason: (name, range) => '$name的时令是$range。',
+    seasons: const ['春天', '夏天', '秋天', '冬天'],
   ),
   chat: ChatText(
     open: '问问向导',

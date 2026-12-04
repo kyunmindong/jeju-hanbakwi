@@ -1,0 +1,182 @@
+[
+  {
+    "id": "food-omegi-grain",
+    "type": "food",
+    "specialty": "omegi",
+    "ko": { "q": "오메기떡을 빚을 때 쓰는 곡물은 무엇일까요?", "answer": "차조", "wrong": ["보리", "메밀"], "explain": "'오메기'는 차조를 뜻하는 제주말이에요. 차조 가루 반죽을 빚어 삶고 팥고물을 묻혀요." },
+    "en": { "q": "Which grain is used to make Omegi-tteok?", "answer": "Millet", "wrong": ["Barley", "Buckwheat"], "explain": "\"Omegi\" is the Jeju word for millet. Millet-flour dough is shaped, boiled and rolled in sweet red bean powder." },
+    "ja": { "q": "オメギトックを作るときに使う穀物は何でしょう?", "answer": "粟", "wrong": ["麦", "そば"], "explain": "「オメギ」は粟を意味する済州の言葉です。粟の粉の生地を丸めてゆで、小豆の粉をまぶします。" },
+    "zh": { "q": "制作奥美基糕用的是哪种谷物?", "answer": "小米", "wrong": ["大麦", "荞麦"], "explain": "“奥美基”在济州方言中是小米的意思。把小米粉面团捏成形煮熟,再裹上红豆粉。" }
+  },
+  {
+    "id": "food-bingtteok",
+    "type": "food",
+    "specialty": "buckwheat",
+    "ko": { "q": "메밀 반죽을 얇게 부쳐 삶은 무채를 넣고 돌돌 만 제주 음식은 무엇일까요?", "answer": "빙떡", "wrong": ["보리빵", "오메기떡"], "explain": "빙떡은 담백해서 제사와 잔치 때 손님상에 꼭 올리던 메밀 음식이에요." },
+    "en": { "q": "Which Jeju food is a thin buckwheat pancake rolled around boiled radish strips?", "answer": "Bing-tteok", "wrong": ["Barley bread", "Omegi-tteok"], "explain": "Bing-tteok has a mild flavor and was always served to guests at ancestral rites and feasts." },
+    "ja": { "q": "そばの生地を薄く焼き、ゆでた大根の千切りを巻いた済州の料理は何でしょう?", "answer": "ピントック", "wrong": ["麦パン", "オメギトック"], "explain": "ピントックは淡白な味で、祭祀や宴会のお客様の膳には欠かせないそばの料理でした。" },
+    "zh": { "q": "把荞麦面糊煎成薄饼,卷入煮熟的萝卜丝,这道济州美食叫什么?", "answer": "冰饼", "wrong": ["大麦面包", "奥美基糕"], "explain": "冰饼味道清淡,祭祀和宴席招待客人时必不可少。" }
+  },
+  {
+    "id": "food-dombe",
+    "type": "food",
+    "specialty": "black-pork",
+    "ko": { "q": "통으로 삶은 돼지고기를 도마 위에서 바로 썰어 내는 제주식 수육은 무엇일까요?", "answer": "돔베고기", "wrong": ["몸국", "고사리 육개장"], "explain": "'돔베'는 도마를 뜻하는 제주말이에요. 잔칫날 삶은 돼지고기를 도마째 나눠 먹던 데서 이름이 붙었어요." },
+    "en": { "q": "Which Jeju-style dish is whole boiled pork sliced right on a cutting board and served?", "answer": "Dombe-gogi", "wrong": ["Momguk", "Bracken yukgaejang"], "explain": "\"Dombe\" is the Jeju word for a cutting board. The name comes from sharing boiled pork straight off the board on feast days." },
+    "ja": { "q": "丸ごとゆでた豚肉をまな板の上でそのまま切って出す、済州式のゆで豚は何でしょう?", "answer": "トンベコギ", "wrong": ["モムクッ", "ワラビのユッケジャン"], "explain": "「トンベ」はまな板を意味する済州の言葉です。祝いの日にゆで豚をまな板ごと分け合って食べたことが名前の由来です。" },
+    "zh": { "q": "整块煮熟的猪肉直接在砧板上切开上桌,这种济州式白切肉叫什么?", "answer": "砧板肉", "wrong": ["海藻汤", "蕨菜辣牛肉汤"], "explain": "“砧板”在济州方言中叫“dombe”。因喜庆日子里大家围着砧板分食煮猪肉而得名。" }
+  },
+  {
+    "id": "food-umu",
+    "type": "food",
+    "specialty": "agar-seaweed",
+    "ko": { "q": "말린 우뭇가사리를 오래 끓여 굳힌 묵으로, 여름에 냉국으로 먹는 것은 무엇일까요?", "answer": "우무", "wrong": ["무말랭이", "빙떡"], "explain": "우무는 더운 여름 밭일을 마치고 시원하게 먹던 제주 여름 음식이에요." },
+    "en": { "q": "Which jelly, made by boiling dried agar seaweed for a long time and set, is eaten as a cold soup in summer?", "answer": "Umu", "wrong": ["Dried radish strips", "Bing-tteok"], "explain": "Umu was a cool summer treat that farmers ate after working in the fields on hot days." },
+    "ja": { "q": "乾燥させたテングサを長く煮て固めたもので、夏に冷たいスープにして食べるものは何でしょう?", "answer": "ウム", "wrong": ["切り干し大根", "ピントック"], "explain": "ウムは、暑い夏に畑仕事を終えた後、冷たくして食べた済州の夏の料理です。" },
+    "zh": { "q": "把晒干的石花菜长时间熬煮后凝固成冻,夏天做成凉汤来吃,它叫什么?", "answer": "石花菜冻", "wrong": ["萝卜干", "冰饼"], "explain": "石花菜冻是炎热夏天里农活结束后用来消暑的济州夏季美食。" }
+  },
+  {
+    "id": "food-jinpi",
+    "type": "food",
+    "specialty": "tangerine",
+    "ko": { "q": "귤껍질을 씻어 말린 뒤 뜨거운 물에 우려 마시는 차는 무엇일까요?", "answer": "진피차", "wrong": ["메밀차", "말차 라테"], "explain": "말린 귤껍질 '진피'는 오래전부터 한약재로도 써 왔어요." },
+    "en": { "q": "Which tea is made by washing and drying tangerine peel, then steeping it in hot water?", "answer": "Jinpi-cha", "wrong": ["Buckwheat tea", "Matcha latte"], "explain": "Dried tangerine peel, called \"jinpi,\" has long been used as a traditional herbal medicine." },
+    "ja": { "q": "みかんの皮を洗って乾燥させ、お湯で煮出して飲むお茶は何でしょう?", "answer": "陳皮茶", "wrong": ["そば茶", "抹茶ラテ"], "explain": "乾燥させたみかんの皮「陳皮」は、昔から漢方薬の材料としても使われてきました。" },
+    "zh": { "q": "把橘子皮洗净晒干后用热水冲泡饮用的茶叫什么?", "answer": "陈皮茶", "wrong": ["荞麦茶", "抹茶拿铁"], "explain": "晒干的橘子皮“陈皮”自古以来也被用作中药材。" }
+  },
+  {
+    "id": "food-galchi-guk",
+    "type": "food",
+    "specialty": "hairtail",
+    "ko": { "q": "제주 갈치국에 갈치와 함께 넣어 맑게 끓이는 채소는 무엇일까요?", "answer": "늙은 호박", "wrong": ["당근", "브로콜리"], "explain": "갈치국은 늙은 호박과 배추를 넣어 끓여요. 갓 잡은 갈치가 흔한 제주라서 비린내 없이 맑게 끓일 수 있었어요." },
+    "en": { "q": "Which vegetable is added to Jeju galchi-guk along with the hairtail to make a clear broth?", "answer": "Old (ripe) pumpkin", "wrong": ["Carrot", "Broccoli"], "explain": "Galchi-guk is boiled with old pumpkin and napa cabbage. Fresh hairtail is common on Jeju, so the soup could be cooked clear without any fishy smell." },
+    "ja": { "q": "済州のカルチクッで、太刀魚と一緒に入れて澄んだスープに仕上げる野菜は何でしょう?", "answer": "熟したかぼちゃ", "wrong": ["にんじん", "ブロッコリー"], "explain": "カルチクッは熟したかぼちゃと白菜を入れて煮ます。獲れたての太刀魚が手に入りやすい済州では、生臭さのない澄んだスープにできました。" },
+    "zh": { "q": "济州带鱼汤中,与带鱼一起放入、让汤清澈的蔬菜是什么?", "answer": "老南瓜", "wrong": ["胡萝卜", "西兰花"], "explain": "带鱼汤里放老南瓜和白菜一起煮。济州盛产新鲜带鱼,所以能煮出毫无腥味的清汤。" }
+  },
+  {
+    "id": "food-bori-ppang",
+    "type": "food",
+    "specialty": "barley",
+    "ko": { "q": "밀가루가 귀하던 시절, 보리 가루에 막걸리를 넣어 부풀려 쪄 먹던 간식은 무엇일까요?", "answer": "보리빵", "wrong": ["빙떡", "오메기떡"], "explain": "보리빵은 지금도 제주 곳곳의 보리빵집으로 이어지고 있어요. 빙떡은 메밀, 오메기떡은 차조로 만들어요." },
+    "en": { "q": "In the days when wheat flour was scarce, which snack was made by mixing barley flour with makgeolli, letting it rise, and steaming it?", "answer": "Bori-ppang (barley bread)", "wrong": ["Bing-tteok", "Omegi-tteok"], "explain": "Bori-ppang lives on today in barley bread shops all over Jeju. Bing-tteok is made from buckwheat and omegi-tteok from millet." },
+    "ja": { "q": "小麦粉が貴重だった時代、麦の粉にマッコリを入れて発酵させ、蒸して食べたおやつは何でしょう?", "answer": "ポリッパン(麦パン)", "wrong": ["ピントック", "オメギトック"], "explain": "ポリッパンは今も済州各地のポリッパンのお店に受け継がれています。ピントックはそば、オメギトックは粟で作ります。" },
+    "zh": { "q": "在小麦粉稀缺的年代,把大麦粉加入马格利酒发酵后蒸着吃的点心是什么?", "answer": "大麦面包", "wrong": ["冰饼", "奥美基糕"], "explain": "大麦面包如今仍在济州各地的大麦面包店里传承。冰饼用荞麦做,奥美基糕用小米做。" }
+  },
+  {
+    "id": "food-abalone-porridge",
+    "type": "food",
+    "specialty": "abalone",
+    "ko": { "q": "전복죽이 초록빛을 띠는 까닭은 무엇일까요?", "answer": "전복 내장을 함께 넣어서", "wrong": ["녹차 가루를 넣어서", "쑥을 넣어서"], "explain": "전복 살과 내장을 함께 넣어 끓이면 초록빛이 돌아요. 아픈 사람이 기운을 차리도록 끓여 주던 보양식이에요." },
+    "en": { "q": "Why does abalone porridge look green?", "answer": "Because the abalone innards are cooked in with it", "wrong": ["Because green tea powder is added", "Because mugwort is added"], "explain": "Cooking the abalone flesh together with its innards turns the porridge green. It was a restorative dish made to help sick people regain their strength." },
+    "ja": { "q": "アワビ粥が緑色をしているのはなぜでしょう?", "answer": "アワビの内臓を一緒に入れるから", "wrong": ["緑茶の粉を入れるから", "よもぎを入れるから"], "explain": "アワビの身と内臓を一緒に入れて煮ると、緑色になります。病気の人が元気を取り戻せるように作った滋養食でした。" },
+    "zh": { "q": "鲍鱼粥为什么呈绿色?", "answer": "因为一起放了鲍鱼内脏", "wrong": ["因为加了绿茶粉", "因为加了艾草"], "explain": "鲍鱼肉和内脏一起熬煮,粥就会泛出绿色。这是为了让病人恢复元气而熬的滋补食物。" }
+  },
+  {
+    "id": "food-black-garlic",
+    "type": "food",
+    "specialty": "garlic",
+    "ko": { "q": "통마늘을 따뜻한 곳에서 오래 숙성해 검고 달게 만든 것은 무엇일까요?", "answer": "흑마늘", "wrong": ["마늘 장아찌", "건표고"], "explain": "매운 생마늘을 먹기 쉽게 하려고 대정의 마늘 농가들이 만들기 시작했어요." },
+    "en": { "q": "Which food is made by aging whole garlic bulbs in a warm place for a long time until they turn black and sweet?", "answer": "Black garlic", "wrong": ["Pickled garlic", "Dried shiitake"], "explain": "Garlic farmers in Daejeong began making it to make strong raw garlic easier to eat." },
+    "ja": { "q": "丸ごとのにんにくを暖かい場所で長く熟成させ、黒くて甘くしたものは何でしょう?", "answer": "黒にんにく", "wrong": ["にんにくの漬物", "干ししいたけ"], "explain": "辛い生のにんにくを食べやすくしようと、大静のにんにく農家が作り始めました。" },
+    "zh": { "q": "把整头大蒜放在温暖的地方长时间熟成,变得又黑又甜,这是什么?", "answer": "黑蒜", "wrong": ["腌大蒜", "干香菇"], "explain": "为了让辛辣的生蒜更容易入口,大静的蒜农开始制作它。" }
+  },
+  {
+    "id": "food-gosari-yukgaejang",
+    "type": "food",
+    "specialty": "bracken",
+    "ko": { "q": "제주식 고사리 육개장의 국물은 무엇으로 낼까요?", "answer": "돼지고기 육수", "wrong": ["멸치 육수", "조개 육수"], "explain": "잔치와 제사 때 쓰고 남은 돼지고기와 고사리로 걸쭉하게 끓이던 제주 향토 음식이에요." },
+    "en": { "q": "What is the broth of Jeju-style bracken yukgaejang made from?", "answer": "Pork broth", "wrong": ["Anchovy broth", "Clam broth"], "explain": "This local Jeju dish was a thick stew made from leftover pork and bracken after feasts and ancestral rites." },
+    "ja": { "q": "済州式ワラビのユッケジャンのスープは何でだしをとるでしょう?", "answer": "豚肉のだし", "wrong": ["煮干しのだし", "あさりのだし"], "explain": "祝宴や祭祀で使った後の豚肉とワラビで、とろりと煮込んだ済州の郷土料理です。" },
+    "zh": { "q": "济州式蕨菜辣牛肉汤的汤底是用什么熬的?", "answer": "猪肉高汤", "wrong": ["鳀鱼高汤", "蛤蜊高汤"], "explain": "这道济州乡土美食,是用宴席和祭祀后剩下的猪肉和蕨菜熬成的浓稠汤。" }
+  },
+  {
+    "id": "food-dried-okdom",
+    "type": "food",
+    "specialty": "okdom",
+    "ko": { "q": "냉장고가 없던 시절, 옥돔을 오래 두고 먹으려고 한 방법은 무엇일까요?", "answer": "소금을 뿌려 바닷바람에 말렸어요", "wrong": ["간장에 오래 절였어요", "땅속에 묻어 두었어요"], "explain": "배를 갈라 소금을 살짝 뿌리고 바닷바람에 꾸덕하게 말렸어요. 그렇게 말린 옥돔은 제사상과 귀한 손님상에 올랐어요." },
+    "en": { "q": "Before refrigerators, how did people keep okdom to eat for a long time?", "answer": "They salted it and dried it in the sea breeze", "wrong": ["They cured it in soy sauce for a long time", "They buried it underground"], "explain": "The fish was split open, lightly salted, and dried in the sea wind until firm. Okdom dried this way was served at ancestral rites and to honored guests." },
+    "ja": { "q": "冷蔵庫がなかった時代、オクトムを長く保存して食べるために使った方法は何でしょう?", "answer": "塩をふって海風で干しました", "wrong": ["しょうゆに長く漬けました", "地中に埋めておきました"], "explain": "腹を開いて塩を軽くふり、海風で少し固くなるまで干しました。こうして干したオクトムは祭祀の膳や大切なお客様の膳に上りました。" },
+    "zh": { "q": "在没有冰箱的年代,为了让方头鱼能长期保存食用,人们用了什么方法?", "answer": "撒盐后用海风吹干", "wrong": ["用酱油长时间腌渍", "埋在地下"], "explain": "把鱼剖开腹部,轻撒盐,放在海风中晾至半干。这样晾干的方头鱼会摆上祭祀桌和贵客的餐桌。" }
+  },
+  {
+    "id": "life-momguk",
+    "type": "life",
+    "specialty": "black-pork",
+    "ko": { "q": "제주 잔칫날, 돼지고기를 삶은 국물에 바다풀을 넣어 끓여 손님을 대접하던 음식은 무엇일까요?", "answer": "몸국", "wrong": ["갈치국", "옥돔국"], "explain": "몸국의 '몸'은 바다풀 모자반을 가리키는 제주말이에요. 잔치 때 온 마을이 나눠 먹었어요." },
+    "en": { "q": "On Jeju feast days, which dish was made by adding seaweed to the broth from boiled pork and served to guests?", "answer": "Momguk", "wrong": ["Galchi-guk", "Okdom-guk"], "explain": "The \"mom\" in momguk is the Jeju word for the seaweed sargassum (mojaban). The whole village shared it at feasts." },
+    "ja": { "q": "済州の祝宴の日、豚肉をゆでただしに海藻を入れて煮て、お客様をもてなした料理は何でしょう?", "answer": "モムクッ", "wrong": ["カルチクッ", "オクトムクッ"], "explain": "モムクッの「モム」は、海藻のホンダワラ(モジャバン)を指す済州の言葉です。祝宴では村中で分け合って食べました。" },
+    "zh": { "q": "济州办宴席的日子,用煮猪肉的汤加入海藻熬煮、用来招待客人的汤是什么?", "answer": "海藻汤", "wrong": ["带鱼汤", "方头鱼汤"], "explain": "“海藻汤”的“mom”在济州方言中指海藻马尾藻。宴席时全村人一起分享。" }
+  },
+  {
+    "id": "life-university-tree",
+    "type": "life",
+    "specialty": "tangerine",
+    "ko": { "q": "1960~70년대 제주에서 '대학나무'라고 불린 나무는 무엇일까요?", "answer": "귤나무", "wrong": ["삼나무", "차나무"], "explain": "귤나무 몇 그루로 자식을 대학에 보낼 수 있을 만큼 귀했다고 해서 붙은 이름이에요." },
+    "en": { "q": "In 1960s–70s Jeju, which tree was called the \"university tree\"?", "answer": "The tangerine tree", "wrong": ["The cedar tree", "The tea tree"], "explain": "It got this name because a few tangerine trees were valuable enough to pay for a child's university education." },
+    "ja": { "q": "1960〜70年代の済州で「大学の木」と呼ばれた木は何でしょう?", "answer": "みかんの木", "wrong": ["杉の木", "茶の木"], "explain": "みかんの木が数本あれば子どもを大学に通わせられるほど貴重だったことから、この名前がつきました。" },
+    "zh": { "q": "20世纪60至70年代的济州,被称为“大学树”的是什么树?", "answer": "柑橘树", "wrong": ["柳杉", "茶树"], "explain": "因为有几棵柑橘树就能供孩子上大学,价值如此珍贵,所以得了这个名字。" }
+  },
+  {
+    "id": "life-gosari-rain",
+    "type": "life",
+    "specialty": "bracken",
+    "ko": { "q": "봄비가 잦은 4~5월을 제주에서는 '무엇 장마'라고 부를까요?", "answer": "고사리 장마", "wrong": ["표고 장마", "메밀 장마"], "explain": "이맘때 온 가족이 들판에 나가 고사리를 꺾었어요. 고사리는 제주 제사상에 꼭 오르는 나물이에요." },
+    "en": { "q": "What do Jeju people call the frequent spring rains of April–May?", "answer": "The bracken rains", "wrong": ["The shiitake rains", "The buckwheat rains"], "explain": "At this time of year whole families went out to the fields to pick bracken. Bracken is a vegetable that always appears at Jeju ancestral rites." },
+    "ja": { "q": "春の雨が多い4〜5月を、済州では何と呼ぶでしょう?", "answer": "ワラビの梅雨", "wrong": ["しいたけの梅雨", "そばの梅雨"], "explain": "この時期は家族みんなで野原に出てワラビを摘みました。ワラビは済州の祭祀の膳に欠かせない山菜です。" },
+    "zh": { "q": "春雨频繁的4至5月,济州人把这段时间叫作什么?", "answer": "蕨菜雨季", "wrong": ["香菇雨季", "荞麦雨季"], "explain": "这个时节全家人都会到野外采蕨菜。蕨菜是济州祭祀桌上必不可少的野菜。" }
+  },
+  {
+    "id": "life-okdom-fish",
+    "type": "life",
+    "specialty": "okdom",
+    "ko": { "q": "제주 사람들이 그냥 '생선'이라고 부를 만큼 귀하게 여긴 물고기는 무엇일까요?", "answer": "옥돔", "wrong": ["은갈치", "방어"], "explain": "옥돔은 제사상과 귀한 손님상에 꼭 올렸고, 조선 시대에는 임금께 올리는 진상품이기도 했어요." },
+    "en": { "q": "Which fish did Jeju people value so much that they simply called it \"the fish\"?", "answer": "Okdom (red tilefish)", "wrong": ["Silver hairtail", "Yellowtail"], "explain": "Okdom was always placed on ancestral rite tables and served to honored guests, and in the Joseon era it was also a tribute offered to the king." },
+    "ja": { "q": "済州の人々が、ただ「魚」と呼ぶほど大切にしていた魚は何でしょう?", "answer": "オクトム(アカアマダイ)", "wrong": ["銀太刀魚", "ブリ"], "explain": "オクトムは祭祀の膳や大切なお客様の膳に欠かせず、朝鮮時代には王様に献上する品でもありました。" },
+    "zh": { "q": "济州人珍视到干脆直接叫它“鱼”的是哪种鱼?", "answer": "方头鱼(玉鲷)", "wrong": ["银带鱼", "鰤鱼"], "explain": "方头鱼是祭祀桌和贵客餐桌上必备的,在朝鲜时代还是进献给国王的贡品。" }
+  },
+  {
+    "id": "life-cactus-wall",
+    "type": "life",
+    "specialty": "cactus",
+    "ko": { "q": "월령리 사람들이 뱀과 쥐를 막으려고 돌담에 심은 선인장의 열매는 무엇일까요?", "answer": "백년초", "wrong": ["한라봉", "우도 땅콩"], "explain": "먼 바다에서 해류를 타고 온 씨앗이 자랐다고 전해지는 이 선인장 군락은 천연기념물이에요." },
+    "en": { "q": "Which cactus fruit grows on stone walls planted by the people of Wollyeong-ri to keep out snakes and rats?", "answer": "Baengnyeoncho (prickly pear)", "wrong": ["Hallabong", "Udo peanut"], "explain": "This cactus colony is said to have grown from seeds that drifted in on ocean currents from far away, and it is a natural monument." },
+    "ja": { "q": "月令里の人々が、ヘビやネズミを防ぐために石垣に植えたサボテンの実は何でしょう?", "answer": "ペンニョンチョ(ウチワサボテン)", "wrong": ["ハルラボン", "牛島ピーナッツ"], "explain": "遠い海から海流に乗ってきた種が育ったと伝えられるこのサボテンの群生地は、天然記念物です。" },
+    "zh": { "q": "月令里的人们为了防蛇和老鼠而种在石墙上的仙人掌,它的果实叫什么?", "answer": "百年草", "wrong": ["汉拿峰", "牛岛花生"], "explain": "据说这片仙人掌群落是由远海洋流带来的种子长成的,被列为天然纪念物。" }
+  },
+  {
+    "id": "life-bulteok",
+    "type": "life",
+    "specialty": "abalone",
+    "ko": { "q": "물질을 마친 해녀들이 모여 불을 쬐며 이야기를 나누던 돌담 안의 자리는 무엇일까요?", "answer": "불턱", "wrong": ["돗통시", "밭담"], "explain": "불턱은 해녀들의 쉼터였어요. 돗통시는 돼지우리와 뒷간을 합친 곳, 밭담은 밭을 두른 돌담이에요." },
+    "en": { "q": "What was the place inside a stone wall where haenyeo gathered after diving to warm themselves by a fire and talk?", "answer": "Bulteok (a stone-walled fire shelter)", "wrong": ["Dottongsi (a pig-pen toilet)", "Batdam (a field stone wall)"], "explain": "The bulteok was a resting place for haenyeo. A dottongsi combined a pigpen and an outhouse, and a batdam is the stone wall around a field." },
+    "ja": { "q": "潜りを終えた海女たちが集まり、火にあたりながら話をしていた、石垣に囲まれた場所は何でしょう?", "answer": "プルトク(石垣で囲んだ焚き火場)", "wrong": ["トントンシ(豚小屋兼トイレ)", "パッタム(畑の石垣)"], "explain": "プルトクは海女たちの休憩所でした。トントンシは豚小屋とトイレを合わせた場所、パッタムは畑を囲む石垣です。" },
+    "zh": { "q": "潜水作业结束后,海女们聚在一起烤火聊天、用石墙围成的地方叫什么?", "answer": "bulteok(石墙围成的取暖处)", "wrong": ["dottongsi(猪圈兼厕所)", "batdam(田间石墙)"], "explain": "bulteok是海女们的休息处。dottongsi是猪圈和茅厕合在一起的地方,batdam是围着农田的石墙。" }
+  },
+  {
+    "id": "life-agar-dry",
+    "type": "life",
+    "specialty": "agar-seaweed",
+    "ko": { "q": "봄이면 우도 해녀들이 따서 바닷가에 널어 말리던 붉은 바닷말은 무엇일까요?", "answer": "우뭇가사리", "wrong": ["모자반", "톳"], "explain": "말린 우뭇가사리는 일본으로 많이 팔려 나가 섬 살림을 꾸리는 큰 벌이가 됐어요." },
+    "en": { "q": "In spring, which red seaweed did Udo haenyeo harvest and spread out to dry on the shore?", "answer": "Agar seaweed (Umutgasari)", "wrong": ["Sargassum (Mojaban)", "Hijiki (Tot)"], "explain": "Dried agar seaweed was sold in large quantities to Japan and became a major source of income for island households." },
+    "ja": { "q": "春になると牛島の海女たちが採って海辺に広げて干していた、赤い海藻は何でしょう?", "answer": "テングサ", "wrong": ["ホンダワラ", "ヒジキ"], "explain": "乾燥させたテングサは日本に多く売られ、島の暮らしを支える大きな収入になりました。" },
+    "zh": { "q": "每到春天,牛岛的海女们采来铺在海边晾晒的红色海藻是什么?", "answer": "石花菜", "wrong": ["马尾藻", "羊栖菜"], "explain": "晒干的石花菜大量卖到日本,成为维持岛上生计的重要收入。" }
+  },
+  {
+    "id": "life-boritgogae",
+    "type": "life",
+    "specialty": "barley",
+    "ko": { "q": "겨울을 나고 봄에 거두어 '보릿고개'를 넘게 해 준 곡식으로, 지금도 가파도를 초록빛으로 덮는 것은 무엇일까요?", "answer": "청보리", "wrong": ["메밀", "우도 땅콩"], "explain": "논이 거의 없던 제주에서 보리는 쌀을 대신한 주식이었어요." },
+    "en": { "q": "Which grain, harvested in spring after the winter, helped people get through the \"barley hump\" (the hungry spring lean season) and still covers Gapado island in green today?", "answer": "Green barley", "wrong": ["Buckwheat", "Udo peanut"], "explain": "On Jeju, where there were almost no rice paddies, barley was the staple that took the place of rice." },
+    "ja": { "q": "冬を越して春に収穫し、「ボリッコゲ(端境期の飢え)」を乗り越えさせてくれた穀物で、今も加波島を緑色に染めるものは何でしょう?", "answer": "青麦", "wrong": ["そば", "牛島ピーナッツ"], "explain": "田んぼがほとんどなかった済州では、麦が米の代わりの主食でした。" },
+    "zh": { "q": "越冬后在春天收获,帮助人们熬过“青黄不接的春荒”,如今仍把加波岛染成一片绿色的谷物是什么?", "answer": "青大麦", "wrong": ["荞麦", "牛岛花生"], "explain": "在几乎没有水田的济州,大麦是代替大米的主食。" }
+  },
+  {
+    "id": "life-sunulum",
+    "type": "life",
+    "specialty": "tangerine",
+    "ko": { "q": "귤을 따는 늦가을, 이웃끼리 일손을 빌려주고 나중에 갚던 제주의 품앗이를 무엇이라고 할까요?", "answer": "수눌음", "wrong": ["테우리", "불턱"], "explain": "수눌음은 남원 귤밭 마을에 전해 오는 품앗이예요. 테우리는 말과 소를 돌보던 사람이에요." },
+    "en": { "q": "In late autumn, during the tangerine harvest, neighbors lent each other a hand and repaid the favor later. What is this Jeju labor exchange called?", "answer": "Sunulum (mutual help)", "wrong": ["Teuri (a herder of horses and cattle)", "Bulteok (a stone-walled fire shelter)"], "explain": "Sunulum is a labor exchange passed down in the tangerine-orchard villages of Namwon. A teuri is a person who tended horses and cattle." },
+    "ja": { "q": "みかんを収穫する晩秋、隣人どうしで手を貸し合い、後で返していた済州の助け合いは何と呼ぶでしょう?", "answer": "スヌルム(助け合い)", "wrong": ["テウリ(牛馬の世話人)", "プルトク(石垣の焚き火場)"], "explain": "スヌルムは南元のみかん畑の村に伝わる助け合いです。テウリは馬や牛の世話をする人のことです。" },
+    "zh": { "q": "晚秋采摘柑橘的时节,邻里之间互相帮工、日后再还工,济州的这种换工互助叫什么?", "answer": "sunulum(互助换工)", "wrong": ["teuri(放牧马牛的人)", "bulteok(石墙围成的取暖处)"], "explain": "sunulum是南元柑橘园村庄流传下来的换工互助。teuri是照看马和牛的人。" }
+  }
+]

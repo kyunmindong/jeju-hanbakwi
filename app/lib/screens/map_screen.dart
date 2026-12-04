@@ -10,20 +10,16 @@ import '../theme.dart';
 import '../widgets/guide_parts.dart';
 import '../widgets/jeju_map_view.dart';
 import '../widgets/photo_views.dart';
-import '../widgets/quiz_view.dart';
 import '../widgets/state_views.dart';
 import 'navigation.dart';
 
-/// 첫 탭(배우는 탭): 인사말과 배우는 순서 → 지역과 특산물 지도(지도 · 범례 · 장소 안내 · 지역 이름 줄) → 지역 설명 → 배운 것 확인하기(퀴즈).
+/// 첫 탭(배우는 탭): 인사말과 배우는 순서 → 지역과 특산물 지도(지도 · 범례 · 장소 안내 · 지역 이름 줄) → 지역 설명. (퀴즈는 퀴즈 탭)
 /// 상태는 GuideController 가 들고 있고, 여기서는 조각들을 배치만 합니다. (웹의 page.tsx + SpecialtyExplorer)
 class MapScreen extends StatelessWidget {
   const MapScreen({super.key});
 
   /// 다른 탭에서 "지도에서 보기"를 누르면 이 자리로 화면을 올립니다(navigation.dart).
   static final mapKey = GlobalKey(debugLabel: 'jeju-map');
-
-  /// 특산물 상세의 "퀴즈로 확인하기"를 누르면 이 자리로 화면을 올립니다(navigation.dart).
-  static final quizKey = GlobalKey(debugLabel: 'quiz');
 
   @override
   Widget build(BuildContext context) {
@@ -90,11 +86,6 @@ class MapScreen extends StatelessWidget {
                       lang: guide.lang,
                     ),
                     const SizedBox(height: 40),
-                    KeyedSubtree(
-                      key: quizKey,
-                      child: QuizView(regions: guide.regions, t: t, onSelectSpecialty: (id) => openSpecialty(context, id)),
-                    ),
-                    const SizedBox(height: 32),
                     Text(t.brand.name, style: titleStyle(14)),
                     const SizedBox(height: 4),
                     NoteText(t.brand.sampleNotice),

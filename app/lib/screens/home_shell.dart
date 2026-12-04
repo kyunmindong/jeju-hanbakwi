@@ -10,8 +10,9 @@ import '../widgets/state_views.dart';
 import 'chat_screen.dart';
 import 'list_screens.dart';
 import 'map_screen.dart';
+import 'quiz_screen.dart';
 
-/// 머리말(서비스 이름 · 언어 고르기)과 하단 탭 4개(지도 · 제철·축제 · 모든 특산물 · 만날 곳)를 담는 틀.
+/// 머리말(서비스 이름 · 언어 고르기)과 하단 탭 5개(지도 · 제철·축제 · 모든 특산물 · 만날 곳 · 퀴즈)를 담는 틀.
 /// 탭은 웹 머리말의 메뉴와 같은 차례입니다.
 class HomeShell extends StatelessWidget {
   const HomeShell({super.key});
@@ -43,6 +44,7 @@ class HomeShell extends StatelessWidget {
           (icon: Icons.wb_sunny_outlined, selected: Icons.wb_sunny, label: t.nav.seasonTab),
           (icon: Icons.format_list_bulleted, selected: Icons.format_list_bulleted, label: t.nav.all),
           (icon: Icons.storefront_outlined, selected: Icons.storefront, label: t.nav.places),
+          (icon: Icons.quiz_outlined, selected: Icons.quiz, label: t.nav.quiz),
         ];
         return Scaffold(
           appBar: AppBar(
@@ -56,7 +58,7 @@ class HomeShell extends StatelessWidget {
           body: notReady ??
               IndexedStack(
                 index: shell.tab,
-                children: const [MapScreen(), SeasonScreen(), AllSpecialtiesScreen(), PlacesScreen()],
+                children: const [MapScreen(), SeasonScreen(), AllSpecialtiesScreen(), PlacesScreen(), QuizScreen()],
               ),
           // 학습 안내자(챗봇) 열기. 데이터를 받은 뒤에만 보여 줍니다(안내자가 지도 · 특산물 데이터를 함께 씀).
           floatingActionButton: hasData

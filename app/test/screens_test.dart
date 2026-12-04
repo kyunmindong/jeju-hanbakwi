@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jeju_hanbakwi/app.dart';
 import 'package:jeju_hanbakwi/screens/specialty_detail_screen.dart';
 import 'package:jeju_hanbakwi/widgets/festival_calendar.dart';
-import 'package:jeju_hanbakwi/widgets/quiz_view.dart';
+import 'package:jeju_hanbakwi/screens/quiz_screen.dart';
 
 import 'support.dart';
 
@@ -113,7 +113,7 @@ void main() {
     expect(inDetail('일반적인 영양 정보이며 치료 효과를 뜻하지 않아요.'), findsOneWidget);
   });
 
-  testWidgets('상세의 "퀴즈로 확인하기" → 첫 탭의 퀴즈로 돌아간다', (tester) async {
+  testWidgets('상세의 "퀴즈로 확인하기" → 퀴즈 탭으로 옮긴다', (tester) async {
     await pumpApp(tester, FakeApi());
     await tester.tap(find.text('모든 특산물'));
     await tester.pumpAndSettle();
@@ -121,24 +121,49 @@ void main() {
     await tester.pumpAndSettle();
     await tapVisible(tester, inDetail('퀴즈로 확인하기'));
     expect(find.byType(SpecialtyDetailScreen), findsNothing);
-    expect(find.text('배운 것 확인하기'), findsOneWidget);
+    expect(find.text('둘러보고 알아차리기'), findsOneWidget);
   });
 
-  testWidgets('퀴즈: 답을 고르면 결과와 "자세히 배우기" → 그 특산물 상세', (tester) async {
+  testWidgets('퀴즈 탭: 3문제씩 풀고 → 새로 알게 된 것 · 점수 → 덱을 다 풀면 다시 풀기, 자세히 보기 → 상세', (tester) async {
     await pumpApp(tester, FakeApi());
-    final quiz = find.byType(QuizView);
-    await tester.scrollUntilVisible(quiz, 300);
-    final options = find.descendant(of: quiz, matching: find.byType(OutlinedButton));
-    expect(options, findsNWidgets(4));
+    await tester.tap(find.text('퀴즈'));
+    await tester.pumpAndSettle();
+    final quiz = find.byType(QuizScreen);
+    Finder inQuiz(Finder f) => find.descendant(of: quiz, matching: f);
+    final options = inQuiz(find.byType(OutlinedButton));
+
+    // 가짜 데이터(오메기떡 · 감귤 · 표고)로는 문제은행 4문제가 나옵니다: 3문제 + 1문제.
+    Future<void> answerAll(int n) async {
+      for (var i = 0; i < n; i++) {
+        expect(inQuiz(find.text('${i + 1} / $n')), findsOneWidget);
+        expect(options, findsNWidgets(3));
+        await tapVisible(tester, options.first);
+        // 맞혔든 틀렸든 결과 글과 그 특산물 "자세히 보기"가 나오고, 보기는 더 누를 수 없습니다.
+        expect(inQuiz(find.textContaining(RegExp('맞았어요|아쉬워요'))), findsOneWidget);
+        expect(inQuiz(find.textContaining('자세히 보기')), findsOneWidget);
+        await tester.tap(options.last, warnIfMissed: false);
+        await tester.pumpAndSettle();
+        expect(inQuiz(find.textContaining(RegExp('맞았어요|아쉬워요'))), findsOneWidget);
+        await tapVisible(tester, inQuiz(find.text(i + 1 < n ? '다음 문제' : '이번에 알게 된 것 보기')));
+      }
+    }
+
+    await answerAll(3);
+    expect(inQuiz(find.text('이번에 새로 알게 된 것')), findsOneWidget);
+    expect(inQuiz(find.textContaining(RegExp(r'^3문제 중 \d개를 맞혔어요'))), findsOneWidget);
+    expect(inQuiz(find.textContaining('지금까지 3문제 중')), findsOneWidget);
+    expect(inQuiz(find.textContaining('자세히 보기')), findsNWidgets(3));
+    await tapVisible(tester, inQuiz(find.text('다음 3문제 풀기')));
+
+    await answerAll(1);
+    expect(inQuiz(find.text('준비한 문제를 모두 풀었어요')), findsOneWidget);
+    expect(inQuiz(find.textContaining(RegExp(r'^모두 4문제 중 \d개를 맞혔어요'))), findsOneWidget);
+    await tapVisible(tester, inQuiz(find.text('다시 풀기')));
+    expect(inQuiz(find.text('1 / 3')), findsOneWidget);
+
+    // 고른 뒤 "○○ 자세히 보기"(특산물 이름) → 그 특산물 상세
     await tapVisible(tester, options.first);
-    // 맞혔든 틀렸든 결과 글이 나오고, 보기는 더 누를 수 없습니다.
-    expect(find.descendant(of: quiz, matching: find.textContaining(RegExp('정답이에요|정답:'))), findsOneWidget);
-    // 점수는 저장하지 않는 "지금까지"의 점수이고, 처음부터 다시 셀 수 있습니다.
-    expect(find.text('지금까지 1문제 중 1개 맞힘').evaluate().length + find.text('지금까지 1문제 중 0개 맞힘').evaluate().length, 1);
-    expect(find.descendant(of: quiz, matching: find.text('점수 처음부터')), findsOneWidget);
-    // 환경 맞히기는 소개한 글 그대로 풀이를 보여 줍니다.
-    expect(find.descendant(of: quiz, matching: find.text('물이 잘 빠지는 화산 흙')), findsOneWidget);
-    await tapVisible(tester, find.descendant(of: quiz, matching: find.text('이 특산물 자세히 배우기')));
+    await tapVisible(tester, inQuiz(find.textContaining('자세히 보기')));
     expect(find.byType(SpecialtyDetailScreen), findsOneWidget);
   });
 
