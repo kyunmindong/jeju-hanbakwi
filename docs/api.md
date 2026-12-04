@@ -69,6 +69,7 @@
 | GET | `/events?lang=` | - | 제주 곳간: 특산물 축제 달력 (달로 거르기, 언어 선택) |
 | POST | `/guide/chat?lang=` | - | 제주 곳간: 특산물 학습 안내자(챗봇). 기기마다 하루 3번 무료, 그 뒤는 본인 Gemini 키 |
 | GET | `/guide/usage` | - | 제주 곳간: 이 기기의 오늘 남은 안내자 무료 횟수 |
+| GET · POST · DELETE | `/members/...` | 일부 | 제주 곳간: 사이트 회원 가입 · 로그인 · 탈퇴 (아래 "회원") |
 | GET | `/weather` | - | 제주시·서귀포시 오늘부터 4일 날씨 |
 | POST | `/agent/plan` | - | AI 일정 짜기 |
 | GET | `/me` | 필요 | 로그인한 사용자 |
@@ -437,3 +438,85 @@
 { "limit": 3, "used": 1, "left": 2 }
 ```
 
+
+## 회원 (사이트 회원 가입)
+
+구글 같은 외부 로그인이 아니라 이 사이트에만 쓰는 **아이디 · 닉네임 · 비밀번호**로 가입합니다. 이메일 · 전화번호 · 이름은 받지 않습니다.
+가입은 **만 14세 이상 확인**과 **개인정보 수집 · 이용 동의**(필수)를 받은 뒤에만 됩니다. 회원이 아니어도 지도 · 퀴즈 · 안내자 등 다른 기능은 그대로 씁니다.
+
+- 비밀번호는 복원할 수 없게 바꾼 값(scrypt + 사람마다 다른 소금)만 DB 에 둡니다.
+- 로그인하면 **회원 토큰**을 줍니다. 화면은 그 기기에만 저장하고, 회원 주소를 부를 때 `Authorization: Bearer <회원 토큰>` 으로 보냅니다. 서버는 토큰 원문이 아니라 해시만 DB 에 두고, 토큰은 30일 뒤 끝납니다.
+- 표는 `supabase/migrations/008_members.sql` (`members`, `member_sessions`). 웹 · 앱의 공개 키로는 못 읽고 서버만 씁니다.
+- 너무 빠른 가입 · 로그인 시도는 IP 마다 5분에 10번까지(넘으면 `429`).
+
+| 방법 | 주소 | 회원 토큰 | 설명 |
+|---|---|---|---|
+| GET | `/members/privacy` | - | 개인정보 처리방침과 수집 · 이용 동의서 (한국어 원문) |
+| POST | `/members/signup` | - | 가입 → 바로 로그인 |
+| POST | `/members/login` | - | 로그인 |
+| GET | `/members/me` | 필요 | 내 정보 |
+| POST | `/members/logout` | 필요 | 이 기기의 토큰을 끝냄 |
+| DELETE | `/members/me` | 필요 | 회원 탈퇴 (회원 정보와 모든 토큰을 바로 지움) |
+
+### GET /members/privacy
+
+```json
+{
+  "version": "2026-12-04",
+  "policy":  { "title": "개인정보 처리방침", "sections": [{ "heading": "1. 처리하는 개인정보", "lines": ["…", "- …"] }] },
+  "consent": { "title": "개인정보 수집 · 이용 동의서", "sections": [{ "heading": "수집 항목", "lines": ["…"] }] }
+}
+```
+
+- `lines` 는 한 줄씩. `- ` 로 시작하면 목록 한 칸입니다.
+- `version` 은 가입 요청의 `privacy_version` 에 그대로 넣습니다. 방침이 바뀌어 버전이 다르면 가입은 `400` 입니다(새 방침을 다시 보여 주고 동의받기 위해).
+
+### POST /members/signup
+
+```json
+{ "login_id": "jeju_fan", "nickname": "감귤러버", "password": "abcd1234", "over_14": true, "agree_privacy": true, "privacy_version": "2026-12-04" }
+```
+
+- `login_id`: 영문 소문자로 시작, 영문 소문자 · 숫자 · `_` 4~20자 (대문자는 소문자로 바꿔 받음)
+- `nickname`: 앞뒤 빈칸을 뺀 2~12자
+- `password`: 8~64자, 영문과 숫자를 모두 넣고, 아이디와 같으면 안 됨
+
+`201`:
+
+```json
+{ "token": "회원 토큰", "member": { "login_id": "jeju_fan", "nickname": "감귤러버", "joined_at": "2026-12-04T10:00:00+00:00" } }
+```
+
+| 상태 | 뜻 |
+|---|---|
+| `400` | 칸 모양이 틀림, 만 14세 확인 · 동의가 없음, 또는 방침 버전이 다름 (`detail` 에 이유) |
+| `409` | 이미 쓰는 아이디 |
+| `429` | 너무 빠름 |
+
+### POST /members/login
+
+```json
+{ "login_id": "jeju_fan", "password": "abcd1234" }
+```
+
+`200` 은 가입과 같은 모양. 아이디가 없거나 비밀번호가 틀리면 둘 다 같은 `401` ("아이디 또는 비밀번호가 맞지 않아요").
+
+### GET /members/me
+
+```json
+{ "login_id": "jeju_fan", "nickname": "감귤러버", "joined_at": "…", "privacy_version": "2026-12-04", "privacy_agreed_at": "…" }
+```
+
+토큰이 없거나 틀리거나 끝났으면 `401`.
+
+### POST /members/logout
+
+`204`. 토큰이 이미 없어도 `204`.
+
+### DELETE /members/me
+
+```json
+{ "password": "abcd1234" }
+```
+
+`204`. 비밀번호가 틀리면 `401`(지우지 않음). 지운 뒤에는 같은 아이디로 다시 가입할 수 있습니다.

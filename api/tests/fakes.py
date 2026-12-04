@@ -118,6 +118,8 @@ class FakeRepo:
     def __init__(self):
         self.spots = [dict(spot) for spot in SPOTS]
         self.guide_usage: dict[tuple[str, str], int] = {}  # (기기 또는 '*', day) → 쓴 횟수
+        self.members: dict[str, dict] = {}  # id → 회원 줄
+        self.sessions: dict[str, tuple[str, str]] = {}  # 토큰 해시 → (회원 id, 끝나는 시각)
 
     def list_spots(self, page=1, size=20):
         start = (page - 1) * size
@@ -162,3 +164,31 @@ class FakeRepo:
         for k in (device, "*"):
             if self.guide_uses(k, day) > 0:
                 self.guide_usage[(k, day)] -= 1
+
+    # ---------- 사이트 회원 (008_members.sql 과 같은 규칙) ----------
+    def create_member(self, row):
+        if any(m["login_id"] == row["login_id"] for m in self.members.values()):
+            return None
+        member_id = f"m{len(self.members) + 1}"
+        member = {**row, "id": member_id, "joined_at": "2026-12-04T10:00:00+00:00"}
+        self.members[member_id] = member
+        return dict(member)
+
+    def find_member(self, login_id):
+        return next((dict(m) for m in self.members.values() if m["login_id"] == login_id), None)
+
+    def create_member_session(self, token_hash, member_id, expires_at):
+        self.sessions[token_hash] = (member_id, expires_at)
+
+    def member_by_session(self, token_hash):
+        found = self.sessions.get(token_hash)
+        if not found or found[0] not in self.members:
+            return None
+        return dict(self.members[found[0]]), found[1]
+
+    def delete_member_session(self, token_hash):
+        self.sessions.pop(token_hash, None)
+
+    def delete_member(self, member_id):
+        self.members.pop(member_id, None)
+        self.sessions = {k: v for k, v in self.sessions.items() if v[0] != member_id}  # on delete cascade

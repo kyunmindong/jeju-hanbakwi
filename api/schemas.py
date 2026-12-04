@@ -213,3 +213,58 @@ class GuideUsage(BaseModel):
     limit: int
     used: int
     left: int
+
+
+# ---------- 사이트 회원 (docs/api.md "회원") ----------
+# 칸의 자세한 규칙(아이디 모양 · 비밀번호 길이 · 동의)은 services/members.py 가 검사해 400 과 이유를 돌려줍니다.
+# 여기서는 글자 수 상한만 두어 터무니없이 긴 요청을 막습니다.
+
+
+class PrivacySection(BaseModel):
+    heading: str
+    lines: list[str]
+
+
+class PrivacyText(BaseModel):
+    title: str
+    sections: list[PrivacySection]
+
+
+class PrivacyDoc(BaseModel):
+    version: str
+    policy: PrivacyText
+    consent: PrivacyText
+
+
+class MemberSignup(BaseModel):
+    login_id: str = Field(max_length=40)
+    nickname: str = Field(max_length=40)
+    password: str = Field(max_length=128)
+    over_14: bool = False
+    agree_privacy: bool = False
+    privacy_version: str = Field(default="", max_length=20)
+
+
+class MemberLogin(BaseModel):
+    login_id: str = Field(max_length=40)
+    password: str = Field(max_length=128)
+
+
+class MemberWithdraw(BaseModel):
+    password: str = Field(max_length=128)
+
+
+class MemberPublic(BaseModel):
+    login_id: str
+    nickname: str
+    joined_at: str
+
+
+class MemberAuth(BaseModel):
+    token: str
+    member: MemberPublic
+
+
+class MemberMe(MemberPublic):
+    privacy_version: str
+    privacy_agreed_at: str

@@ -14,10 +14,17 @@
   guide_uses(device, day) → 그 기기가 그날 쓴 무료 횟수
   take_guide_use(device, day, limit, total) → "ok"(1 더함) · "device"(기기 다 씀) · "total"(사이트 전체 다 참)
   give_back_guide_use(device, day) → 가져간 1번을 돌려줌
+  create_member(row) → 만든 회원 또는 None(이미 쓰는 아이디)
+  find_member(login_id) → 회원 또는 None
+  create_member_session(token_hash, member_id, expires_at) → 로그인 토큰(해시) 저장
+  member_by_session(token_hash) → (회원, 끝나는 시각) 또는 None
+  delete_member_session(token_hash) → 그 토큰을 지움
+  delete_member(member_id) → 회원과 그 토큰을 모두 지움
 """
 
 from functools import lru_cache
 
+from postgrest.exceptions import APIError
 from supabase import Client, create_client
 
 from config import settings
@@ -88,6 +95,36 @@ class SupabaseRepo:
 
     def give_back_guide_use(self, device: str, day: str) -> None:
         self.db.rpc("give_back_guide_use", {"p_device": device, "p_day": day}).execute()
+
+    # ---------- 사이트 회원 (008_members.sql) ----------
+    def create_member(self, row: dict):
+        try:
+            return self.db.table("members").insert(row).execute().data[0]
+        except APIError as e:
+            if e.code == "23505":  # unique 위반 = 이미 쓰는 아이디
+                return None
+            raise
+
+    def find_member(self, login_id: str):
+        result = self.db.table("members").select("*").eq("login_id", login_id).limit(1).execute()
+        return result.data[0] if result.data else None
+
+    def create_member_session(self, token_hash: str, member_id: str, expires_at: str) -> None:
+        row = {"token_hash": token_hash, "member_id": member_id, "expires_at": expires_at}
+        self.db.table("member_sessions").insert(row).execute()
+
+    def member_by_session(self, token_hash: str):
+        query = self.db.table("member_sessions").select("expires_at, members(*)").eq("token_hash", token_hash)
+        result = query.limit(1).execute()
+        if not result.data or not result.data[0].get("members"):
+            return None
+        return result.data[0]["members"], result.data[0]["expires_at"]
+
+    def delete_member_session(self, token_hash: str) -> None:
+        self.db.table("member_sessions").delete().eq("token_hash", token_hash).execute()
+
+    def delete_member(self, member_id: str) -> None:
+        self.db.table("members").delete().eq("id", member_id).execute()
 
 
 def get_repo() -> SupabaseRepo:

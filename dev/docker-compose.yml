@@ -25,6 +25,8 @@ services:
       - ../supabase/migrations/005_gotgan_travel.sql:/docker-entrypoint-initdb.d/05_gotgan_travel.sql:ro
       - ../supabase/migrations/006_gotgan_map_url.sql:/docker-entrypoint-initdb.d/06_gotgan_map_url.sql:ro
       - ../supabase/seed_gotgan.sql:/docker-entrypoint-initdb.d/07_seed_gotgan.sql:ro
+      - ../supabase/migrations/007_guide_usage.sql:/docker-entrypoint-initdb.d/08_guide_usage.sql:ro
+      - ../supabase/migrations/008_members.sql:/docker-entrypoint-initdb.d/09_members.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 2s
