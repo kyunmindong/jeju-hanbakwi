@@ -33,7 +33,7 @@ void main() {
     await c.load();
     c.selectRegion('namwon');
     expect(c.region?.id, 'namwon');
-    expect(c.highlightedPlaceIds, {'dongmun-market', 'namwon-cafe'});
+    expect(c.highlightedPlaceIds, {'namwon-cafe'}); // 남원 감귤을 파는 동문시장은 제주시내에 있어 켜지지 않음
     expect(c.facts.length, 2);
 
     c.selectSpecialty('tangerine');
