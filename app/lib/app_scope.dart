@@ -14,6 +14,7 @@ class ShellController extends ChangeNotifier {
   static const mapTab = 0;
   static const seasonTab = 1;
   static const placesTab = 3;
+  static const quizTab = 4;
 
   void goTab(int index) {
     if (index == tab) return;
