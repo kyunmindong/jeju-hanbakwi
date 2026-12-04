@@ -10,6 +10,7 @@ import '../widgets/state_views.dart';
 import 'chat_screen.dart';
 import 'list_screens.dart';
 import 'map_screen.dart';
+import 'member_screens.dart';
 import 'quiz_screen.dart';
 
 /// 머리말(서비스 이름 · 언어 고르기)과 하단 탭 5개(지도 · 제철·축제 · 모든 특산물 · 만날 곳 · 퀴즈)를 담는 틀.
@@ -49,7 +50,10 @@ class HomeShell extends StatelessWidget {
         return Scaffold(
           appBar: AppBar(
             title: Text(t.brand.name, style: titleStyle(18, color: AppColors.sand)),
-            actions: [_LangMenu(current: guide.lang, label: t.nav.language, onChanged: guide.setLang)],
+            actions: [
+              _LangMenu(current: guide.lang, label: t.nav.language, onChanged: guide.setLang),
+              const _AccountButton(),
+            ],
             bottom: reloadBar == null
                 ? null
                 : PreferredSize(preferredSize: Size.fromHeight(guide.status == LoadStatus.error ? 44 : 3), child: reloadBar),
@@ -108,6 +112,47 @@ class _RetryBar extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// 머리말 오른쪽 회원 단추: 로그아웃 상태면 사람 모양(→ 로그인), 로그인했으면 닉네임(→ 내 정보).
+/// 회원 상태만 따로 들어, 로그인이 바뀌어도 탭 내용은 다시 그리지 않습니다.
+class _AccountButton extends StatelessWidget {
+  const _AccountButton();
+
+  @override
+  Widget build(BuildContext context) {
+    final scope = AppScope.of(context);
+    return ListenableBuilder(
+      listenable: scope.member,
+      builder: (context, _) {
+        final m = scope.guide.t.member;
+        final member = scope.member;
+        final nickname = member.member?.nickname;
+        if (!member.loggedIn || nickname == null) {
+          return IconButton(
+            key: const Key('account-button'),
+            tooltip: member.loggedIn ? m.myInfo : m.login,
+            onPressed: () => openAccount(context),
+            icon: Icon(member.loggedIn ? Icons.account_circle : Icons.account_circle_outlined, color: AppColors.sand),
+          );
+        }
+        return Padding(
+          padding: const EdgeInsets.only(right: 8),
+          child: TextButton.icon(
+            key: const Key('account-button'),
+            onPressed: () => openAccount(context),
+            style: TextButton.styleFrom(foregroundColor: AppColors.sand),
+            icon: const Icon(Icons.account_circle, size: 20),
+            // 닉네임은 최대 12자라 머리말이 넘치지 않게 폭을 줄이고 말줄임표를 씁니다.
+            label: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 88),
+              child: Text(nickname, overflow: TextOverflow.ellipsis, semanticsLabel: '${m.myInfo}: $nickname'),
+            ),
+          ),
+        );
+      },
     );
   }
 }

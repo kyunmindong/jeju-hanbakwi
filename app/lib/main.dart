@@ -8,6 +8,7 @@ import 'api/api_client.dart';
 import 'app.dart';
 import 'guide_access.dart';
 import 'i18n.dart';
+import 'member.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -21,14 +22,19 @@ Future<void> main() async {
   final lang = detectLang([for (final l in locales) l.toLanguageTag()]);
 
   // 학습 안내자의 기기 번호 · 본인 키는 이 휴대폰에만 저장합니다. 저장소를 못 열면 앱을 연 동안만 기억합니다.
+  // 회원 토큰도 같은 저장소에 둡니다.
   GuideAccess access;
+  MemberTokenStore memberTokens;
   try {
-    access = GuideAccess(PrefsStore(await SharedPreferences.getInstance()));
+    final store = PrefsStore(await SharedPreferences.getInstance());
+    access = GuideAccess(store);
+    memberTokens = MemberTokenStore(store);
   } catch (_) {
     access = GuideAccess();
+    memberTokens = MemberTokenStore();
   }
 
-  runApp(JejuApp(api: ApiClient(), lang: lang, access: access));
+  runApp(JejuApp(api: ApiClient(), lang: lang, access: access, memberTokens: memberTokens));
 }
 
 Future<void> _loadFonts() async {
