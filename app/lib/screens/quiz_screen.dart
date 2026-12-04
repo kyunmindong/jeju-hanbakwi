@@ -2,7 +2,7 @@
 // 답을 고르면 맞고 틀린 까닭을 한두 문장으로 보여 주고 그 특산물 상세로 바로 갈 수 있게 합니다.
 // 판이 끝나면 점수보다 "이번에 새로 알게 된 것"(풀이)을 먼저 보여 주고, 덱을 다 풀면 몇 문제 중 몇 개를 맞혔는지와 다시 풀기를 안내합니다.
 // 상태 바꾸기는 quiz_deck.dart 의 함수로만 하고, 글은 문제 id 로 그때그때 그 언어로 만듭니다(풀다가 언어를 바꿔도 같은 문제).
-// 점수는 앱을 연 동안만 들고 있고 저장하지 않습니다.
+// 푼 기록과 배지는 이 휴대폰에 쌓고(quiz_record.dart) 아래 "내 퀴즈 기록" 카드로 보여 주며, 판이 끝날 때 새로 받은 배지를 알려 줍니다.
 // Flutter 3.47 부터 material_ui 로 옮기라는 안내가 나오지만, 수업의 이전 Flutter 에서도 돌도록 그대로 씁니다.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
@@ -10,6 +10,7 @@ import 'dart:math';
 
 import '../app_scope.dart';
 import '../quiz_deck.dart';
+import '../quiz_record.dart';
 import '../theme.dart';
 import '../widgets/state_views.dart';
 import 'navigation.dart';
@@ -28,6 +29,77 @@ class _QuizScreenState extends State<QuizScreen> {
   // 문제은행은 앱에 함께 넣은 파일이라 한 번만 읽습니다. 못 읽으면 지역 · 제철 문제만 냅니다.
   List<BankItem>? _bank;
   DeckState? _state;
+
+  /// 이 기기의 퀴즈 기록 · 이번 판을 시작할 때의 기록 · 판이 끝나 새로 받은 배지
+  QuizRecord? _record;
+  QuizRecord _roundStart = const QuizRecord();
+  List<BadgeId> _fresh = const [];
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_record != null) return;
+    _record = AppScope.of(context).quizRecords.load();
+    _roundStart = _record!;
+  }
+
+  void _keep(QuizRecord next) {
+    _record = next;
+    AppScope.of(context).quizRecords.save(next);
+  }
+
+  void _answer(DeckQuestion q, int i) {
+    final s = _state;
+    if (s == null || s.chosen != null) return;
+    final right = q.options[i] == q.answer;
+    setState(() {
+      _state = choose(s, i, right);
+      _keep(recordAnswer(_record!, type: q.type, specialtyId: q.specialtyId, right: right, day: dayKey(DateTime.now())));
+    });
+  }
+
+  /// 다음 문제로. 판의 마지막 문제였으면 판을 기록하고 새 배지를 견줍니다.
+  void _next() {
+    final s = _state;
+    if (s == null || s.chosen == null) return;
+    setState(() {
+      if (s.index + 1 >= s.round.length) {
+        final done = recordRound(_record!, s.picks);
+        _keep(done);
+        _fresh = newBadges(_roundStart, done);
+      }
+      _state = advance(s);
+    });
+  }
+
+  /// 새 판을 시작할 때: 지난 판의 새 배지 알림을 지우고 지금 기록을 기준으로.
+  void _begin(DeckState next) => setState(() {
+        _state = next;
+        _roundStart = _record!;
+        _fresh = const [];
+      });
+
+  Future<void> _forget() async {
+    final scope = AppScope.of(context);
+    final r = quizRecordTextOf(scope.guide.lang);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        content: Text(r.clearAsk),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(r.cancel)),
+          TextButton(key: const Key('quiz-record-clear-ok'), onPressed: () => Navigator.pop(ctx, true), child: Text(r.clear)),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    await scope.quizRecords.clear();
+    setState(() {
+      _record = const QuizRecord();
+      _roundStart = const QuizRecord();
+      _fresh = const [];
+    });
+  }
 
   @override
   void initState() {
@@ -59,7 +131,6 @@ class _QuizScreenState extends State<QuizScreen> {
         String nameOf(String id) =>
             guide.regions.expand((r) => r.specialties).where((s) => s.id == id).firstOrNull?.name ?? '';
         void open(String id) => openSpecialty(context, id);
-        void update(DeckState Function(DeckState) f) => setState(() => _state = f(_state!));
 
         final Widget body;
         if (state == null) {
@@ -74,9 +145,9 @@ class _QuizScreenState extends State<QuizScreen> {
                   state: state,
                   question: q,
                   openLabel: d.open(nameOf(q.specialtyId)),
-                  onChoose: (i) => update((s) => choose(s, i, q.options[i] == q.answer)),
+                  onChoose: (i) => _answer(q, i),
                   onOpen: () => open(q.specialtyId),
-                  onNext: () => update(advance),
+                  onNext: _next,
                 );
         } else {
           body = _RoundResult(
@@ -84,8 +155,9 @@ class _QuizScreenState extends State<QuizScreen> {
             ask: ask,
             nameOf: nameOf,
             onOpen: open,
-            onNextRound: () => update(playNextRound),
-            onAgain: () => setState(() => _state = startDeck(ids, _newSeed())),
+            fresh: _fresh,
+            onNextRound: () => _begin(playNextRound(state)),
+            onAgain: () => _begin(startDeck(ids, _newSeed())),
           );
         }
 
@@ -108,6 +180,10 @@ class _QuizScreenState extends State<QuizScreen> {
                     Text(d.body, style: const TextStyle(fontSize: 14, height: 1.6, color: AppColors.muted)),
                     const SizedBox(height: 16),
                     body,
+                    if (ids.isNotEmpty && _record != null) ...[
+                      const SizedBox(height: 20),
+                      _RecordCard(record: _record!, onClear: _forget),
+                    ],
                   ],
                 ),
               ),
@@ -247,10 +323,14 @@ class _RoundResult extends StatelessWidget {
     required this.ask,
     required this.nameOf,
     required this.onOpen,
+    required this.fresh,
     required this.onNextRound,
     required this.onAgain,
   });
   final DeckState state;
+
+  /// 이번 판에서 새로 받은 배지
+  final List<BadgeId> fresh;
   final DeckQuestion? Function(String id) ask;
   final String Function(String id) nameOf;
   final ValueChanged<String> onOpen;
@@ -293,6 +373,10 @@ class _RoundResult extends StatelessWidget {
                 ),
             Text(d.roundScore(state.picks.where((p) => p.right).length, state.picks.length), style: const TextStyle(fontSize: 14)),
             const SizedBox(height: 12),
+            if (fresh.isNotEmpty) ...[
+              _NewBadges(fresh),
+              const SizedBox(height: 12),
+            ],
             if (!done) ...[
               Text(d.totalScore(state.correct, state.total), style: const TextStyle(fontSize: 13, color: AppColors.muted)),
               const SizedBox(height: 8),
@@ -308,6 +392,134 @@ class _RoundResult extends StatelessWidget {
             ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// 판이 끝나 새로 받은 배지 알림
+class _NewBadges extends StatelessWidget {
+  const _NewBadges(this.ids);
+  final List<BadgeId> ids;
+
+  @override
+  Widget build(BuildContext context) {
+    final r = quizRecordTextOf(AppScope.of(context).guide.lang);
+    return Container(
+      key: const Key('quiz-new-badges'),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: AppColors.secondary.withValues(alpha: 0.1),
+        border: Border.all(color: AppColors.secondary),
+        borderRadius: BorderRadius.circular(AppRadius.card),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(r.newBadge, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.secondary)),
+          const SizedBox(height: 4),
+          Text(ids.map((id) => '${badgeIcons[id]} ${r.badges[id]!.name}').join(' · '), style: const TextStyle(fontSize: 14)),
+        ],
+      ),
+    );
+  }
+}
+
+/// "내 퀴즈 기록" 카드: 숫자 넷과 배지 여섯 개. 아직 못 받은 배지는 흐리게, 조건과 진행도(예: 4 / 10)를 함께.
+class _RecordCard extends StatelessWidget {
+  const _RecordCard({required this.record, required this.onClear});
+  final QuizRecord record;
+  final VoidCallback onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    final r = quizRecordTextOf(AppScope.of(context).guide.lang);
+    final rate = record.answered > 0 ? '${(record.correct * 100 / record.answered).round()}%' : '–';
+    final stats = [
+      (r.answered, '${record.answered}'),
+      (r.correct, '${record.correct}'),
+      (r.rate, rate),
+      (r.perfect, '${record.perfect}'),
+    ];
+    return Container(
+      key: const Key('quiz-record'),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        border: Border.all(color: AppColors.line),
+        borderRadius: BorderRadius.circular(AppRadius.card),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(r.title, style: titleStyle(20)),
+          const SizedBox(height: 4),
+          Text(r.note, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+          const SizedBox(height: 12),
+          if (record.answered == 0)
+            Text(r.empty, style: const TextStyle(fontSize: 14, color: AppColors.muted))
+          else
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final (label, value) in stats)
+                  Container(
+                    width: 140,
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(AppRadius.card)),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(label, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                        Text(value, style: titleStyle(22)),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          const SizedBox(height: 14),
+          Text(r.badgesTitle, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.secondary)),
+          const SizedBox(height: 8),
+          for (final b in badgeStatus(record))
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Opacity(
+                opacity: b.earned ? 1 : 0.55,
+                child: Container(
+                  key: Key('badge-${b.id.name}'),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: b.earned ? AppColors.secondary.withValues(alpha: 0.1) : null,
+                    border: Border.all(color: b.earned ? AppColors.secondary : AppColors.line),
+                    borderRadius: BorderRadius.circular(AppRadius.card),
+                  ),
+                  child: Row(
+                    children: [
+                      Text(badgeIcons[b.id]!, style: const TextStyle(fontSize: 24)),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(r.badges[b.id]!.name, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                            Text(r.badges[b.id]!.how, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(b.earned ? r.earned : r.progress(b.value, b.goal),
+                          style: const TextStyle(fontSize: 12, color: AppColors.secondary)),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          if (record.answered > 0)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(key: const Key('quiz-record-clear'), onPressed: onClear, child: Text(r.clear)),
+            ),
+        ],
       ),
     );
   }

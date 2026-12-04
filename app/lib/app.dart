@@ -10,6 +10,7 @@ import 'controllers/events_controller.dart';
 import 'controllers/guide_controller.dart';
 import 'controllers/member_controller.dart';
 import 'guide_access.dart';
+import 'quiz_record.dart';
 import 'i18n.dart';
 import 'member.dart';
 import 'screens/home_shell.dart';
@@ -17,7 +18,7 @@ import 'theme.dart';
 
 /// 앱의 뿌리. api 를 밖에서 받으므로 테스트에서 가짜 서버를 넣을 수 있습니다.
 class JejuApp extends StatefulWidget {
-  const JejuApp({super.key, required this.api, this.lang = Lang.ko, this.access, this.memberTokens});
+  const JejuApp({super.key, required this.api, this.lang = Lang.ko, this.access, this.memberTokens, this.quizRecords});
   final ApiClient api;
 
   /// 기기 번호 · 본인 키를 저장하는 곳(main.dart 가 휴대폰 저장소로 만듦). 없으면 앱을 연 동안만 기억.
@@ -25,6 +26,9 @@ class JejuApp extends StatefulWidget {
 
   /// 회원 토큰을 저장하는 곳(main.dart 가 휴대폰 저장소로 만듦). 없으면 앱을 연 동안만 기억.
   final MemberTokenStore? memberTokens;
+
+  /// 퀴즈 기록을 저장하는 곳(main.dart 가 휴대폰 저장소로 만듦). 없으면 앱을 연 동안만 기억.
+  final QuizRecordStore? quizRecords;
 
   /// 처음 보여 줄 언어(기기 언어로 고름, main.dart).
   final Lang lang;
@@ -40,6 +44,8 @@ class _JejuAppState extends State<JejuApp> {
   late final ChatController _chat = ChatController(api: widget.api, guide: _guide, access: widget.access);
   // 저장된 토큰이 있으면 내 정보를 받아 봅니다(401 이면 토큰을 지워 로그아웃 상태로).
   late final MemberController _member = MemberController(api: widget.api, tokens: widget.memberTokens)..refresh();
+
+  late final QuizRecordStore _quizRecords = widget.quizRecords ?? QuizRecordStore();
 
   @override
   void initState() {
@@ -70,6 +76,7 @@ class _JejuAppState extends State<JejuApp> {
       shell: _shell,
       chat: _chat,
       member: _member,
+      quizRecords: _quizRecords,
       child: MaterialApp(
         title: Brand.name,
         debugShowCheckedModeBanner: false,

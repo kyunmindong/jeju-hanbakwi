@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jeju_hanbakwi/app.dart';
 import 'package:jeju_hanbakwi/quiz_deck.dart';
+import 'package:jeju_hanbakwi/quiz_record.dart';
+import 'package:jeju_hanbakwi/guide_access.dart';
 import 'package:jeju_hanbakwi/screens/specialty_detail_screen.dart';
 import 'package:jeju_hanbakwi/widgets/festival_calendar.dart';
 import 'package:jeju_hanbakwi/screens/quiz_screen.dart';
@@ -24,7 +26,7 @@ void main() {
   /// 상세 화면 안에서만 찾습니다(첫 화면의 "이렇게 배워요"에도 같은 단계 제목이 있어서).
   Finder inDetail(String text) => find.descendant(of: find.byType(SpecialtyDetailScreen), matching: find.text(text));
 
-  Future<void> pumpApp(WidgetTester tester, FakeApi api) async {
+  Future<void> pumpApp(WidgetTester tester, FakeApi api, {QuizRecordStore? records}) async {
     // 휴대폰 크기(390 × 844)로 띄웁니다.
     tester.view.physicalSize = const Size(390 * 3, 844 * 3);
     tester.view.devicePixelRatio = 3;
@@ -35,7 +37,7 @@ void main() {
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     // 퀴즈 탭이 읽는 문제은행을 진짜 시간에서 먼저 읽어 둡니다(가짜 시계 안에서는 파일 읽기가 끝나지 않아 pumpAndSettle 이 멈춤).
     await tester.runAsync(loadQuizBank);
-    await tester.pumpWidget(JejuApp(api: api));
+    await tester.pumpWidget(JejuApp(api: api, quizRecords: records));
     await tester.pumpAndSettle();
   }
 
@@ -129,6 +131,60 @@ void main() {
     await tapVisible(tester, inDetail('퀴즈로 확인하기'));
     expect(find.byType(SpecialtyDetailScreen), findsNothing);
     expect(find.text('둘러보고 알아차리기'), findsOneWidget);
+  });
+
+  testWidgets('퀴즈 기록 · 배지: 첫 판을 끝내면 새 배지 알림, 기록 카드에 쌓이고 저장 → 기록 지우기', (tester) async {
+    final records = QuizRecordStore(MemoryStore());
+    await pumpApp(tester, FakeApi(), records: records);
+    await tester.tap(find.text('퀴즈'));
+    await tester.pumpAndSettle();
+    final quiz = find.byType(QuizScreen);
+    Finder inQuiz(Finder f) => find.descendant(of: quiz, matching: f);
+    final options = inQuiz(find.byType(OutlinedButton));
+
+    // 처음: 빈 기록 안내, 배지는 모두 아직
+    await tester.scrollUntilVisible(find.byKey(const Key('quiz-record')), 200);
+    expect(find.textContaining('아직 푼 문제가 없어요'), findsOneWidget);
+    expect(find.text('받음'), findsNothing);
+
+    await tester.scrollUntilVisible(options.first, -200);
+    for (var i = 0; i < 3; i++) {
+      await tapVisible(tester, options.first);
+      await tapVisible(tester, inQuiz(find.text(i < 2 ? '다음 문제' : '이번에 알게 된 것 보기')));
+    }
+    expect(find.byKey(const Key('quiz-new-badges')), findsOneWidget);
+    expect(find.text('새 배지를 받았어요!'), findsOneWidget);
+    expect(find.textContaining('🌱 첫걸음'), findsOneWidget);
+
+    final saved = records.load();
+    expect([saved.answered, saved.rounds], [3, 1]);
+    await tester.scrollUntilVisible(find.byKey(const Key('badge-first')), 200);
+    expect(find.descendant(of: find.byKey(const Key('badge-first')), matching: find.text('받음')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('badge-steady')), matching: find.text('3 / 30')), findsOneWidget);
+
+    // 다음 판으로 가면 새 배지 알림은 사라짐
+    await tapVisible(tester, inQuiz(find.text('다음 3문제 풀기')));
+    expect(find.byKey(const Key('quiz-new-badges')), findsNothing);
+
+    // 기록 지우기(확인 창) → 빈 기록
+    await tapVisible(tester, find.byKey(const Key('quiz-record-clear')));
+    await tester.tap(find.byKey(const Key('quiz-record-clear-ok')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('아직 푼 문제가 없어요'), findsOneWidget);
+    expect(records.load().answered, 0);
+  });
+
+  testWidgets('저장된 퀴즈 기록은 앱을 다시 열어도 보임', (tester) async {
+    final records = QuizRecordStore(MemoryStore());
+    await records.save(recordRound(
+        recordAnswer(const QuizRecord(), type: DeckType.food, specialtyId: 'gamgyul', right: true, day: '2026-12-04'),
+        const [Pick('x', true)]));
+    await pumpApp(tester, FakeApi(), records: records);
+    await tester.tap(find.text('퀴즈'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.byKey(const Key('badge-perfect')), 200);
+    expect(find.text('100%'), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('badge-perfect')), matching: find.text('받음')), findsOneWidget);
   });
 
   testWidgets('퀴즈 탭: 3문제씩 풀고 → 새로 알게 된 것 · 점수 → 덱을 다 풀면 다시 풀기, 자세히 보기 → 상세', (tester) async {
