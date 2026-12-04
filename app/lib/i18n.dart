@@ -630,7 +630,7 @@ final _ko = Messages(
     pickPrompt: '지도에서 지역을 눌러 보세요.',
     pickBody: '그 지역의 자연환경과 특산물이 나와요. 특산물을 누르면 사람들이 어떻게 써 왔는지, 오늘 어떤 특산품이 되었는지 이어서 볼 수 있어요. 색깔 핀은 특산물을 직접 만나 보는 시장 · 식당 · 카페 · 박물관이에요.',
     publicData: '공공데이터로 본 이 지역',
-    source: '공공데이터포털(data.go.kr) 자료예요. 숫자마다 기준 · 단위 · 출처를 따로 적었어요. 서귀포시 감귤 자료에는 제주시 지역이 들어 있지 않아요.',
+    source: '공공데이터포털(data.go.kr) 자료예요. 숫자마다 기준 · 단위 · 출처를 따로 적었어요..',
     summary: (c, n, e) => '$c · 특산품 $n가지${e ? ' · 체험 있음' : ''}',
   ),
   facts: FactsText(
@@ -874,7 +874,7 @@ final _en = Messages(
     pickPrompt: 'Tap a region on the map.',
     pickBody: "You'll see the region's natural setting and its specialties. Tap a specialty to see how people have used it and what products it has become. Colored pins are markets, restaurants, cafés and museums where you can meet it in person.",
     publicData: 'This region in public data',
-    source: 'From the Public Data Portal (data.go.kr). Each number shows its date, unit and source. The Seogwipo tangerine data does not cover Jeju City areas.',
+    source: 'From the Public Data Portal (data.go.kr). Each number shows its date, unit and source..',
     summary: (c, n, e) => '$c · $n product${n == 1 ? '' : 's'}${e ? ' · experience' : ''}',
   ),
   facts: FactsText(
@@ -1118,7 +1118,7 @@ final _ja = Messages(
     pickPrompt: '地図で地域を押してみてください。',
     pickBody: 'その地域の自然環境と特産品が表示されます。特産品を押すと、人々がどう使ってきたか、今どんな特産品になったかを続けて見られます。色付きのピンは、特産品に実際に出会える市場・食堂・カフェ・博物館です。',
     publicData: '公共データで見るこの地域',
-    source: '公共データポータル（data.go.kr）の資料です。数字ごとに基準・単位・出典を記しました。西帰浦市のみかん資料に済州市の地域は含まれません。',
+    source: '公共データポータル（data.go.kr）の資料です。数字ごとに基準・単位・出典を記しました。',
     summary: (c, n, e) => '$c · 加工品$n種${e ? ' · 体験あり' : ''}',
   ),
   facts: FactsText(
@@ -1362,7 +1362,7 @@ final _zh = Messages(
     pickPrompt: '请在地图上点选一个地区。',
     pickBody: '这里会显示该地区的自然环境与特产。点击特产，可以继续了解人们如何利用它、如今变成了哪些特产。彩色图钉是能亲身认识特产的市场、餐厅、咖啡馆和博物馆。',
     publicData: '公共数据中的这个地区',
-    source: '资料来自公共数据门户（data.go.kr）。每个数字都标明了基准、单位与出处。西归浦市柑橘资料不包含济州市地区。',
+    source: '资料来自公共数据门户（data.go.kr）。每个数字都标明了基准、单位与出处。',
     summary: (c, n, e) => '$c · 加工品$n种${e ? ' · 有体验' : ''}',
   ),
   facts: FactsText(
