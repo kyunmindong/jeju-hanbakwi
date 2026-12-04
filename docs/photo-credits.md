@@ -154,6 +154,11 @@
 | 파일 | 내용 | 저작자 | 라이선스 | 원본 |
 |---|---|---|---|---|
 | `web/public/photos/hero/tangerine-tree.jpg` | 귤나무에 달린 온주밀감 (가로 1920px 로 줄임, 화면에서 천천히 당기고 옮기는 움직임만 더함) | Batholith | 퍼블릭 도메인 | [보기](https://commons.wikimedia.org/wiki/File:Citrus_unshiu_20101127_b.jpg) |
+| `web/public/photos/hero/hallasan.jpg` | 한라산 국립공원, 구름 낀 낮은 능선의 초록 덤불 (가로 1920px 로 줄임, 차례로 겹쳐 바뀌고 천천히 움직이는 효과만 더함) | Basile Morin | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Green_vegetation_on_the_low_cloud-swept_relief_in_Hallasan_National_Park_Jeju_South_Korea.jpg) |
+| `web/public/photos/hero/cactus-fruit.jpg` | 백년초와 같은 종(Opuntia ficus-indica)의 열매 — 그리스 크레타에서 찍음 (가로 1920px 로 줄임, 차례로 겹쳐 바뀌고 천천히 움직이는 효과만 더함) | Petro Stelte | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Opuntia-ficus-indica-(fruit)-Sitia-Crete.jpg) |
+| `web/public/photos/hero/turban-shell.jpg` | 소라(Turbo sazae) (가로 1920px 로 줄임, 차례로 겹쳐 바뀌고 천천히 움직이는 효과만 더함) | Σ64 | CC BY 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Turbo_sazae_01.jpg) |
+| `web/public/photos/hero/dol-hareubang.jpg` | 제주돌문화공원의 돌하르방 (가로 1920px 로 줄임, 차례로 겹쳐 바뀌고 천천히 움직이는 효과만 더함) | Bernard Gagnon | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Dol_Hareubangs_in_Jeju_Stone_Park_03.jpg) |
+| `web/public/photos/hero/seongsan.jpg` | 성산일출봉 (가로 1920px 로 줄임, 차례로 겹쳐 바뀌고 천천히 움직이는 효과만 더함) | Bernard Gagnon | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Seongsan_Ilchulbong_01.jpg) |
 
 처음에는 저장소 주인이 묘목 판매 사이트 "나무생각"의 귤나무 상품 사진을 AI 로 움직이게 만든 영상(`web/public/videos/jeju-hero.mp4`)을 썼습니다.
 그 사이트에서 무료 이용·변형 허락 안내를 찾지 못하고 "All Rights Reserved" 표기가 있어, 같은 날 위의 퍼블릭 도메인 사진으로 바꾸고 영상 파일을 저장소에서 지웠습니다.

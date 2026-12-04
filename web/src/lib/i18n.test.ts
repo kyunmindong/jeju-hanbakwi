@@ -4,7 +4,7 @@ import ja from "./content/ja.json";
 import ko from "./content/ko.json";
 import zh from "./content/zh.json";
 import { LANGS, MESSAGES, authorName, detectLang, formatSeasonIn, formatWon, isLang, licenseName, objectParticle, shortName, stepGroupOf } from "./i18n";
-import { HERO_PHOTO, PRODUCT_PHOTOS, SPECIALTY_PHOTOS } from "./photos";
+import { HERO_PHOTOS, PRODUCT_PHOTOS, SPECIALTY_PHOTOS } from "./photos";
 import { PLACES } from "./places";
 import { REGIONS } from "./specialties";
 
@@ -45,7 +45,7 @@ describe("언어별 표기", () => {
     expect(licenseName("퍼블릭 도메인", "ko")).toBe("퍼블릭 도메인");
     expect(licenseName("CC BY-SA 2.0 KR", "en")).toBe("CC BY-SA 2.0 KR");
     // 영어·일본어·중국어 화면에 한글 라이선스 이름이 남지 않는다
-    const all = [HERO_PHOTO, ...Object.values(SPECIALTY_PHOTOS), ...Object.values(PRODUCT_PHOTOS)];
+    const all = [...HERO_PHOTOS, ...Object.values(SPECIALTY_PHOTOS), ...Object.values(PRODUCT_PHOTOS)];
     for (const lang of ["en", "ja", "zh"] as const) {
       expect(all.filter((p) => /[가-힣]/.test(licenseName(p.license, lang))), lang).toEqual([]);
     }
@@ -58,7 +58,7 @@ describe("언어별 표기", () => {
     expect(authorName("미국 농무부", "ko")).toBe("미국 농무부");
     expect(authorName("Batholith", "en")).toBe("Batholith");
     // 영어·일본어·중국어 화면에 한글로 남는 저작자는 본인이 쓴 위키미디어 사용자 이름뿐
-    const all = [HERO_PHOTO, ...Object.values(SPECIALTY_PHOTOS), ...Object.values(PRODUCT_PHOTOS)];
+    const all = [...HERO_PHOTOS, ...Object.values(SPECIALTY_PHOTOS), ...Object.values(PRODUCT_PHOTOS)];
     for (const lang of ["en", "ja", "zh"] as const) {
       const left = new Set(all.map((p) => authorName(p.author, lang)).filter((a) => /[가-힣]/.test(a)));
       expect([...left].sort(), lang).toEqual(["공석배", "세미짱", "신동혁"]);

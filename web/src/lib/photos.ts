@@ -94,10 +94,14 @@ export const PRODUCT_PHOTOS: Record<string, Photo> = {
 };
 
 /** 첫 화면 배경 사진(귤나무에 달린 온주밀감). 상세 화면의 감귤 사진과 같은 사람이 같은 날 찍은 다른 장면입니다. */
-export const HERO_PHOTO: Photo = {
-  src: "/photos/hero/tangerine-tree.jpg",
-  alt: "", // 꾸밈용 배경이라 화면 읽기 프로그램에는 읽히지 않게 비웁니다
-  author: "Batholith",
-  license: "퍼블릭 도메인",
-  page: COMMONS + "Citrus_unshiu_20101127_b.jpg",
-};
+// 첫 화면에서 차례로 바뀌는 제주의 얼굴: 감귤 · 한라산 · 백년초 · 소라 · 돌하르방 · 성산일출봉.
+// 꾸밈용 배경이라 alt 는 비웁니다(화면 읽기 프로그램에는 읽히지 않게). 백년초 사진은 그리스 크레타에서 찍은 같은 종(Opuntia ficus-indica) 열매입니다.
+const hero = (file: string, author: string, license: string, page: string): Photo => ({ src: `/photos/hero/${file}.jpg`, alt: "", author, license, page: COMMONS + page });
+export const HERO_PHOTOS: Photo[] = [
+  hero("tangerine-tree", "Batholith", "퍼블릭 도메인", "Citrus_unshiu_20101127_b.jpg"),
+  hero("hallasan", "Basile Morin", "CC BY-SA 4.0", "Green_vegetation_on_the_low_cloud-swept_relief_in_Hallasan_National_Park_Jeju_South_Korea.jpg"),
+  hero("cactus-fruit", "Petro Stelte", "CC BY-SA 4.0", "Opuntia-ficus-indica-(fruit)-Sitia-Crete.jpg"),
+  hero("turban-shell", "Σ64", "CC BY 4.0", "Turbo_sazae_01.jpg"),
+  hero("dol-hareubang", "Bernard Gagnon", "CC0", "Dol_Hareubangs_in_Jeju_Stone_Park_03.jpg"),
+  hero("seongsan", "Bernard Gagnon", "CC0", "Seongsan_Ilchulbong_01.jpg"),
+];
