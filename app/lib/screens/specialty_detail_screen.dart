@@ -185,7 +185,7 @@ class _DetailBody extends StatelessWidget {
                   const SizedBox(height: 4),
                   Row(
                     children: [
-                      Text(d.price(formatWon(e.price, lang)), style: const TextStyle(fontSize: 13, color: AppColors.muted)),
+                      Text(priceText(e.price, lang), style: const TextStyle(fontSize: 13, color: AppColors.muted)),
                       const SizedBox(width: 12),
                       const Icon(Icons.schedule, size: 14, color: AppColors.muted),
                       const SizedBox(width: 4),

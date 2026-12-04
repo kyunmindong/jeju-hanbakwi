@@ -5,7 +5,7 @@ import { CalendarDays, ExternalLink, MapPin } from "lucide-react";
 import { useEvents } from "@/hooks/useEvents";
 import { useLang } from "@/hooks/useLang";
 import type { FestivalEvent } from "@/lib/events";
-import { formatPrice } from "@/lib/guide";
+import { priceText } from "@/lib/i18n";
 import type { Region } from "@/lib/specialties";
 import { eventCountsByMonth, eventsInMonth, experiencesInMonth, isPast, parseDay } from "@/lib/travel";
 
@@ -90,7 +90,7 @@ export function FestivalCalendar({ regions, today, onSelectSpecialty, onShowOnMa
                   <button type="button" onClick={() => onSelectSpecialty(specialty.id)} className="w-full space-y-1 py-3 text-left hover:text-primary">
                     <span className="block font-semibold">{experience.name}</span>
                     <span className="block text-xs text-muted">
-                      {specialty.name} · {region.name} · {experience.duration} · {t.detail.price(formatPrice(experience.price))}
+                      {specialty.name} · {region.name} · {experience.duration} · {priceText(experience.price, lang)}
                     </span>
                   </button>
                 </li>
