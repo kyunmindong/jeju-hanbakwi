@@ -491,6 +491,8 @@ class Messages {
     required this.brand,
     required this.nav,
     required this.heroViewMap,
+    required this.heroPause,
+    required this.heroResume,
     required this.photoBy,
     required this.photoCommons,
     required this.photoPublicDomain,
@@ -521,6 +523,9 @@ class Messages {
   final BrandText brand;
   final NavText nav;
   final String heroViewMap;
+
+  /// 첫 화면 배경 사진 바뀌기 · 움직임 멈추기 / 다시 켜기 버튼(화면 읽기 프로그램용 이름)
+  final String heroPause, heroResume;
   final String photoBy, photoCommons;
   final String photoPublicDomain; // 사진 표의 "퍼블릭 도메인"을 그 언어로
   final LoadText load;
@@ -580,6 +585,8 @@ final _ko = Messages(
   ),
   nav: const NavText(map: '지도', season: '제철', seasonTab: '제철·축제', all: '모든 특산물', places: '만날 곳', quiz: '퀴즈', language: '언어'),
   heroViewMap: '지도 보기',
+  heroPause: '배경 움직임 멈추기',
+  heroResume: '배경 움직임 다시 켜기',
   photoBy: '사진',
   photoCommons: '위키미디어 공용',
   photoPublicDomain: '퍼블릭 도메인',
@@ -819,6 +826,8 @@ final _en = Messages(
   ),
   nav: const NavText(map: 'Map', season: 'In season', seasonTab: 'Seasons', all: 'All specialties', places: 'Where to go', quiz: 'Quiz', language: 'Language'),
   heroViewMap: 'See the map',
+  heroPause: 'Pause background motion',
+  heroResume: 'Resume background motion',
   photoBy: 'Photo',
   photoCommons: 'Wikimedia Commons',
   photoPublicDomain: 'Public domain',
@@ -1058,6 +1067,8 @@ final _ja = Messages(
   ),
   nav: const NavText(map: '地図', season: '旬', seasonTab: '旬・祭り', all: 'すべての特産品', places: '出会える場所', quiz: 'クイズ', language: '言語'),
   heroViewMap: '地図を見る',
+  heroPause: '背景の動きを止める',
+  heroResume: '背景の動きを再開',
   photoBy: '写真',
   photoCommons: 'ウィキメディア・コモンズ',
   photoPublicDomain: 'パブリックドメイン',
@@ -1297,6 +1308,8 @@ final _zh = Messages(
   ),
   nav: const NavText(map: '地图', season: '当季', seasonTab: '当季·节庆', all: '全部特产', places: '去哪里', quiz: '测验', language: '语言'),
   heroViewMap: '查看地图',
+  heroPause: '暂停背景动画',
+  heroResume: '继续背景动画',
   photoBy: '图片',
   photoCommons: '维基共享资源',
   photoPublicDomain: '公有领域',

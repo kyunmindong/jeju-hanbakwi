@@ -1,6 +1,7 @@
 // Flutter 3.47 부터 material_ui 로 옮기라는 안내가 나오지만, 수업의 이전 Flutter 에서도 돌도록 그대로 씁니다.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'dart:async';
 
 import '../app_scope.dart';
 import '../config.dart';
@@ -100,30 +101,116 @@ class MapScreen extends StatelessWidget {
   }
 }
 
-/// 첫 화면 인사말: 귤나무 사진(퍼블릭 도메인) 위에 현무암색 그라데이션을 덮고 큰 글을 둡니다.
+/// 첫 화면 인사말: 감귤 · 한라산 · 백년초 · 소라 · 돌하르방 · 성산일출봉 사진(heroPhotos)이 7초마다 1.5초 동안 겹쳐 바뀌고,
+/// 사진은 아주 천천히 당기고 옮겨집니다(웹의 HeroBackdrop 과 같음). 위에 현무암색 그라데이션을 덮고 큰 글을 둡니다.
+/// - 저절로 움직이는 화면은 어지럼을 느끼는 사람도 있어 멈춤 버튼을 둡니다(바뀌기 · 움직임 모두 멈춤).
+/// - 기기에서 "애니메이션 없애기"(동작 줄이기)를 켠 사람에게는 처음부터 움직이지도 바뀌지도 않습니다(MediaQuery.disableAnimations).
+/// - 사진은 지금 장과 다음 장만 미리 불러, 첫 화면이 무거워지지 않게 합니다.
 /// 사진을 못 불러와도 현무암색 바탕 위에 글이 그대로 읽힙니다.
-/// 웹은 사진이 천천히 움직이지만, 앱은 배터리와 어지럼을 생각해 멈춘 사진으로 둡니다.
-class _Hero extends StatelessWidget {
+class _Hero extends StatefulWidget {
   const _Hero({required this.t, required this.lang});
   final Messages t;
   final Lang lang;
 
   @override
+  State<_Hero> createState() => _HeroState();
+}
+
+/// 한 장을 보여 주는 시간 · 겹쳐 바뀌는 시간
+const _heroInterval = Duration(seconds: 7);
+const _heroFade = Duration(milliseconds: 1500);
+
+String _heroUrl(Photo p) => '${Config.webUrl}${p.path}';
+
+class _HeroState extends State<_Hero> with SingleTickerProviderStateMixin {
+  int _index = 0;
+
+  /// 지금까지 보여 준 가장 먼 차례(그다음 장까지만 그려 미리 불러 둠)
+  int _reached = 0;
+  bool _moving = true;
+  bool _reduced = false;
+  Timer? _timer;
+
+  // 천천히 당기고 옮기는 움직임(20초에 한 번 오갔다 돌아옴)
+  late final AnimationController _drift = AnimationController(vsync: this, duration: const Duration(seconds: 20));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduced = MediaQuery.of(context).disableAnimations;
+    _sync();
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _drift.dispose();
+    super.dispose();
+  }
+
+  /// 멈춤 · 동작 줄이기 설정에 맞춰 바뀌기와 움직임을 켜고 끕니다.
+  void _sync() {
+    final run = _moving && !_reduced;
+    if (run && _timer == null) {
+      _timer = Timer.periodic(_heroInterval, (_) => _step());
+      _drift.repeat(reverse: true);
+    } else if (!run) {
+      _timer?.cancel();
+      _timer = null;
+      _drift.stop();
+    }
+  }
+
+  void _step() {
+    if (!mounted) return;
+    setState(() {
+      _index = (_index + 1) % heroPhotos.length;
+      if (_index > _reached) _reached = _index;
+    });
+  }
+
+  void _toggle() => setState(() {
+        _moving = !_moving;
+        _sync();
+      });
+
+  @override
   Widget build(BuildContext context) {
+    final t = widget.t;
+    final photo = heroPhotos[_index];
     return Container(
-      color: AppColors.basalt,
       constraints: const BoxConstraints(minHeight: 360),
+      // 천천히 당기고 옮기는 사진이 인사말 밖(아래 지도 칸)으로 비어져 나오지 않게 자릅니다.
+      clipBehavior: Clip.hardEdge,
+      decoration: const BoxDecoration(color: AppColors.basalt),
       child: Stack(
         children: [
-          Positioned.fill(
-            child: Image.network(
-              '${Config.webUrl}${heroPhoto.path}',
-              fit: BoxFit.cover,
-              excludeFromSemantics: true, // 꾸밈용 배경이라 화면 읽기 프로그램에는 읽히지 않게
-              webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
-              errorBuilder: (context, error, stack) => const SizedBox.shrink(),
-            ),
-          ),
+          for (final (i, p) in heroPhotos.indexed)
+            if (i <= _reached + 1)
+              Positioned.fill(
+                child: AnimatedOpacity(
+                  opacity: i == _index ? 1 : 0,
+                  duration: _reduced ? Duration.zero : _heroFade,
+                  child: AnimatedBuilder(
+                    animation: _drift,
+                    builder: (context, child) {
+                      final v = Curves.easeInOut.transform(_drift.value);
+                      return Transform.translate(
+                        offset: Offset(-12 * v, -6 * v),
+                        child: Transform.scale(scale: 1 + 0.08 * v, child: child),
+                      );
+                    },
+                    child: Image.network(
+                      _heroUrl(p),
+                      key: ValueKey(p.path),
+                      fit: BoxFit.cover,
+                      excludeFromSemantics: true, // 꾸밈용 배경이라 화면 읽기 프로그램에는 읽히지 않게
+                      webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
+                      errorBuilder: (context, error, stack) => const SizedBox.shrink(),
+                    ),
+                  ),
+                ),
+              ),
           Positioned.fill(
             child: DecoratedBox(
               decoration: BoxDecoration(
@@ -157,9 +244,28 @@ class _Hero extends StatelessWidget {
                   // 이 앱이 "배우는 곳"임을 첫 화면에서 바로 알 수 있게, 상세 화면과 같은 네 단계 순서를 미리 보여 줍니다.
                   _LearningPath(learn: t.learn),
                   const SizedBox(height: 12),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: PhotoCredit(photo: heroPhoto, lang: lang, color: AppColors.sand.withValues(alpha: 0.6)),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      // 지금 보이는 사진의 저작자 · 라이선스
+                      Flexible(
+                        child: PhotoCredit(photo: photo, lang: widget.lang, color: AppColors.sand.withValues(alpha: 0.6)),
+                      ),
+                      // 동작 줄이기를 켠 사람에게는 움직이는 것이 없으니 버튼도 감춥니다.
+                      if (!_reduced) ...[
+                        const SizedBox(width: 8),
+                        IconButton(
+                          onPressed: _toggle,
+                          tooltip: _moving ? t.heroPause : t.heroResume,
+                          icon: Icon(_moving ? Icons.pause : Icons.play_arrow, size: 18),
+                          color: AppColors.sand,
+                          style: IconButton.styleFrom(
+                            side: BorderSide(color: AppColors.sand.withValues(alpha: 0.4)),
+                            backgroundColor: AppColors.basalt.withValues(alpha: 0.4),
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                 ],
               ),

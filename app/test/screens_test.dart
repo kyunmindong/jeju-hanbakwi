@@ -28,6 +28,10 @@ void main() {
     tester.view.physicalSize = const Size(390 * 3, 844 * 3);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
+    // 첫 화면 사진이 7초마다 바뀌고 천천히 움직이면 pumpAndSettle 이 끝나지 않아, 기기의 "동작 줄이기"를 켠 채로 띄웁니다.
+    // (사진 바뀌기 자체는 hero_test.dart 에서 따로 확인)
+    tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     await tester.pumpWidget(JejuApp(api: api));
     await tester.pumpAndSettle();
   }

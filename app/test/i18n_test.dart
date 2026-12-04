@@ -81,7 +81,7 @@ void main() {
     expect(licenseName('퍼블릭 도메인', Lang.zh), '公有领域');
     expect(licenseName('퍼블릭 도메인', Lang.ko), '퍼블릭 도메인');
     expect(licenseName('CC BY-SA 2.0 KR', Lang.en), 'CC BY-SA 2.0 KR');
-    final all = [heroPhoto, ...specialtyPhotos.values, ...productPhotos.values];
+    final all = [...heroPhotos, ...specialtyPhotos.values, ...productPhotos.values];
     for (final lang in [Lang.en, Lang.ja, Lang.zh]) {
       final left = all.where((p) => RegExp('[가-힣]').hasMatch(licenseName(p.license, lang)));
       expect(left, isEmpty, reason: lang.code);
@@ -94,7 +94,7 @@ void main() {
     expect(authorName('가와하라 게이가 (시볼트 수집품)', Lang.zh), '川原庆贺（西博尔德收藏）');
     expect(authorName('미국 농무부', Lang.ko), '미국 농무부');
     expect(authorName('Batholith', Lang.en), 'Batholith');
-    final all = [heroPhoto, ...specialtyPhotos.values, ...productPhotos.values];
+    final all = [...heroPhotos, ...specialtyPhotos.values, ...productPhotos.values];
     for (final lang in [Lang.en, Lang.ja, Lang.zh]) {
       final left = {for (final p in all) authorName(p.author, lang)}.where((a) => RegExp('[가-힣]').hasMatch(a)).toList()
         ..sort();
