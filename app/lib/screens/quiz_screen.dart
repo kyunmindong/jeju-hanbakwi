@@ -98,6 +98,7 @@ class _QuizScreenState extends State<QuizScreen> {
       _record = const QuizRecord();
       _roundStart = const QuizRecord();
       _fresh = const [];
+      if (_state != null) _state = resetScore(_state!); // 위쪽 "지금까지 n문제 중 m개"도 함께 비움
     });
   }
 

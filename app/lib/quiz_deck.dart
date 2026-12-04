@@ -308,6 +308,9 @@ DeckState choose(DeckState s, int option, bool right) {
   );
 }
 
+/// "지금까지 n문제 중 m개" 점수만 0 으로(기록 지우기와 함께). 지금 풀던 판 · 문제 자리는 그대로. (웹 resetScore 와 같음)
+DeckState resetScore(DeckState s) => s._copy(correct: 0, total: 0);
+
 /// 다음 문제로(마지막 문제였으면 판 결과로).
 DeckState advance(DeckState s) => s.chosen == null ? s : s._copy(index: s.index + 1, clearChosen: true);
 

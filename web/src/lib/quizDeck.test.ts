@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { LANGS } from "./i18n";
-import { PER_ROUND, QUIZ_BANK, SEASON_MAX, advance, choose, deckIds, deckPhase, makeDeckQuestion, nextRound, playNextRound, shuffleDeck, startDeck } from "./quizDeck";
+import { PER_ROUND, QUIZ_BANK, SEASON_MAX, advance, choose, deckIds, deckPhase, makeDeckQuestion, nextRound, playNextRound, resetScore, shuffleDeck, startDeck } from "./quizDeck";
 import { REGIONS } from "./specialties";
 
 const all = REGIONS.flatMap((r) => r.specialties);
@@ -134,5 +134,16 @@ describe("한 판씩 풀기 상태", () => {
   });
   it("덱이 비면 바로 끝", () => {
     expect(deckPhase(startDeck([], 1))).toBe("done");
+  });
+});
+
+describe("기록 지우기와 함께 점수 비우기", () => {
+  it("resetScore: 지금까지 점수만 0, 판 · 문제 자리는 그대로", () => {
+    const ids = deckIds(REGIONS, 12);
+    const s = choose(startDeck(ids, 1), 0, true);
+    expect(s.total).toBe(1);
+    const r = resetScore(s);
+    expect([r.correct, r.total]).toEqual([0, 0]);
+    expect([r.index, r.chosen, r.round]).toEqual([s.index, s.chosen, s.round]);
   });
 });

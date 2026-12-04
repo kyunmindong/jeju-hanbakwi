@@ -7,7 +7,7 @@
 import { Check, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useLang } from "@/hooks/useLang";
-import { advance, choose, deckIds, deckPhase, makeDeckQuestion, playNextRound, startDeck, type DeckState } from "@/lib/quizDeck";
+import { advance, choose, deckIds, deckPhase, makeDeckQuestion, playNextRound, resetScore, startDeck, type DeckState } from "@/lib/quizDeck";
 import { clearRecord, dayKey, emptyRecord, loadRecord, newBadges, recordAnswer, recordRound, saveRecord, type BadgeId, type QuizRecord } from "@/lib/quizRecord";
 import { QUIZ_RECORD_TEXT } from "@/lib/quizRecordText";
 import { QuizRecordCard } from "./QuizRecordCard";
@@ -73,6 +73,7 @@ export function DeckQuiz({ regions, onSelectSpecialty }: Props) {
     setRecord(empty);
     setRoundStart(empty);
     setFresh([]);
+    setState(resetScore); // 위쪽 "지금까지 n문제 중 m개"도 함께 비움
   }
 
   const scoreLine = state.total > 0 && <p className="text-sm text-muted">{d.totalScore(state.correct, state.total)}</p>;

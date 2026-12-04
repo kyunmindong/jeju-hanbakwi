@@ -207,6 +207,11 @@ export function choose(s: DeckState, option: number, right: boolean): DeckState 
   return { ...s, chosen: option, picks: [...s.picks, { id, right }], correct: s.correct + (right ? 1 : 0), total: s.total + 1 };
 }
 
+/** "지금까지 n문제 중 m개" 점수만 0 으로(기록 지우기와 함께). 지금 풀던 판 · 문제 자리는 그대로. */
+export function resetScore(s: DeckState): DeckState {
+  return { ...s, correct: 0, total: 0 };
+}
+
 /** 다음 문제로(마지막 문제였으면 판 결과로). */
 export function advance(s: DeckState): DeckState {
   if (s.chosen === null) return s;
