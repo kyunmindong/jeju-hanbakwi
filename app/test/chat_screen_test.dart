@@ -31,7 +31,7 @@ void main() {
   AppScope scopeOf(WidgetTester tester) => AppScope.of(tester.element(find.byType(HomeShell, skipOffstage: false)));
 
   Future<void> openChat(WidgetTester tester) async {
-    await tester.tap(find.text('안내자에게 묻기'));
+    await tester.tap(find.text('곳간이에게 묻기'));
     await tester.pumpAndSettle();
   }
 
@@ -39,13 +39,18 @@ void main() {
     final api = ChatApi()
       ..replies.add(answer('남원은 귤이 유명해요.', const [SelectRegion('namwon'), OpenSpecialty('tangerine')]));
     await pumpApp(tester, api);
+    expect(find.byKey(const Key('gotgani-face')), findsOneWidget); // 여는 버튼의 곳간이 얼굴
     await openChat(tester);
     expect(find.byType(ChatScreen), findsOneWidget);
+    expect(find.text('곳간이'), findsOneWidget); // 대화 화면 제목
+    expect(find.textContaining('저는 제주의 곳간을 지키는 곳간이예요'), findsOneWidget);
     expect(find.textContaining('AI 답이라 틀릴 수 있으니'), findsOneWidget);
 
     await tester.tap(find.text('겨울에 제주에서 나는 채소 알려줘'));
     await tester.pumpAndSettle();
     expect(find.text('남원은 귤이 유명해요.'), findsOneWidget);
+    // 제목 옆 + 답 옆에 곳간이 얼굴
+    expect(find.byKey(const Key('gotgani-face')), findsNWidgets(2));
     expect(find.text('노지 감귤 자세히 보기'), findsOneWidget);
     // 답이 오면 상태는 바로 바뀜(종류마다 첫 번째)
     expect(scopeOf(tester).guide.specialty?.id, 'tangerine');
@@ -117,7 +122,7 @@ void main() {
     await openChat(tester);
     await tester.tap(find.text('오메기떡으로 어떤 걸 만들 수 있어?'));
     await tester.pumpAndSettle();
-    expect(find.text('안내자가 아직 준비 중이에요. 잠시 뒤에 다시 와 주세요.'), findsOneWidget);
+    expect(find.text('곳간이가 아직 준비 중이에요. 잠시 뒤에 다시 와 주세요.'), findsOneWidget);
     expect(find.text('다시 시도'), findsNothing);
 
     await tester.enterText(find.byType(TextField), '다시');

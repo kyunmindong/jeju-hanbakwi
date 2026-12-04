@@ -98,7 +98,7 @@ void main() {
     for (final lang in [Lang.en, Lang.ja, Lang.zh]) {
       final left = {for (final p in all) authorName(p.author, lang)}.where((a) => RegExp('[가-힣]').hasMatch(a)).toList()
         ..sort();
-      expect(left, ['공석배', '세미짱', '신동혁'], reason: lang.code);
+      expect(left, ['공석배', '대경라이프', '세미짱', '신동혁'], reason: lang.code);
     }
   });
 

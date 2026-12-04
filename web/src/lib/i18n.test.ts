@@ -61,7 +61,7 @@ describe("언어별 표기", () => {
     const all = [...HERO_PHOTOS, ...Object.values(SPECIALTY_PHOTOS), ...Object.values(PRODUCT_PHOTOS)];
     for (const lang of ["en", "ja", "zh"] as const) {
       const left = new Set(all.map((p) => authorName(p.author, lang)).filter((a) => /[가-힣]/.test(a)));
-      expect([...left].sort(), lang).toEqual(["공석배", "세미짱", "신동혁"]);
+      expect([...left].sort(), lang).toEqual(["공석배", "대경라이프", "세미짱", "신동혁"]);
     }
   });
 
@@ -147,5 +147,27 @@ describe("내용 번역 파일", () => {
     expect(MESSAGES.ko.detail.productsTitle("오메기떡", 2)).toBe("오메기떡을 활용한 특산품 2가지");
     expect(MESSAGES.ko.detail.productsTitle("우뭇가사리", 2)).toBe("우뭇가사리를 활용한 특산품 2가지");
     expect(MESSAGES.en.detail.productsTitle("Buckwheat", 1)).toBe("1 product made with Buckwheat");
+  });
+});
+
+describe("챗봇 캐릭터 곳간이", () => {
+  const NAME = { ko: "곳간이", en: "Gotgani", ja: "コッカニ", zh: "Gotgani" } as const;
+
+  it("4개 언어 모두 버튼 · 제목 · 대화 속 이름이 곳간이이고, 예전 '안내자' 말은 남지 않았다", () => {
+    for (const { code: l } of LANGS) {
+      const c = MESSAGES[l].chat;
+      expect(c.open, l).toContain(NAME[l]);
+      expect(c.title, l).toBe(NAME[l]);
+      expect(c.guide, l).toBe(NAME[l]);
+      expect(c.intro, l).toContain(NAME[l]);
+      expect(c.errors.notReady, l).toContain(NAME[l]);
+      expect(c.open, l).not.toMatch(/안내자|guide|ガイド|向导/);
+    }
+  });
+
+  it("곳간이 그림 파일이 있다", async () => {
+    const { existsSync } = await import("node:fs");
+    const path = await import("node:path");
+    expect(existsSync(path.join(process.cwd(), "public", "gotgani.png"))).toBe(true);
   });
 });

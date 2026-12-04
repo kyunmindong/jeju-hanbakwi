@@ -64,13 +64,13 @@ class HomeShell extends StatelessWidget {
                 index: shell.tab,
                 children: const [MapScreen(), SeasonScreen(), AllSpecialtiesScreen(), PlacesScreen(), QuizScreen()],
               ),
-          // 학습 안내자(챗봇) 열기. 데이터를 받은 뒤에만 보여 줍니다(안내자가 지도 · 특산물 데이터를 함께 씀).
+          // 학습 안내자(챗봇) 곳간이 열기. 데이터를 받은 뒤에만 보여 줍니다(안내자가 지도 · 특산물 데이터를 함께 씀).
           floatingActionButton: hasData
               ? FloatingActionButton.extended(
                   onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ChatScreen())),
                   backgroundColor: AppColors.ink,
                   foregroundColor: AppColors.sand,
-                  icon: const Icon(Icons.chat_bubble_outline),
+                  icon: const GotganiFace(size: 32),
                   label: Text(t.chat.open),
                 )
               : null,

@@ -71,6 +71,7 @@ flutter:
   # 퀴즈 탭 문제은행(웹의 web/src/lib/content/quiz-bank.json 과 같은 파일 — 한쪽을 고치면 함께 고쳐 주세요).
   assets:
     - assets/quiz-bank.json
+    - assets/gotgani.png
 
   # To add assets to your application, add an assets section, like this:
   # assets:
