@@ -56,6 +56,12 @@ Place? findPlace(List<Place> places, String? id) {
   return null;
 }
 
+/// 상세 ② "왜 거기서": 이 특산물을 이름으로 말하는 환경 글(linked)과 지역의 나머지 글(others). (웹 environmentFor 와 같음)
+({List<RegionEnvironment> linked, List<RegionEnvironment> others}) environmentFor(Region region, String specialtyId) {
+  final linked = region.environment.where((e) => e.specialties.contains(specialtyId)).toList();
+  return (linked: linked, others: region.environment.where((e) => !linked.contains(e)).toList());
+}
+
 /// 이 특산물을 만날 수 있는 곳들
 List<Place> placesFor(List<Place> places, String specialtyId) =>
     places.where((p) => p.specialtyIds.contains(specialtyId)).toList();

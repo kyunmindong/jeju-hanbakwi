@@ -10,6 +10,7 @@ import {
   inSeason,
   isInSeason,
   placesFor,
+  environmentFor,
   placeInRegion,
   placesForRegion,
   placesOfKind,
@@ -207,5 +208,21 @@ describe("배우는 단계를 채울 데이터", () => {
         expect(s.products.length, s.id).toBeGreaterThan(0);
       }
     }
+  });
+});
+
+describe("상세 ② 왜 거기서", () => {
+  it("이 특산물을 직접 말하는 환경 글을 먼저, 나머지는 따로(겹치지 않고 합치면 전부)", () => {
+    const gujwa = findRegion(REGIONS, "gujwa")!;
+    const { linked, others } = environmentFor(gujwa, "carrot");
+    expect(linked.map((e) => e.factor)).toEqual(["흙"]);
+    expect(linked.length + others.length).toBe(gujwa.environment.length);
+    expect(others.some((e) => linked.includes(e))).toBe(false);
+  });
+  it("이어진 글이 없으면 linked 는 비고 others 가 전부", () => {
+    const city = findRegion(REGIONS, "jeju-city")!;
+    const { linked, others } = environmentFor(city, "black-pork");
+    expect(linked).toEqual([]);
+    expect(others).toHaveLength(city.environment.length);
   });
 });

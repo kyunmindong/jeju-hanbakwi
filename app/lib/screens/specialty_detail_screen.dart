@@ -96,6 +96,7 @@ class _DetailBody extends StatelessWidget {
     final s = specialty;
     // 단계 제목은 특산물 종류에 맞춰 고릅니다(예: 수산물은 "어디서 잡힐까", 음식은 "어떻게 이 지역 음식이 되었을까").
     final steps = learn.detailSteps[stepGroupOf(s.category, s.id)]!;
+    final env = environmentFor(region, s.id);
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
       children: [
@@ -128,11 +129,24 @@ class _DetailBody extends StatelessWidget {
         const SizedBox(height: 6),
         SeasonBar(months: s.seasonMonths, month: month, lang: lang),
 
-        // ② 왜 거기서 날까: 지역 전체의 자연환경이라는 안내를 함께 둡니다(이 특산물만의 까닭이라 단정하지 않음).
+        // ② 왜 거기서 날까: 이 특산물을 직접 말하는 환경 글을 먼저, 지역의 나머지 글은 접어 둠(지역 설명을 그대로 되풀이하지 않게)
         _Step(n: 2, title: steps[1]),
         if (region.environment.isEmpty)
           _Pending(learn.pending)
-        else ...[
+        else if (env.linked.isNotEmpty) ...[
+          EnvironmentList(items: env.linked, t: t),
+          if (env.others.isNotEmpty)
+            Theme(
+              data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+              child: ExpansionTile(
+                key: const Key('why-more'),
+                tilePadding: EdgeInsets.zero,
+                childrenPadding: const EdgeInsets.only(bottom: 8),
+                title: Text(learn.whyMore(region.name), style: const TextStyle(fontSize: 13, color: AppColors.muted)),
+                children: [Opacity(opacity: 0.8, child: EnvironmentList(items: env.others, t: t))],
+              ),
+            ),
+        ] else ...[
           EnvironmentList(items: region.environment, t: t),
           NoteText(learn.whyNote(region.name)),
         ],

@@ -408,6 +408,7 @@ class LearnText {
     required this.more,
     required this.whereLabel,
     required this.whyNote,
+    required this.whyMore,
     required this.pending,
     required this.nutrientsMore,
     required this.quizLink,
@@ -418,7 +419,8 @@ class LearnText {
   final List<(String, String)> steps; // 네 단계 [제목, 설명]: 어디서 → 왜 거기서 → 어떻게 써 왔나 → 오늘은 무엇이 되나
   final String mapLead; // 지도는 "찾아보는 학습 도구"라는 설명
   final String more, whereLabel;
-  final String Function(String region) whyNote; // 자연환경은 지역 전체의 것이라는 안내
+  final String Function(String region) whyNote; // 이 특산물과 바로 이어진 글이 없을 때: 지역 공통 바탕이라는 안내
+  final String Function(String region) whyMore; // 바로 이어진 글 뒤에 접어 둔 "이 지역의 다른 자연환경" 제목
   final String pending, nutrientsMore, quizLink;
 
   /// 상세 다섯 단계 중 ①~④ 제목. 원재료(기르는 것 · 잡는 것 · 가축)와 음식마다 자연스러운 물음이 달라요(웹의 detail.steps).
@@ -735,7 +737,8 @@ final _ko = Messages(
     mapLead: '지도는 어느 지역에서 무엇이 나는지 찾아보는 학습 도구예요. 지역을 누르면 그곳의 자연과 특산물이, 특산물을 누르면 쓰임과 특산품이 이어서 나와요.',
     more: '더 알아보기',
     whereLabel: '나는 곳',
-    whyNote: (r) => '$r 지역 전체의 자연환경이에요. 이 특산물 하나만의 까닭이라고 단정하지는 않아요.',
+    whyNote: (r) => '$r의 땅과 바다 이야기예요. 이 지역 먹을거리가 자라는 공통 바탕이에요.',
+    whyMore: (r) => '$r의 다른 자연환경 보기',
     pending: '정보 준비 중이에요.',
     nutrientsMore: '참고: 들어 있는 성분 보기',
     quizLink: '퀴즈로 확인하기',
@@ -979,7 +982,8 @@ final _en = Messages(
     mapLead: 'The map is a learning tool for finding what comes from where. Tap a region to see its nature and specialties, then tap a specialty to see how it is used and what it becomes.',
     more: 'Learn more',
     whereLabel: 'Grown in',
-    whyNote: (r) => 'This is the natural setting of $r as a whole, not a claim about this specialty alone.',
+    whyNote: (r) => 'The land and sea of $r — the shared backdrop for food from this area.',
+    whyMore: (r) => 'More about the natural setting of $r',
     pending: 'Information coming soon.',
     nutrientsMore: 'For reference: what it contains',
     quizLink: 'Check yourself with a quiz',
@@ -1223,7 +1227,8 @@ final _ja = Messages(
     mapLead: '地図は、どの地域で何が採れるかを探す学習ツールです。地域を押すとその自然と特産品が、特産品を押すと使い方と加工特産品が続いて表示されます。',
     more: 'もっと知る',
     whereLabel: '産地',
-    whyNote: (r) => '$r全体の自然環境です。この特産品だけの理由だと言い切るものではありません。',
+    whyNote: (r) => '$rの大地と海の話です。この地域の食べ物に共通する土台です。',
+    whyMore: (r) => '$rのほかの自然環境を見る',
     pending: '情報は準備中です。',
     nutrientsMore: '参考：含まれる成分を見る',
     quizLink: 'クイズで確かめる',
@@ -1467,7 +1472,8 @@ final _zh = Messages(
     mapLead: '地图是查找各地出产什么的学习工具。点击地区可看到当地的自然与特产，再点击特产可了解它的用法和加工特产。',
     more: '了解更多',
     whereLabel: '产地',
-    whyNote: (r) => '这是$r整体的自然环境，并不断定只是这种特产的原因。',
+    whyNote: (r) => '这是$r的土地与海洋——这一带食物共同的基础。',
+    whyMore: (r) => '查看$r的其他自然环境',
     pending: '信息准备中。',
     nutrientsMore: '参考：查看所含成分',
     quizLink: '用测验检验一下',

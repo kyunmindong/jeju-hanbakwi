@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jeju_hanbakwi/guide.dart';
 import 'package:jeju_hanbakwi/i18n.dart';
+import 'package:jeju_hanbakwi/models/gotgan.dart';
 
 import 'support.dart';
 
@@ -67,5 +68,24 @@ void main() {
   test('specialtyName: 모르는 id 는 그대로', () {
     expect(specialtyName(regions, 'omegi'), '오메기떡');
     expect(specialtyName(regions, 'nope'), 'nope');
+  });
+
+  test('environmentFor: 이 특산물을 직접 말하는 환경 글을 먼저, 나머지는 따로 (웹과 같음)', () {
+    const region = Region(
+      id: 'r',
+      name: 'r',
+      city: 'c',
+      summary: '',
+      angles: null,
+      environment: [
+        RegionEnvironment(factor: '흙', text: 'a', specialties: ['carrot']),
+        RegionEnvironment(factor: '바람', text: 'b'),
+      ],
+      specialties: [],
+    );
+    final env = environmentFor(region, 'carrot');
+    expect(env.linked.map((e) => e.text), ['a']);
+    expect(env.others.map((e) => e.text), ['b']);
+    expect(environmentFor(region, 'none').linked, isEmpty);
   });
 }
