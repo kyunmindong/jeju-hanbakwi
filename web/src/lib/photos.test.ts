@@ -39,6 +39,10 @@ describe("특산품 사진", () => {
     for (const [id, photo] of Object.entries(PRODUCT_PHOTOS)) checkPhoto(id, photo, "products");
   });
 
+  it("특산품 40가지 모두 사진이 있다(분류 그림으로 빠지는 것이 없음)", () => {
+    for (const id of productIds) expect(PRODUCT_PHOTOS[id], id).toBeDefined();
+  });
+
   it("비영리(NC)·변경금지(ND) 라이선스는 하나도 없다", () => {
     for (const photo of [...Object.values(SPECIALTY_PHOTOS), ...Object.values(PRODUCT_PHOTOS)]) {
       expect(photo.license).not.toMatch(/NC|ND/);
