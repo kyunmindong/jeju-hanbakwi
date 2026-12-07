@@ -542,9 +542,21 @@
 - 만날 곳: 이름 · 종류 · 동네(area) · 소개 · 지역 id
 - 특산물: 이름 · 분류 · 지역 id · 소개
 
+### 쪽 나눔 `limit` · `cursor` (커서 방식)
+
+목록은 한 번에 `limit` 줄(1~50, 기본 20)씩 줍니다. 응답의 `next_cursor` 가 `null` 이 아니면 그 값을 `?cursor=` 로 넘겨 다음 쪽을 받습니다. 검색어 `q` 와 함께 쓸 수 있습니다.
+
+```json
+{ "items": [ ... ], "next_cursor": "WzEsImJyYWNrZW4tZmVzdGl2YWwiXQ" }
+```
+
+- 차례는 `sort_order` → `id` 로 늘 같습니다. 커서는 "마지막으로 받은 줄의 (sort_order, id)"를 담은 글자이고, 다음 쪽은 그 줄 **다음**부터 줍니다.
+  그래서 쪽을 넘기는 사이에 다른 관리자가 줄을 더하거나 지워도 같은 줄이 두 번 나오거나 건너뛰지 않습니다(쪽 번호 방식과 다른 점).
+- 커서 글자는 열어 보지 말고 그대로 돌려보내세요. 틀린 커서는 `400`, `limit` 이 1~50 밖이면 `400`.
+
 ### GET /admin/events · POST /admin/events · PUT /admin/events/{id} · DELETE /admin/events/{id}
 
-- `GET` → `{ "items": [Event + "updated_at", "updated_by"] }` (한국어, `sort_order` 차례)
+- `GET` → `{ "items": [Event + "updated_at", "updated_by"], "next_cursor": "…" | null }` (한국어, `sort_order` 차례, 쪽 나눔은 위 `limit` · `cursor`)
 - `POST` 몸통: Event 모양(`id` 포함), `201` 로 만든 줄. `PUT` 몸통: Event 모양(`id` 빼고), `200` 로 고친 줄. `DELETE` → `204`.
 - 검사: `id` 영문 소문자 · 숫자 · `-` 3~40자 / `name` 1~60자 / `months` 1~12 중 하나 이상 / `region_id` · `place_id` · `specialty_ids` 는 있는 것만(`place_id` 는 비울 수 있음) / 날짜 `YYYY-MM-DD`, `last_end` 는 `last_start` 이후 / 주소 칸은 `http(s)://` 또는 `""` / `checked_on` 필수.
 

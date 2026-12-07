@@ -5,7 +5,7 @@ import { useState, type FormEvent } from "react";
 import { adminUpdate } from "@/lib/api";
 import { specialtyBody, specialtyToForm, toggle, type SpecialtyForm } from "@/lib/adminForm";
 import { loadToken } from "@/lib/member";
-import { AdminRowItem, adminError, adminUi, Field, MonthPicker, Notice, SearchBox, useAdminList } from "./AdminParts";
+import { AdminRowItem, adminError, adminUi, Field, MonthPicker, Notice, MoreButton, SearchBox, useAdminList } from "./AdminParts";
 
 export function AdminSpecialties({ onChanged }: { onChanged: () => void }) {
   const list = useAdminList("specialties");
@@ -44,7 +44,7 @@ export function AdminSpecialties({ onChanged }: { onChanged: () => void }) {
     <div className="grid gap-8 lg:grid-cols-2">
       <section className="space-y-4" aria-labelledby="admin-specialties-list">
         <h2 id="admin-specialties-list" className="font-serif text-2xl">
-          특산물 {list.rows ? `${list.rows.length}가지` : ""}
+          특산물 {list.rows ? `${list.rows.length}가지${list.next ? "+" : ""}` : ""}
         </h2>
         <p className="text-sm text-muted">특산물은 사진 · 퀴즈 · 지도와 이어져 있어 소개 · 역사 · 제철 달만 고칠 수 있어요.</p>
         <SearchBox value={list.q} onChange={list.setQ} label="특산물 검색 (이름 · 분류 · 소개 · 역사)" />
@@ -66,6 +66,7 @@ export function AdminSpecialties({ onChanged }: { onChanged: () => void }) {
             />
           ))}
         </ul>
+        <MoreButton list={list} />
       </section>
 
       {form && (

@@ -7,6 +7,9 @@
 DB 는 repo 의 함수로만 만집니다(가짜 DB 로 테스트할 수 있게).
 """
 
+import base64
+import binascii
+import json
 import re
 from datetime import date, datetime, timezone
 
@@ -48,6 +51,46 @@ def matches(row: dict, q: str | None, fields: tuple[str, ...]) -> bool:
         return True
     text = " ".join(str(row.get(f) or "") for f in fields).lower()
     return all(w in text for w in words)
+
+
+# ── 쪽 나눔 (커서 방식, docs/api.md "쪽 나눔") ──
+
+PAGE_SIZE = 20
+MAX_PAGE = 50
+
+
+def _key(row: dict) -> tuple[int, str]:
+    """목록 차례이자 커서가 가리키는 자리: (sort_order, id). id 가 겹치지 않아 차례가 늘 하나로 정해집니다."""
+    return (int(row.get("sort_order") or 0), str(row["id"]))
+
+
+def encode_cursor(row: dict) -> str:
+    raw = json.dumps(list(_key(row)), ensure_ascii=False, separators=(",", ":")).encode()
+    return base64.urlsafe_b64encode(raw).decode().rstrip("=")
+
+
+def decode_cursor(cursor: str) -> tuple[int, str]:
+    try:
+        raw = base64.urlsafe_b64decode(cursor + "=" * (-len(cursor) % 4))
+        order, row_id = json.loads(raw)
+        if isinstance(order, bool) or not isinstance(order, int) or not isinstance(row_id, str):
+            raise ValueError
+        return (order, row_id)
+    except (ValueError, TypeError, binascii.Error, UnicodeDecodeError):
+        raise BadInput("다음 쪽 표시(cursor)가 올바르지 않아요. 목록을 처음부터 다시 받아 주세요.")
+
+
+def paginate(rows: list[dict], cursor: str | None, limit: int | None) -> tuple[list[dict], str | None]:
+    """(sort_order, id) 차례로 세워 cursor 다음부터 limit 줄. 더 있으면 마지막 줄의 커서를 함께 돌려줍니다."""
+    size = PAGE_SIZE if limit is None else limit
+    if isinstance(size, bool) or not isinstance(size, int) or not 1 <= size <= MAX_PAGE:
+        raise BadInput(f"한 번에 받을 줄 수(limit)는 1~{MAX_PAGE} 사이로 적어 주세요.")
+    ordered = sorted(rows, key=_key)
+    if cursor:
+        after = decode_cursor(cursor)
+        ordered = [r for r in ordered if _key(r) > after]
+    page = ordered[:size]
+    return page, (encode_cursor(page[-1]) if len(ordered) > size else None)
 
 
 # ── 칸 검사 도우미 ──
@@ -150,8 +193,9 @@ def _admin_event(row: dict) -> dict:
     return {**event, **_edited(row)}
 
 
-def list_events(repo, q: str | None = None) -> list[dict]:
-    return [_admin_event(r) for r in repo.list_events() if matches(r, q, EVENT_SEARCH)]
+def list_events(repo, q: str | None = None, cursor: str | None = None, limit: int | None = None) -> dict:
+    rows, next_cursor = paginate([r for r in repo.list_events() if matches(r, q, EVENT_SEARCH)], cursor, limit)
+    return {"items": [_admin_event(r) for r in rows], "next_cursor": next_cursor}
 
 
 def clean_event(repo, body: dict) -> dict:
@@ -230,8 +274,9 @@ def _admin_place(row: dict) -> dict:
     return {**place, **_edited(row)}
 
 
-def list_places(repo, q: str | None = None) -> list[dict]:
-    return [_admin_place(r) for r in repo.list_places() if matches(r, q, PLACE_SEARCH)]
+def list_places(repo, q: str | None = None, cursor: str | None = None, limit: int | None = None) -> dict:
+    rows, next_cursor = paginate([r for r in repo.list_places() if matches(r, q, PLACE_SEARCH)], cursor, limit)
+    return {"items": [_admin_place(r) for r in rows], "next_cursor": next_cursor}
 
 
 def clean_place(repo, body: dict) -> dict:
@@ -314,8 +359,9 @@ def _admin_specialty(row: dict) -> dict:
     return {**{k: row.get(k) for k in SPECIALTY_FIELDS}, **_edited(row)}
 
 
-def list_specialties(repo, q: str | None = None) -> list[dict]:
-    return [_admin_specialty(r) for r in repo.list_specialties() if matches(r, q, SPECIALTY_SEARCH)]
+def list_specialties(repo, q: str | None = None, cursor: str | None = None, limit: int | None = None) -> dict:
+    rows, next_cursor = paginate([r for r in repo.list_specialties() if matches(r, q, SPECIALTY_SEARCH)], cursor, limit)
+    return {"items": [_admin_specialty(r) for r in rows], "next_cursor": next_cursor}
 
 
 def update_specialty(repo, specialty_id: str, body: dict, admin: dict) -> dict:

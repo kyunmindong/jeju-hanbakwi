@@ -5,7 +5,7 @@ import { useState, type FormEvent } from "react";
 import { adminCreate, adminDelete, adminUpdate, type AdminRow } from "@/lib/api";
 import { emptyPlace, PLACE_KINDS, PLACE_MODES, placeBody, placeToForm, toggle, type PlaceForm } from "@/lib/adminForm";
 import { loadToken } from "@/lib/member";
-import { AdminRowItem, adminError, adminUi, Field, Notice, SearchBox, useAdminList } from "./AdminParts";
+import { AdminRowItem, adminError, adminUi, Field, Notice, MoreButton, SearchBox, useAdminList } from "./AdminParts";
 import type { AdminOptions } from "./AdminPage";
 
 type Editing = { mode: "new" | "edit"; form: PlaceForm } | null;
@@ -66,7 +66,7 @@ export function AdminPlaces({ options, onChanged }: { options: AdminOptions; onC
       <section className="space-y-4" aria-labelledby="admin-places-list">
         <div className="flex items-center justify-between gap-3">
           <h2 id="admin-places-list" className="font-serif text-2xl">
-            만날 곳 {list.rows ? `${list.rows.length}곳` : ""}
+            만날 곳 {list.rows ? `${list.rows.length}곳${list.next ? "+" : ""}` : ""}
           </h2>
           <button type="button" className={adminUi.primary} onClick={() => open({ mode: "new", form: emptyPlace() })}>
             새 장소 추가
@@ -96,6 +96,7 @@ export function AdminPlaces({ options, onChanged }: { options: AdminOptions; onC
             />
           ))}
         </ul>
+        <MoreButton list={list} />
       </section>
 
       {f && editing && (

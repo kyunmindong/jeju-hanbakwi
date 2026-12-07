@@ -283,3 +283,73 @@ def test_update_specialty_checks_fields(client, admin_h, body, message):
     res = client.put("/admin/specialties/omegi", json=body, headers=admin_h)
     assert res.status_code == 400 and message in res.json()["detail"]
     assert client.put("/admin/specialties/unicorn", json=body, headers=admin_h).status_code == 404
+
+
+# ── 쪽 나눔 (커서 방식) ──
+
+
+def _many_events(client, admin_h, n: int) -> None:
+    for i in range(n):
+        body = {**NEW_EVENT, "id": f"page-test-{i:02d}", "name": f"쪽 시험 {i}"}
+        assert client.post("/admin/events", json=body, headers=admin_h).status_code == 201
+
+
+def test_events_cursor_pages_cover_everything_once(client, admin_h):
+    _many_events(client, admin_h, 5)  # 원래 2개 + 5개 = 7개
+    seen, cursor, pages = [], None, 0
+    while True:
+        params = {"limit": 3, **({"cursor": cursor} if cursor else {})}
+        body = client.get("/admin/events", params=params, headers=admin_h).json()
+        seen += [e["id"] for e in body["items"]]
+        pages += 1
+        cursor = body["next_cursor"]
+        if cursor is None:
+            break
+    assert pages == 3  # 3 + 3 + 1
+    assert len(seen) == 7 and len(set(seen)) == 7
+    assert seen[:2] == ["bracken-festival", "market-day"]  # sort_order 차례
+
+
+def test_cursor_is_stable_when_rows_are_deleted(client, admin_h):
+    _many_events(client, admin_h, 4)  # 6개
+    first = client.get("/admin/events", params={"limit": 2}, headers=admin_h).json()
+    # 다음 쪽을 받기 전에 이미 본 줄을 지워도, 다음 쪽은 건너뛰지 않고 이어집니다(쪽 번호 방식은 한 줄을 건너뜀)
+    assert client.delete("/admin/events/bracken-festival", headers=admin_h).status_code == 204
+    second = client.get("/admin/events", params={"limit": 2, "cursor": first["next_cursor"]}, headers=admin_h).json()
+    assert [e["id"] for e in first["items"]] == ["bracken-festival", "market-day"]
+    assert [e["id"] for e in second["items"]] == ["page-test-00", "page-test-01"]  # 쪽 번호 방식이면 page-test-00 을 건너뜀
+
+
+def test_cursor_works_with_search(client, admin_h):
+    _many_events(client, admin_h, 3)
+    page1 = client.get("/admin/events", params={"q": "쪽 시험", "limit": 2}, headers=admin_h).json()
+    assert [e["id"] for e in page1["items"]] == ["page-test-00", "page-test-01"]
+    page2 = client.get("/admin/events", params={"q": "쪽 시험", "limit": 2, "cursor": page1["next_cursor"]}, headers=admin_h).json()
+    assert [e["id"] for e in page2["items"]] == ["page-test-02"] and page2["next_cursor"] is None
+
+
+def test_last_page_has_no_cursor(client, admin_h):
+    body = client.get("/admin/events", params={"limit": 2}, headers=admin_h).json()
+    assert len(body["items"]) == 2 and body["next_cursor"] is None  # 딱 맞게 끝나면 빈 쪽을 더 부르지 않게
+
+
+@pytest.mark.parametrize("kind", ["places", "specialties"])
+def test_places_and_specialties_page_too(client, admin_h, kind):
+    body = client.get(f"/admin/{kind}", params={"limit": 1}, headers=admin_h).json()
+    assert len(body["items"]) == 1 and body["next_cursor"]
+    rest = client.get(f"/admin/{kind}", params={"limit": 50, "cursor": body["next_cursor"]}, headers=admin_h).json()
+    assert body["items"][0]["id"] not in [r["id"] for r in rest["items"]]
+
+
+@pytest.mark.parametrize(
+    "params, message",
+    [
+        ({"cursor": "엉터리"}, "cursor"),
+        ({"cursor": "WyJ4IiwxXQ"}, "cursor"),  # ["x",1]: 모양이 틀림
+        ({"limit": 0}, "limit"),
+        ({"limit": 51}, "limit"),
+    ],
+)
+def test_bad_cursor_or_limit_is_400(client, admin_h, params, message):
+    res = client.get("/admin/events", params=params, headers=admin_h)
+    assert res.status_code == 400 and message in res.json()["detail"]

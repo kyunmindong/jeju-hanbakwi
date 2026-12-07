@@ -26,10 +26,13 @@ export function adminError(err: unknown): string {
   return "서버에 닿지 못했어요. 잠시 뒤에 다시 해 주세요.";
 }
 
-/** 검색어로 관리 목록을 서버에서 받습니다(입력을 멈추고 0.3초 뒤). reload() 로 다시 받습니다. */
+/** 검색어로 관리 목록의 첫 쪽을 서버에서 받습니다(입력을 멈추고 0.3초 뒤). reload() 는 첫 쪽부터 다시.
+ *  more() 는 서버가 준 커서(next)로 다음 쪽을 받아 뒤에 붙입니다(커서 방식 쪽 나눔). */
 export function useAdminList(kind: AdminKind) {
   const [q, setQ] = useState("");
   const [rows, setRows] = useState<AdminRow[] | null>(null);
+  const [next, setNext] = useState<string | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState("");
   const [version, setVersion] = useState(0);
 
@@ -37,9 +40,10 @@ export function useAdminList(kind: AdminKind) {
     let alive = true;
     const timer = setTimeout(() => {
       adminList(kind, loadToken() ?? "", q)
-        .then((items) => {
+        .then((page) => {
           if (!alive) return;
-          setRows(items);
+          setRows(page.items);
+          setNext(page.nextCursor);
           setError("");
         })
         .catch((err) => alive && setError(adminError(err)));
@@ -50,7 +54,33 @@ export function useAdminList(kind: AdminKind) {
     };
   }, [kind, q, version]);
 
-  return { q, setQ, rows, error, reload: () => setVersion((v) => v + 1) };
+  async function more() {
+    if (!next || loadingMore) return;
+    setLoadingMore(true);
+    try {
+      const page = await adminList(kind, loadToken() ?? "", q, next);
+      // 같은 id 가 두 번 들어오지 않게(커서 방식이라 생기지 않지만 한 번 더 막음)
+      setRows((old) => [...(old ?? []), ...page.items.filter((r) => !(old ?? []).some((o) => o.id === r.id))]);
+      setNext(page.nextCursor);
+      setError("");
+    } catch (err) {
+      setError(adminError(err));
+    } finally {
+      setLoadingMore(false);
+    }
+  }
+
+  return { q, setQ, rows, next, loadingMore, more, error, reload: () => setVersion((v) => v + 1) };
+}
+
+/** 다음 쪽이 있을 때만 보이는 '더 보기' */
+export function MoreButton({ list }: { list: { next: string | null; loadingMore: boolean; more: () => void } }) {
+  if (!list.next) return null;
+  return (
+    <button type="button" className={`${adminUi.secondary} w-full`} onClick={() => list.more()} disabled={list.loadingMore}>
+      {list.loadingMore ? "불러오는 중…" : "더 보기"}
+    </button>
+  );
 }
 
 export function SearchBox({ value, onChange, label }: { value: string; onChange: (v: string) => void; label: string }) {

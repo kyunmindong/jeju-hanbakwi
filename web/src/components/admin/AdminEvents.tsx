@@ -5,7 +5,7 @@ import { useState, type FormEvent } from "react";
 import { adminCreate, adminDelete, adminUpdate, type AdminRow } from "@/lib/api";
 import { emptyEvent, eventBody, eventToForm, toggle, type EventForm } from "@/lib/adminForm";
 import { loadToken } from "@/lib/member";
-import { AdminRowItem, adminError, adminUi, Field, MonthPicker, Notice, SearchBox, useAdminList } from "./AdminParts";
+import { AdminRowItem, adminError, adminUi, Field, MonthPicker, Notice, MoreButton, SearchBox, useAdminList } from "./AdminParts";
 import type { AdminOptions } from "./AdminPage";
 
 type Editing = { mode: "new" | "edit"; form: EventForm } | null;
@@ -67,7 +67,7 @@ export function AdminEvents({ options, onChanged }: { options: AdminOptions; onC
       <section className="space-y-4" aria-labelledby="admin-events-list">
         <div className="flex items-center justify-between gap-3">
           <h2 id="admin-events-list" className="font-serif text-2xl">
-            축제 {list.rows ? `${list.rows.length}개` : ""}
+            축제 {list.rows ? `${list.rows.length}개${list.next ? "+" : ""}` : ""}
           </h2>
           <button type="button" className={adminUi.primary} onClick={() => open({ mode: "new", form: emptyEvent(new Date()) })}>
             새 축제 추가
@@ -97,6 +97,7 @@ export function AdminEvents({ options, onChanged }: { options: AdminOptions; onC
             />
           ))}
         </ul>
+        <MoreButton list={list} />
       </section>
 
       {f && editing && (

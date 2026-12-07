@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { editedLabel, emptyEvent, emptyPlace, eventBody, eventToForm, isoDay, placeBody, placeToForm, specialtyBody, specialtyToForm, toggle } from "./adminForm";
-import { toMemberInfo, type AdminRow } from "./api";
+import { adminList, toMemberInfo, type AdminRow } from "./api";
 
 const ROW: AdminRow = {
   id: "bangeo-festival",
@@ -131,5 +131,31 @@ describe("특산물 폼", () => {
     const row: AdminRow = { id: "omegi", name: "오메기떡", category: "전통 음식", story: "차조 떡", history: "", season_months: [1, 2], updated_at: null, updated_by: "" };
     const f = specialtyToForm(row);
     expect(specialtyBody({ ...f, story: "새 소개" })).toEqual({ story: "새 소개", history: "", season_months: [1, 2] });
+  });
+});
+
+describe("관리 목록 쪽 나눔 (커서)", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("검색어 · 커서 · limit 을 보내고 next_cursor 를 nextCursor 로 받습니다", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ items: [ROW], next_cursor: "abc" }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const page = await adminList("events", "tok", " 방어 ", "cur-1", 5);
+    expect(page).toEqual({ items: [ROW], nextCursor: "abc" });
+    const url = new URL(fetchMock.mock.calls[0][0] as string);
+    expect(url.pathname).toMatch(/\/admin\/events$/);
+    expect(url.searchParams.get("q")).toBe("방어");
+    expect(url.searchParams.get("cursor")).toBe("cur-1");
+    expect(url.searchParams.get("limit")).toBe("5");
+  });
+
+  it("첫 쪽은 커서 없이, 마지막 쪽이면 nextCursor 가 null", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ items: [], next_cursor: null }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    expect((await adminList("places", "tok")).nextCursor).toBeNull();
+    const url = new URL(fetchMock.mock.calls[0][0] as string);
+    expect(url.searchParams.has("cursor")).toBe(false);
+    expect(url.searchParams.has("q")).toBe(false);
+    expect(url.searchParams.get("limit")).toBe("20");
   });
 });

@@ -357,10 +357,16 @@ export type AdminKind = "events" | "places" | "specialties";
 /** 관리 목록의 한 줄. 서버 칸 이름(snake_case) 그대로 두고 폼이 lib/adminForm.ts 로 바꿉니다. */
 export type AdminRow = Record<string, unknown> & { id: string; name: string; updated_at: string | null; updated_by: string };
 
-export async function adminList(kind: AdminKind, token: string, q = ""): Promise<AdminRow[]> {
-  const query = q.trim() ? `?q=${encodeURIComponent(q.trim())}` : "";
-  const res = await memberCall(`/admin/${kind}${query}`, { token });
-  return ((await res.json()) as { items: AdminRow[] }).items;
+/** 관리 목록 한 쪽. nextCursor 가 있으면 그 값으로 다음 쪽을 받습니다(docs/api.md "쪽 나눔", 커서 방식). */
+export type AdminPage = { items: AdminRow[]; nextCursor: string | null };
+
+export async function adminList(kind: AdminKind, token: string, q = "", cursor: string | null = null, limit = 20): Promise<AdminPage> {
+  const params = new URLSearchParams({ limit: String(limit) });
+  if (q.trim()) params.set("q", q.trim());
+  if (cursor) params.set("cursor", cursor);
+  const res = await memberCall(`/admin/${kind}?${params}`, { token });
+  const data = (await res.json()) as { items: AdminRow[]; next_cursor?: string | null };
+  return { items: data.items, nextCursor: data.next_cursor ?? null };
 }
 
 export async function adminCreate(kind: Exclude<AdminKind, "specialties">, token: string, body: Record<string, unknown>): Promise<AdminRow> {

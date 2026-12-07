@@ -40,8 +40,8 @@ def _run(job):
 
 
 @router.get("/events", response_model=AdminEventList)
-def list_events(q: str | None = None, me=Depends(current_admin), repo=Depends(get_repo)):
-    return {"items": admin.list_events(repo, q)}
+def list_events(q: str | None = None, cursor: str | None = None, limit: int | None = None, me=Depends(current_admin), repo=Depends(get_repo)):
+    return _run(lambda: admin.list_events(repo, q, cursor, limit))
 
 
 @router.post("/events", response_model=AdminEvent, status_code=201)
@@ -64,8 +64,8 @@ def delete_event(event_id: str, me=Depends(current_admin), repo=Depends(get_repo
 
 
 @router.get("/places", response_model=AdminPlaceList)
-def list_places(q: str | None = None, me=Depends(current_admin), repo=Depends(get_repo)):
-    return {"items": admin.list_places(repo, q)}
+def list_places(q: str | None = None, cursor: str | None = None, limit: int | None = None, me=Depends(current_admin), repo=Depends(get_repo)):
+    return _run(lambda: admin.list_places(repo, q, cursor, limit))
 
 
 @router.post("/places", response_model=AdminPlace, status_code=201)
@@ -88,8 +88,8 @@ def delete_place(place_id: str, me=Depends(current_admin), repo=Depends(get_repo
 
 
 @router.get("/specialties", response_model=AdminSpecialtyList)
-def list_specialties(q: str | None = None, me=Depends(current_admin), repo=Depends(get_repo)):
-    return {"items": admin.list_specialties(repo, q)}
+def list_specialties(q: str | None = None, cursor: str | None = None, limit: int | None = None, me=Depends(current_admin), repo=Depends(get_repo)):
+    return _run(lambda: admin.list_specialties(repo, q, cursor, limit))
 
 
 @router.put("/specialties/{specialty_id}", response_model=AdminSpecialty)
