@@ -54,7 +54,7 @@ def test_signup_creates_member_and_logs_in(client, repo):
     res = signup(client)
     assert res.status_code == 201
     body = res.json()
-    assert body["member"] == {"login_id": "jeju_fan", "nickname": "감귤러버", "joined_at": "2026-12-04T10:00:00+00:00"}
+    assert body["member"] == {"login_id": "jeju_fan", "nickname": "감귤러버", "joined_at": "2026-12-04T10:00:00+00:00", "is_admin": False}
     assert len(body["token"]) >= 40
     saved = next(iter(repo.members.values()))
     # 비밀번호 원문과 토큰 원문은 DB 어디에도 없음

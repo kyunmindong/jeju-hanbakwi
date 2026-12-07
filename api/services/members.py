@@ -118,7 +118,13 @@ def _check_signup(body: dict) -> tuple[str, str, str]:
 
 
 def public(member: dict) -> dict:
-    return {"login_id": member["login_id"], "nickname": member["nickname"], "joined_at": member["joined_at"]}
+    return {
+        "login_id": member["login_id"],
+        "nickname": member["nickname"],
+        "joined_at": member["joined_at"],
+        # 009_admin.sql 전의 DB 에는 칸이 없어 False
+        "is_admin": bool(member.get("is_admin")),
+    }
 
 
 def _start_session(repo, member: dict) -> dict:

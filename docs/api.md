@@ -504,8 +504,10 @@
 ### GET /members/me
 
 ```json
-{ "login_id": "jeju_fan", "nickname": "감귤러버", "joined_at": "…", "privacy_version": "2026-12-04", "privacy_agreed_at": "…" }
+{ "login_id": "jeju_fan", "nickname": "감귤러버", "joined_at": "…", "is_admin": false, "privacy_version": "2026-12-04", "privacy_agreed_at": "…" }
 ```
+
+`is_admin`: 관리자이면 `true`(화면이 '관리' 메뉴를 보일지 정함). 가입 · 로그인 응답의 `member` 에도 같은 칸이 있습니다.
 
 토큰이 없거나 틀리거나 끝났으면 `401`.
 
@@ -520,3 +522,38 @@
 ```
 
 `204`. 비밀번호가 틀리면 `401`(지우지 않음). 지운 뒤에는 같은 아이디로 다시 가입할 수 있습니다.
+
+## 관리자 (축제 · 만날 곳 · 특산물 고치기)
+
+관리자로 정한 회원만 쓸 수 있는 주소입니다. 머리글 `Authorization: Bearer <회원 토큰>` 이 필요합니다.
+
+- 토큰이 없거나 틀리거나 끝났으면 `401`, 관리자가 아니면 `403`.
+- 관리자는 화면에서 만들 수 없습니다. Supabase SQL Editor 에서 `update members set is_admin = true where login_id = '…'` 로만 켭니다(`009_admin.sql`).
+- 무엇을 고칠 수 있나(주제에 맞춰): 해마다 날짜가 바뀌는 **축제**, 문을 열고 닫는 **만날 곳**은 추가 · 수정 · 삭제(CRUD). **특산물**은 사진 · 퀴즈 · 지도와 엮여 있어 소개 · 역사 · 제철 달 **수정만**.
+- 관리 주소는 **한국어 원문**만 주고받습니다. 한국어 글 칸을 바꾸면 그 칸의 영어 · 일본어 · 중국어 번역은 지워서, 다른 언어 화면에도 옛 번역 대신 새 한국어가 나오게 합니다(번역은 나중에 다시 넣음).
+- 고친 줄에는 `updated_at`(시각) · `updated_by`(관리자 아이디)를 남깁니다.
+- 칸이 틀리면 `400`(메시지는 화면에 그대로), 없는 id 는 `404`, 이미 있는 id 로 추가하면 `409`.
+
+### 검색 `q`
+
+목록 주소는 `?q=` 를 받습니다. 띄어쓰기로 나눈 낱말이 **모두** 들어 있는 줄만 줍니다(대소문자 무시).
+
+- 축제: 이름 · 장소(venue) · 소개 · 열리는 때 · 지역 id
+- 만날 곳: 이름 · 종류 · 동네(area) · 소개 · 지역 id
+- 특산물: 이름 · 분류 · 지역 id · 소개
+
+### GET /admin/events · POST /admin/events · PUT /admin/events/{id} · DELETE /admin/events/{id}
+
+- `GET` → `{ "items": [Event + "updated_at", "updated_by"] }` (한국어, `sort_order` 차례)
+- `POST` 몸통: Event 모양(`id` 포함), `201` 로 만든 줄. `PUT` 몸통: Event 모양(`id` 빼고), `200` 로 고친 줄. `DELETE` → `204`.
+- 검사: `id` 영문 소문자 · 숫자 · `-` 3~40자 / `name` 1~60자 / `months` 1~12 중 하나 이상 / `region_id` · `place_id` · `specialty_ids` 는 있는 것만(`place_id` 는 비울 수 있음) / 날짜 `YYYY-MM-DD`, `last_end` 는 `last_start` 이후 / 주소 칸은 `http(s)://` 또는 `""` / `checked_on` 필수.
+
+### GET /admin/places · POST /admin/places · PUT /admin/places/{id} · DELETE /admin/places/{id}
+
+- 몸통: Place 모양(`at` 대신 `map_angle` 정수 0~359, `map_distance` 0~1.2). 지울 때 그 장소를 쓰던 축제의 `place_id` 는 비웁니다.
+- 검사: `kind` 는 시장 · 식당 · 카페 · 체험·전시 / `specialty_ids` 하나 이상, 있는 것만 / `modes` 는 버스 · 도보 · 배 · 차 / `market_days` 는 오일장 날의 끝자리 0~9 / `map_url` 은 `http(s)://` 또는 `""`.
+
+### GET /admin/specialties · PUT /admin/specialties/{id}
+
+- 추가 · 삭제는 없습니다(사진 · 퀴즈 · 지도가 특산물 id 에 엮여 있음).
+- `PUT` 몸통은 고칠 칸만: `{ "story": "…", "history": "…", "season_months": [12, 1, 2] }`. `story` 1~300자, `history` 0~1000자, `season_months` 1~12 중 하나 이상.

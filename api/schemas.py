@@ -153,6 +153,23 @@ class EventList(BaseModel):
     items: list[Event]
 
 
+# ── 관리자 /admin (docs/api.md "관리자") ──
+
+
+class Edited(BaseModel):
+    """관리자가 고친 줄에 붙는 칸. 고친 적 없으면 None · ""."""
+    updated_at: str | None = None
+    updated_by: str = ""
+
+
+class AdminEvent(Event, Edited):
+    pass
+
+
+class AdminEventList(BaseModel):
+    items: list[AdminEvent]
+
+
 # ── 특산물 학습 안내자(챗봇) /guide/chat ──
 
 
@@ -258,6 +275,7 @@ class MemberPublic(BaseModel):
     login_id: str
     nickname: str
     joined_at: str
+    is_admin: bool = False                # 관리자이면 화면이 '관리' 메뉴를 보입니다(009_admin.sql)
 
 
 class MemberAuth(BaseModel):

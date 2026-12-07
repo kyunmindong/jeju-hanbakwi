@@ -117,6 +117,7 @@ EVENTS = [
 class FakeRepo:
     def __init__(self):
         self.spots = [dict(spot) for spot in SPOTS]
+        self.events = [dict(e) for e in EVENTS]  # 관리자 테스트가 고칠 수 있게 테스트마다 새로
         self.guide_usage: dict[tuple[str, str], int] = {}  # (기기 또는 '*', day) → 쓴 횟수
         self.members: dict[str, dict] = {}  # id → 회원 줄
         self.sessions: dict[str, tuple[str, str]] = {}  # 토큰 해시 → (회원 id, 끝나는 시각)
@@ -145,7 +146,29 @@ class FakeRepo:
         return [dict(p) for p in PLACES if not specialty_id or specialty_id in p["specialty_ids"]]
 
     def list_events(self, month=None):
-        return [dict(e) for e in EVENTS if not month or month in e["months"]]
+        return [dict(e) for e in self.events if not month or month in e["months"]]
+
+    # ---------- 관리자 (009_admin.sql) ----------
+    def get_event(self, event_id):
+        return next((dict(e) for e in self.events if e["id"] == event_id), None)
+
+    def insert_event(self, row):
+        if self.get_event(row["id"]):
+            return None
+        self.events.append(dict(row))
+        return dict(row)
+
+    def update_event(self, event_id, row):
+        for e in self.events:
+            if e["id"] == event_id:
+                e.update(row)
+                return dict(e)
+        return None
+
+    def delete_event(self, event_id):
+        before = len(self.events)
+        self.events = [e for e in self.events if e["id"] != event_id]
+        return len(self.events) < before
 
     # ---------- 학습 안내자 무료 이용 횟수 (007_guide_usage.sql 과 같은 규칙) ----------
     def guide_uses(self, device, day):

@@ -83,6 +83,26 @@ class SupabaseRepo:
             query = query.contains("months", [month])
         return query.order("sort_order").execute().data
 
+    # ---------- 관리자: 축제 고치기 (009_admin.sql) ----------
+    def get_event(self, event_id: str):
+        result = self.db.table("events").select("*").eq("id", event_id).limit(1).execute()
+        return result.data[0] if result.data else None
+
+    def insert_event(self, row: dict):
+        try:
+            return self.db.table("events").insert(row).execute().data[0]
+        except APIError as e:
+            if e.code == "23505":  # 이미 있는 id
+                return None
+            raise
+
+    def update_event(self, event_id: str, row: dict):
+        result = self.db.table("events").update(row).eq("id", event_id).execute()
+        return result.data[0] if result.data else None
+
+    def delete_event(self, event_id: str) -> bool:
+        return bool(self.db.table("events").delete().eq("id", event_id).execute().data)
+
     # ---------- 학습 안내자 무료 이용 횟수 (기기마다 · 사이트 전체) ----------
     def guide_uses(self, device: str, day: str) -> int:
         result = self.db.table("guide_usage").select("count").eq("device", device).eq("day", day).limit(1).execute()

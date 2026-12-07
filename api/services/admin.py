@@ -1,0 +1,216 @@
+"""관리자 모드: 축제 · 만날 곳 · 특산물을 고칩니다. (docs/api.md "관리자")
+
+- 관리자는 회원 표의 is_admin 이 켜진 회원뿐입니다(009_admin.sql). 화면에서 만들 수 없습니다.
+- 관리 주소는 한국어 원문만 다룹니다. 한국어 글 칸을 바꾸면 그 칸의 번역을 지워,
+  다른 언어 화면에 옛 번역 대신 새 한국어가 나오게 합니다(번역이 없으면 한국어를 보여 주는 규칙, services/gotgan.py).
+- 칸 검사 메시지는 화면에 그대로 보여 줄 한국어입니다.
+DB 는 repo 의 함수로만 만집니다(가짜 DB 로 테스트할 수 있게).
+"""
+
+import re
+from datetime import date, datetime, timezone
+
+from services import members
+from services.gotgan import to_event
+
+
+class NotAdmin(Exception):
+    """로그인은 했지만 관리자가 아님 (403)"""
+
+
+class BadInput(Exception):
+    """칸이 틀림 (400). 메시지는 화면에 그대로 보여 줍니다."""
+
+
+class NotFound(Exception):
+    """없는 id (404)"""
+
+
+class Taken(Exception):
+    """이미 있는 id 로 추가 (409)"""
+
+
+def require_admin(repo, token: str | None) -> dict:
+    """토큰의 회원이 관리자이면 그 회원. 로그인이 안 되면 members.WrongLogin, 관리자가 아니면 NotAdmin."""
+    member = members.current(repo, token)
+    if not member.get("is_admin"):
+        raise NotAdmin()
+    return member
+
+
+# ── 검색 ──
+
+
+def matches(row: dict, q: str | None, fields: tuple[str, ...]) -> bool:
+    """띄어쓰기로 나눈 낱말이 fields 글 어딘가에 모두 들어 있으면 True. q 가 비면 모두 True."""
+    words = (q or "").lower().split()
+    if not words:
+        return True
+    text = " ".join(str(row.get(f) or "") for f in fields).lower()
+    return all(w in text for w in words)
+
+
+# ── 칸 검사 도우미 ──
+
+ID = re.compile(r"[a-z0-9][a-z0-9-]{2,39}")
+DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
+
+
+def _text(body: dict, key: str, label: str, *, max_len: int, required: bool = False) -> str:
+    value = body.get(key, "")
+    if value is None:
+        value = ""
+    if not isinstance(value, str):
+        raise BadInput(f"{label}을(를) 글로 적어 주세요.")
+    value = value.strip()
+    if required and not value:
+        raise BadInput(f"{label}을(를) 적어 주세요.")
+    if len(value) > max_len:
+        raise BadInput(f"{label}은(는) {max_len}자까지 적을 수 있어요.")
+    return value
+
+
+def _months(body: dict, key: str, label: str) -> list[int]:
+    value = body.get(key)
+    if not isinstance(value, list) or not value or not all(isinstance(m, int) and not isinstance(m, bool) and 1 <= m <= 12 for m in value):
+        raise BadInput(f"{label}을(를) 1~12월 중 하나 이상 골라 주세요.")
+    return sorted(set(value))
+
+
+def _day(body: dict, key: str, label: str, *, required: bool = False) -> str | None:
+    value = body.get(key)
+    if value in (None, ""):
+        if required:
+            raise BadInput(f"{label}을(를) 적어 주세요.")
+        return None
+    if not isinstance(value, str) or not DAY.fullmatch(value):
+        raise BadInput(f"{label}은(는) 2026-12-07 처럼 적어 주세요.")
+    try:
+        date.fromisoformat(value)
+    except ValueError:
+        raise BadInput(f"{label}이(가) 없는 날짜예요.")
+    return value
+
+
+def _url(body: dict, key: str, label: str) -> str:
+    value = _text(body, key, label, max_len=500)
+    if value and not re.match(r"https?://\S+$", value):
+        raise BadInput(f"{label}은(는) http:// 또는 https:// 로 시작하는 주소로 적어 주세요.")
+    return value
+
+
+def _ids(body: dict, key: str, label: str, known: set[str], *, required: bool = False) -> list[str]:
+    value = body.get(key) or []
+    if not isinstance(value, list) or not all(isinstance(v, str) for v in value):
+        raise BadInput(f"{label}을(를) 목록에서 골라 주세요.")
+    if required and not value:
+        raise BadInput(f"{label}을(를) 하나 이상 골라 주세요.")
+    unknown = [v for v in value if v not in known]
+    if unknown:
+        raise BadInput(f"{label}에 없는 것이 있어요: {', '.join(unknown)}")
+    return list(dict.fromkeys(value))  # 같은 것은 한 번만, 차례는 그대로
+
+
+def _one_id(body: dict, key: str, label: str, known: set[str]) -> str | None:
+    value = body.get(key)
+    if value in (None, ""):
+        return None
+    if value not in known:
+        raise BadInput(f"{label}이(가) 목록에 없어요.")
+    return value
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def drop_changed_translations(old: dict, new: dict, fields: tuple[str, ...]) -> dict:
+    """한국어가 바뀐 글 칸의 번역을 지운 translations. 바뀌지 않은 칸의 번역은 그대로 둡니다."""
+    changed = [f for f in fields if old.get(f) != new.get(f)]
+    out = {}
+    for lang, tr in (old.get("translations") or {}).items():
+        kept = {k: v for k, v in (tr or {}).items() if k not in changed}
+        if kept:
+            out[lang] = kept
+    return out
+
+
+def _edited(row: dict) -> dict:
+    return {"updated_at": str(row["updated_at"]) if row.get("updated_at") else None, "updated_by": row.get("updated_by") or ""}
+
+
+# ── 축제 ──
+
+EVENT_SEARCH = ("name", "venue", "summary", "schedule", "region_id")
+EVENT_TEXT = ("name", "venue", "summary", "experience", "schedule")
+
+
+def _admin_event(row: dict) -> dict:
+    event = to_event({k: v for k, v in row.items() if k not in ("translations", "updated_at", "updated_by")})
+    return {**event, **_edited(row)}
+
+
+def list_events(repo, q: str | None = None) -> list[dict]:
+    return [_admin_event(r) for r in repo.list_events() if matches(r, q, EVENT_SEARCH)]
+
+
+def clean_event(repo, body: dict) -> dict:
+    """화면이 보낸 축제 칸을 검사해 DB 에 넣을 모양으로. id · sort_order · translations 는 넣지 않습니다."""
+    regions = {r["id"] for r in repo.list_regions()}
+    places = {p["id"] for p in repo.list_places()}
+    specialties = {s["id"] for s in repo.list_specialties()}
+    row = {
+        "name": _text(body, "name", "축제 이름", max_len=60, required=True),
+        "months": _months(body, "months", "열리는 달"),
+        "region_id": _one_id(body, "region_id", "지역", regions),
+        "place_id": _one_id(body, "place_id", "장소", places),
+        "venue": _text(body, "venue", "열리는 곳", max_len=100),
+        "summary": _text(body, "summary", "소개", max_len=300),
+        "specialty_ids": _ids(body, "specialty_ids", "주제 특산물", specialties),
+        "has_experience": bool(body.get("has_experience")),
+        "experience": _text(body, "experience", "체험 내용", max_len=300),
+        "schedule": _text(body, "schedule", "열리는 때", max_len=100),
+        "last_start": _day(body, "last_start", "시작한 날"),
+        "last_end": _day(body, "last_end", "끝난 날"),
+        "official_url": _url(body, "official_url", "공식 홈페이지"),
+        "source_url": _url(body, "source_url", "확인한 안내 쪽"),
+        "checked_on": _day(body, "checked_on", "확인한 날", required=True),
+    }
+    if row["region_id"] is None:
+        raise BadInput("지역을 골라 주세요.")
+    if row["last_start"] and row["last_end"] and row["last_end"] < row["last_start"]:
+        raise BadInput("끝난 날은 시작한 날과 같거나 뒤여야 해요.")
+    if row["last_end"] and not row["last_start"]:
+        raise BadInput("끝난 날을 적으려면 시작한 날도 적어 주세요.")
+    return row
+
+
+def create_event(repo, body: dict, admin: dict) -> dict:
+    event_id = str(body.get("id") or "").strip().lower()
+    if not ID.fullmatch(event_id):
+        raise BadInput("id 는 영문 소문자 · 숫자 · - 로 3~40자로 적어 주세요(예: bangeo-festival).")
+    row = clean_event(repo, body)
+    if repo.get_event(event_id):
+        raise Taken()
+    order = max((r.get("sort_order") or 0 for r in repo.list_events()), default=0) + 1
+    saved = repo.insert_event({**row, "id": event_id, "sort_order": order, "translations": {}, "updated_at": _now(), "updated_by": admin["login_id"]})
+    if saved is None:
+        raise Taken()
+    return _admin_event(saved)
+
+
+def update_event(repo, event_id: str, body: dict, admin: dict) -> dict:
+    old = repo.get_event(event_id)
+    if not old:
+        raise NotFound()
+    row = clean_event(repo, body)
+    row["translations"] = drop_changed_translations(old, row, EVENT_TEXT)
+    saved = repo.update_event(event_id, {**row, "updated_at": _now(), "updated_by": admin["login_id"]})
+    if saved is None:
+        raise NotFound()
+    return _admin_event(saved)
+
+
+def delete_event(repo, event_id: str) -> None:
+    if not repo.delete_event(event_id):
+        raise NotFound()
