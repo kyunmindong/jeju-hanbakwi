@@ -24,6 +24,14 @@ class FakeLLM:
         return self.answer
 
 
+@pytest.fixture(autouse=True)
+def fresh_assist_limiter(monkeypatch):
+    """테스트마다 AI 에게 시킨 횟수를 새로 셉니다."""
+    from routers import admin as admin_router
+
+    monkeypatch.setattr(admin_router, "assist_limiter", admin_router.RateLimiter(limit=20, window=300.0))
+
+
 @pytest.fixture
 def use_llm():
     def _use(llm):
@@ -162,3 +170,12 @@ def test_at_most_ten_changes(client, admin_h, use_llm):  # noqa: F811
     many = [change("delete", "places", "dongmun-market")] * 15
     use_llm(FakeLLM({"reply": "많이", "changes": many}))
     assert len(ask(client, admin_h).json()["changes"]) == 10
+
+
+def test_assist_is_rate_limited_per_admin(client, admin_h, use_llm, monkeypatch):  # noqa: F811
+    from routers import admin as admin_router
+
+    monkeypatch.setattr(admin_router, "assist_limiter", admin_router.RateLimiter(limit=2, window=300.0))
+    use_llm(FakeLLM())
+    codes = [ask(client, admin_h).status_code for _ in range(3)]
+    assert codes[-1] == 429 and 429 not in codes[:2]

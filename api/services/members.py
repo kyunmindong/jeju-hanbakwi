@@ -22,6 +22,7 @@ CONTENT = Path(__file__).parent.parent / "content"
 
 # 가입 · 로그인 시도: IP 마다 5분에 10번
 limiter = RateLimiter(limit=10, window=300.0)
+withdraw_limiter = RateLimiter(limit=5, window=300.0)  # 탈퇴: 회원마다 5분에 5번
 
 # scrypt 설정 (메모리 16MB 정도, 한 번에 0.1초 안팎)
 N, R, P = 2**14, 8, 1
@@ -204,6 +205,7 @@ def logout(repo, token: str | None) -> None:
 
 def withdraw(repo, token: str | None, password: str) -> None:
     member = current(repo, token)
+    withdraw_limiter.check(f"withdraw:{member['id']}")  # 훔친 토큰으로 비밀번호를 맞혀 보지 못하게
     if not check_password(password or "", member["password_hash"]):
         raise WrongLogin()
     erase(repo, member)

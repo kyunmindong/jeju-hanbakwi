@@ -12,6 +12,10 @@ from routers.members import NEED_LOGIN, _token
 from schemas import AssistResponse, AdminEvent, AdminEventList, AdminMemberList, AdminPlace, AdminPlaceList, AdminSpecialty, AdminSpecialtyList
 from services import admin, admin_ai, members
 from services.gemini import LLMError
+from services.guide import RateLimiter, TooManyRequests
+
+# AI 에게 시키기: 관리자마다 5분에 20번 (Gemini 사용량 보호)
+assist_limiter = RateLimiter(limit=20, window=300.0)
 
 router = APIRouter(prefix="/admin", tags=["관리자"])
 
@@ -124,6 +128,10 @@ def delete_member(member_id: str, me=Depends(current_admin), repo=Depends(get_re
 def assist(body: dict = Body(...), me=Depends(current_admin), repo=Depends(get_repo), llm=Depends(get_llm)):
     if llm is None:
         raise HTTPException(status_code=503, detail="AI 도우미를 쓸 수 없어요. 서버에 Gemini 키가 없어요.")
+    try:
+        assist_limiter.check(f"assist:{me['id']}")
+    except TooManyRequests:
+        raise HTTPException(status_code=429, detail="너무 자주 시켰어요. 잠시 뒤에 다시 시켜 주세요.")
     message = body.get("message") if isinstance(body.get("message"), str) else ""
     try:
         return _run(lambda: admin_ai.propose(repo, llm, message))

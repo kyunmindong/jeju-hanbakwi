@@ -73,6 +73,8 @@ def withdraw(body: MemberWithdraw, token: str | None = Depends(_token), repo=Dep
         raise HTTPException(status_code=401, detail=NEED_LOGIN)
     try:
         members.withdraw(repo, token, body.password)
+    except TooManyRequests:
+        raise HTTPException(status_code=429, detail="시도가 너무 많아요. 잠시 뒤에 다시 해 주세요.")
     except members.WrongLogin:
         raise HTTPException(status_code=401, detail="비밀번호가 맞지 않아요. 탈퇴하지 않았어요.")
     return Response(status_code=204)

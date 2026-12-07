@@ -20,6 +20,7 @@ GOOD = {
 def fresh_limiter(monkeypatch):
     """테스트마다 시도 횟수를 새로 셉니다."""
     monkeypatch.setattr(members, "limiter", members.RateLimiter(limit=10, window=300.0))
+    monkeypatch.setattr(members, "withdraw_limiter", members.RateLimiter(limit=5, window=300.0))
 
 
 def signup(client, **change):
@@ -178,6 +179,13 @@ def test_withdraw_deletes_member_and_all_tokens(client, repo):
     assert client.get("/members/me", headers=auth(token)).status_code == 401
     # 같은 아이디로 다시 가입할 수 있음
     assert signup(client).status_code == 201
+
+
+def test_withdraw_password_guessing_is_rate_limited(client, repo):
+    token = signup(client).json()["token"]
+    codes = [client.request("DELETE", "/members/me", headers=auth(token), json={"password": "wrong999"}).status_code for _ in range(6)]
+    assert codes == [401] * 5 + [429]
+    assert len(repo.members) == 1
 
 
 def test_withdraw_without_token_is_401(client):

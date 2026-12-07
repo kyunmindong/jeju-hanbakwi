@@ -9,13 +9,33 @@
   deps.py    주소들이 함께 쓰는 "주입할 것"
 """
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from config import settings
 from routers import admin, gotgan, guide, members, spots, system
 
-app = FastAPI(title="제주 한 바퀴 API", version="1.1.0")
+app = FastAPI(
+    title="제주 한 바퀴 API",
+    version="1.1.0",
+    # 배포 서버에서는 주소 목록 화면을 닫습니다(config.show_api_docs)
+    docs_url="/docs" if settings.show_api_docs else None,
+    redoc_url="/redoc" if settings.show_api_docs else None,
+    openapi_url="/openapi.json" if settings.show_api_docs else None,
+)
+
+# 요청 몸통 크기 상한 (OWASP A04 — 아주 큰 요청으로 서버를 붙잡지 못하게). 가장 큰 요청(퀴즈 기록)도 수 KB 입니다.
+MAX_BODY = 64 * 1024
+
+
+@app.middleware("http")
+async def limit_body_size(request: Request, call_next):
+    size = request.headers.get("content-length")
+    if size and (not size.isdigit() or int(size) > MAX_BODY):
+        return JSONResponse(status_code=413, content={"detail": "요청이 너무 커요."})
+    return await call_next(request)
+
 
 # 다른 주소의 화면(웹·앱)이 이 서버를 부를 수 있게 허락합니다.
 app.add_middleware(

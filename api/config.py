@@ -26,6 +26,11 @@ def _key(name: str) -> str:
     return "".join(_env(name).split())
 
 
+def api_docs_open() -> bool:
+    """/docs 를 열지: 로컬은 열고, Vercel(VERCEL=1)은 SHOW_API_DOCS=1 일 때만."""
+    return _env("SHOW_API_DOCS") == "1" or not _env("VERCEL")
+
+
 class Settings:
     # Supabase (DB)
     supabase_url = _env("SUPABASE_URL").rstrip("/")
@@ -42,6 +47,10 @@ class Settings:
     gemini_fallback_model = _env("GEMINI_FALLBACK_MODEL") or "gemini-3.1-flash-lite"
     # 서버 키로 답하는 무료 이용의 사이트 전체 하루 상한(기기마다 3번과 별개). 기기 번호를 바꿔 가며 쓰는 것을 막는 마지막 둑.
     guide_free_daily_total = int(_env("GUIDE_FREE_DAILY_TOTAL") or 300)
+
+    # /docs · /openapi.json (주소 목록 화면). Vercel 은 VERCEL=1 을 넣어 주므로 배포 서버에서는 닫힙니다(OWASP A05).
+    # 배포 서버에서 잠깐 보고 싶으면 SHOW_API_DOCS=1.
+    show_api_docs = api_docs_open()
 
 
 settings = Settings()
