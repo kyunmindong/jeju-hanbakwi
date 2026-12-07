@@ -19,9 +19,9 @@ export function LoginForm() {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
 
-  // 이미 로그인했으면 내 정보로
+  // 이미 로그인했거나 방금 로그인하면 첫 화면으로
   useEffect(() => {
-    if (member.status === "member") router.replace("/account");
+    if (member.status === "member") router.replace("/");
   }, [member.status, router]);
 
   async function submit(e: FormEvent) {
@@ -31,7 +31,7 @@ export function LoginForm() {
     setError("");
     try {
       await member.logIn(loginId, password);
-      router.push("/account");
+      router.replace("/");
     } catch (err) {
       setError(errorMessage(err, lang, m.errors));
       setSending(false);
