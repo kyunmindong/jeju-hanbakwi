@@ -8,6 +8,7 @@ export type MemberText = {
   signup: string;
   logout: string;
   myInfo: string;
+  admin: string;
   loginId: string;
   nickname: string;
   password: string;
@@ -54,6 +55,7 @@ export const MEMBER_TEXT: Record<Lang, MemberText> = {
     signup: "회원 가입",
     logout: "로그아웃",
     myInfo: "내 정보",
+    admin: "관리",
     loginId: "아이디",
     nickname: "닉네임",
     password: "비밀번호",
@@ -117,6 +119,7 @@ export const MEMBER_TEXT: Record<Lang, MemberText> = {
     signup: "Sign up",
     logout: "Log out",
     myInfo: "My info",
+    admin: "Admin",
     loginId: "ID",
     nickname: "Nickname",
     password: "Password",
@@ -180,6 +183,7 @@ export const MEMBER_TEXT: Record<Lang, MemberText> = {
     signup: "会員登録",
     logout: "ログアウト",
     myInfo: "会員情報",
+    admin: "管理",
     loginId: "ID",
     nickname: "ニックネーム",
     password: "パスワード",
@@ -243,6 +247,7 @@ export const MEMBER_TEXT: Record<Lang, MemberText> = {
     signup: "注册",
     logout: "退出登录",
     myInfo: "我的信息",
+    admin: "管理",
     loginId: "账号",
     nickname: "昵称",
     password: "密码",

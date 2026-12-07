@@ -268,15 +268,16 @@ export type PrivacyPart = { title: string; sections: PrivacySection[] };
 /** 개인정보 처리방침(policy)과 수집 · 이용 동의서(consent). 한국어 원문, version 은 가입할 때 그대로 돌려보냅니다. */
 export type PrivacyDoc = { version: string; policy: PrivacyPart; consent: PrivacyPart };
 
-export type Member = { loginId: string; nickname: string; joinedAt: string };
+/** isAdmin: 관리자이면 머리말에 '관리' 메뉴가 보입니다(docs/api.md "관리자"). 옛 서버는 칸이 없어 false. */
+export type Member = { loginId: string; nickname: string; joinedAt: string; isAdmin: boolean };
 export type MemberInfo = Member & { privacyVersion: string; privacyAgreedAt: string };
 export type SignupRequest = { loginId: string; nickname: string; password: string; over14: boolean; agreePrivacy: boolean; privacyVersion: string };
 
-type ApiMember = { login_id: string; nickname: string; joined_at: string };
+type ApiMember = { login_id: string; nickname: string; joined_at: string; is_admin?: boolean };
 type ApiMemberMe = ApiMember & { privacy_version: string; privacy_agreed_at: string };
 
 export function toMember(m: ApiMember): Member {
-  return { loginId: m.login_id, nickname: m.nickname, joinedAt: m.joined_at };
+  return { loginId: m.login_id, nickname: m.nickname, joinedAt: m.joined_at, isAdmin: m.is_admin === true };
 }
 
 export function toMemberInfo(m: ApiMemberMe): MemberInfo {
@@ -345,4 +346,33 @@ export async function postLogout(token: string): Promise<void> {
 /** 회원 탈퇴. 비밀번호가 틀리면 401(지우지 않음). */
 export async function deleteMe(token: string, password: string): Promise<void> {
   await memberCall("/members/me", { method: "DELETE", token, body: { password } });
+}
+
+// ── 관리자 (docs/api.md "관리자") ──
+// 한국어 원문만 주고받습니다. 서버가 관리자인지 확인하고(401 · 403), 틀린 칸은 400 과 한국어 설명({detail})을 줍니다.
+
+/** 관리 화면이 다루는 묶음: 축제 · 만날 곳은 추가 · 수정 · 삭제, 특산물은 수정만 */
+export type AdminKind = "events" | "places" | "specialties";
+
+/** 관리 목록의 한 줄. 서버 칸 이름(snake_case) 그대로 두고 폼이 lib/adminForm.ts 로 바꿉니다. */
+export type AdminRow = Record<string, unknown> & { id: string; name: string; updated_at: string | null; updated_by: string };
+
+export async function adminList(kind: AdminKind, token: string, q = ""): Promise<AdminRow[]> {
+  const query = q.trim() ? `?q=${encodeURIComponent(q.trim())}` : "";
+  const res = await memberCall(`/admin/${kind}${query}`, { token });
+  return ((await res.json()) as { items: AdminRow[] }).items;
+}
+
+export async function adminCreate(kind: Exclude<AdminKind, "specialties">, token: string, body: Record<string, unknown>): Promise<AdminRow> {
+  const res = await memberCall(`/admin/${kind}`, { method: "POST", token, body });
+  return (await res.json()) as AdminRow;
+}
+
+export async function adminUpdate(kind: AdminKind, token: string, id: string, body: Record<string, unknown>): Promise<AdminRow> {
+  const res = await memberCall(`/admin/${kind}/${encodeURIComponent(id)}`, { method: "PUT", token, body });
+  return (await res.json()) as AdminRow;
+}
+
+export async function adminDelete(kind: Exclude<AdminKind, "specialties">, token: string, id: string): Promise<void> {
+  await memberCall(`/admin/${kind}/${encodeURIComponent(id)}`, { method: "DELETE", token });
 }

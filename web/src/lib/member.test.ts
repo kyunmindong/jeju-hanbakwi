@@ -112,7 +112,7 @@ describe("회원 주소 부르기", () => {
     );
     vi.stubGlobal("fetch", fetchMock);
     const res = await postSignup({ ...ok, over14: true, agreePrivacy: true, privacyVersion: "2026-12-04" });
-    expect(res).toEqual({ token: TOKEN, member: { loginId: "jeju_fan", nickname: "감귤러버", joinedAt: "2026-12-04T10:00:00+00:00" } });
+    expect(res).toEqual({ token: TOKEN, member: { loginId: "jeju_fan", nickname: "감귤러버", joinedAt: "2026-12-04T10:00:00+00:00", isAdmin: false } });
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toMatch(/\/members\/signup$/);
     expect(init.method).toBe("POST");

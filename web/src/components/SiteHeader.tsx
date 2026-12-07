@@ -92,11 +92,18 @@ function MemberLink() {
   if (status === "checking") return null;
   if (status === "member" && me) {
     return (
-      <Link href="/account" aria-label={`${t.member.myInfo}: ${me.nickname}`} className="flex min-w-0 items-center gap-1 text-sm hover:text-cat-fruit">
-        <UserRound size={16} aria-hidden="true" className="shrink-0 text-sand/70" />
-        {/* 닉네임은 12자까지라 휴대폰에서는 줄여 보여 줍니다 */}
-        <span className="max-w-[6rem] truncate sm:max-w-[10rem]">{me.nickname}</span>
-      </Link>
+      <>
+        {me.isAdmin && (
+          <Link href="/admin" className="shrink-0 whitespace-nowrap rounded-pill border border-sand/30 px-2.5 py-0.5 text-sm hover:text-cat-fruit">
+            {t.member.admin}
+          </Link>
+        )}
+        <Link href="/account" aria-label={`${t.member.myInfo}: ${me.nickname}`} className="flex min-w-0 items-center gap-1 text-sm hover:text-cat-fruit">
+          <UserRound size={16} aria-hidden="true" className="shrink-0 text-sand/70" />
+          {/* 닉네임은 12자까지라 휴대폰에서는 줄여 보여 줍니다 */}
+          <span className="max-w-[6rem] truncate sm:max-w-[10rem]">{me.nickname}</span>
+        </Link>
+      </>
     );
   }
   return (
