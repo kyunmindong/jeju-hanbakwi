@@ -12,6 +12,7 @@ import { FestivalCalendar } from "./FestivalCalendar";
 import { JejuMap } from "./JejuMap";
 import { LoadState } from "./LoadState";
 import { MapLegend } from "./MapLegend";
+import { MapSteps } from "./MapSteps";
 import { PlaceCard } from "./PlaceCard";
 import { DeckQuiz } from "./DeckQuiz";
 import { RegionPanel } from "./RegionPanel";
@@ -107,6 +108,14 @@ export function SpecialtyExplorer() {
         </div>
         {/* 지도는 목적이 아니라 "어디서 무엇이 나는지" 찾는 도구라는 것을 먼저 알려 줍니다. */}
         <p className="max-w-3xl text-sm leading-relaxed text-muted">{t.map.lead}</p>
+        <MapSteps
+          regions={guide.regions}
+          month={month}
+          regionId={guide.region?.id ?? null}
+          specialtyId={guide.specialty?.id ?? null}
+          onStart={openSpecialty}
+          onJump={(anchor) => go("map", anchor)}
+        />
 
         <div className="grid gap-8 lg:grid-cols-12">
           {/* min-w-0: 그리드 칸은 기본으로 안의 가장 넓은 것(옆으로 미는 지역 이름 줄)만큼 넓어져

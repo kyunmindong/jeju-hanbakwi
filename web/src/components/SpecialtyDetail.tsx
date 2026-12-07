@@ -46,7 +46,7 @@ function Step({ n, title, aside, children }: { n: number; title: string; aside?:
     <li>
       <section className="space-y-5" aria-labelledby={id}>
         <div className="flex items-baseline justify-between gap-4 border-b border-line pb-2">
-          <h4 id={id} className="flex items-baseline gap-3 font-serif text-2xl">
+          <h4 id={id} className="flex scroll-mt-28 items-baseline gap-3 font-serif text-2xl xl:scroll-mt-20">
             <span className="flex h-7 w-7 shrink-0 translate-y-[-2px] items-center justify-center self-center rounded-pill border border-ink font-sans text-sm font-semibold">
               {n}
             </span>
@@ -197,7 +197,7 @@ export function SpecialtyDetail({ region, specialty, places, month, onSelectPlac
 
             {/* 직접 만나 보는 곳: 배운 재료를 실제로 보고 맛보는 방법 */}
             <section className="space-y-4" aria-labelledby="where-title">
-              <h5 id="where-title" className="font-serif text-xl">
+              <h5 id="where-title" className="scroll-mt-28 font-serif text-xl xl:scroll-mt-20">
                 {t.detail.places}
               </h5>
               {places.length === 0 ? (
