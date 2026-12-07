@@ -6,10 +6,12 @@
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Response
 
+from deps import get_llm
 from repo import get_repo
 from routers.members import NEED_LOGIN, _token
-from schemas import AdminEvent, AdminEventList, AdminPlace, AdminPlaceList, AdminSpecialty, AdminSpecialtyList
-from services import admin, members
+from schemas import AssistResponse, AdminEvent, AdminEventList, AdminPlace, AdminPlaceList, AdminSpecialty, AdminSpecialtyList
+from services import admin, admin_ai, members
+from services.gemini import LLMError
 
 router = APIRouter(prefix="/admin", tags=["관리자"])
 
@@ -95,3 +97,19 @@ def list_specialties(q: str | None = None, cursor: str | None = None, limit: int
 @router.put("/specialties/{specialty_id}", response_model=AdminSpecialty)
 def update_specialty(specialty_id: str, body: dict = Body(...), me=Depends(current_admin), repo=Depends(get_repo)):
     return _run(lambda: admin.update_specialty(repo, specialty_id, body, me))
+
+
+# ── AI 에게 시키기 (제안만, 적용은 위 주소로) ──
+
+
+@router.post("/assist", response_model=AssistResponse)
+def assist(body: dict = Body(...), me=Depends(current_admin), repo=Depends(get_repo), llm=Depends(get_llm)):
+    if llm is None:
+        raise HTTPException(status_code=503, detail="AI 도우미를 쓸 수 없어요. 서버에 Gemini 키가 없어요.")
+    message = body.get("message") if isinstance(body.get("message"), str) else ""
+    try:
+        return _run(lambda: admin_ai.propose(repo, llm, message))
+    except LLMError as e:
+        if e.status == 429:
+            raise HTTPException(status_code=429, detail="Gemini 사용량이 다 찼어요. 잠시 뒤나 내일 다시 시켜 주세요.")
+        raise HTTPException(status_code=502, detail="AI 가 답하지 못했어요. 잠시 뒤에 다시 시켜 주세요.")

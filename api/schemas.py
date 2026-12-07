@@ -1,6 +1,6 @@
 """주고받는 자료의 모양. docs/api.md 와 같아야 합니다."""
 
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field, model_validator
 
@@ -330,3 +330,26 @@ class MemberAuth(BaseModel):
 class MemberMe(MemberPublic):
     privacy_version: str
     privacy_agreed_at: str
+
+
+class AssistChanged(BaseModel):
+    field: str
+    before: Any = None
+    after: Any = None
+
+
+class AssistChange(BaseModel):
+    """관리자 AI 가 만든 제안 하나(docs/api.md "POST /admin/assist"). problem 이 비어 있지 않으면 적용할 수 없음."""
+    op: str
+    kind: str
+    id: str
+    name: str = ""
+    reason: str = ""
+    body: dict | None = None
+    changed: list[AssistChanged] = []
+    problem: str = ""
+
+
+class AssistResponse(BaseModel):
+    reply: str
+    changes: list[AssistChange] = []

@@ -570,3 +570,34 @@
 
 - 추가 · 삭제는 없습니다(사진 · 퀴즈 · 지도가 특산물 id 에 엮여 있음).
 - `PUT` 몸통은 고칠 칸만: `{ "story": "…", "history": "…", "season_months": [12, 1, 2] }`. `story` 1~300자, `history` 0~1000자, `season_months` 1~12 중 하나 이상.
+
+### POST /admin/assist (AI 에게 시키기)
+
+관리자가 말로 시키면 Gemini(서버 키)가 **바꿀 내용 제안**을 만듭니다. 이 주소는 DB 를 바꾸지 않습니다.
+관리자가 제안을 보고 **적용**을 누르면 화면이 위의 `POST · PUT · DELETE /admin/...` 를 부르고, 서버가 그때 다시 검사합니다.
+
+몸통: `{ "message": "우도 소라축제 올해 날짜를 2027-04-24 ~ 25 로 바꿔 줘" }` (1~1000자)
+
+응답:
+
+```json
+{
+  "reply": "우도 소라축제의 최근 날짜를 바꾸는 제안이에요. 공식 누리집에서 날짜를 한 번 더 확인해 주세요.",
+  "changes": [
+    {
+      "op": "update", "kind": "events", "id": "udo-sora-festival", "name": "우도 소라축제",
+      "reason": "관리자가 알려 준 2027년 날짜",
+      "body": { "...": "적용할 때 PUT /admin/events/udo-sora-festival 에 그대로 보낼 몸통" },
+      "changed": [ { "field": "last_start", "before": "2026-04-25", "after": "2027-04-24" } ],
+      "problem": ""
+    }
+  ]
+}
+```
+
+- `op`: `create` · `update` · `delete`, `kind`: `events` · `places` · `specialties`. 한 번에 10개까지.
+- `body`: 적용할 때 보낼 몸통(`delete` 는 `null`). `update` 는 지금 줄에 바뀌는 칸만 덮어 만든 전체 몸통입니다.
+- `changed`: 바뀌는 칸과 전 · 후 값(`create` 는 채운 칸, `delete` 는 빈 목록).
+- `problem`: 서버 검사에 걸리면 한국어 설명(예: 특산물 추가, 없는 id, 틀린 날짜). 비어 있지 않으면 화면은 **적용** 단추를 끕니다.
+- AI 는 관리자가 말하지 않은 날짜 · 주소 · 링크를 지어내지 않고 비워 두라고 지시받습니다. 새 축제의 `checked_on` 이 비면 오늘(한국 시간)로 채웁니다.
+- 오류: 서버에 Gemini 키가 없으면 `503`, Gemini 가 답하지 못하면 `502`, Gemini 사용량이 다 찼으면 `429`, 그 밖은 관리자 주소와 같습니다(401 · 403 · 400).

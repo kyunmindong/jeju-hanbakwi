@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useMember } from "@/hooks/useMember";
 import { fetchGuideData } from "@/lib/api";
+import { AdminAssist } from "./AdminAssist";
 import { AdminEvents } from "./AdminEvents";
 import { adminUi, Notice } from "./AdminParts";
 import { AdminPlaces } from "./AdminPlaces";
@@ -29,6 +30,8 @@ export function AdminPage() {
   const [tab, setTab] = useState<Tab>("events");
   const [options, setOptions] = useState<AdminOptions>(EMPTY);
   const [optionsError, setOptionsError] = useState(false);
+  // AI 제안을 적용하면 목록을 처음부터 다시 받게(탭을 새로 그림)
+  const [version, setVersion] = useState(0);
 
   const loadOptions = useCallback(() => {
     fetchGuideData("ko")
@@ -98,6 +101,13 @@ export function AdminPage() {
         <h1 className="font-serif text-3xl">관리</h1>
         <p className="mt-1 text-sm text-muted">{member.me.nickname} 님 · 고친 내용은 바로 사이트와 앱에 보여요.</p>
       </div>
+      <AdminAssist
+        options={options}
+        onChanged={() => {
+          loadOptions();
+          setVersion((v) => v + 1);
+        }}
+      />
       <div role="tablist" aria-label="관리할 것" className="flex gap-2 border-b border-line">
         {TABS.map((t) => (
           <button
@@ -113,7 +123,7 @@ export function AdminPage() {
         ))}
       </div>
       {optionsError && <Notice kind="error">지역 · 장소 · 특산물 목록을 받지 못했어요. 고르기 칸이 비어 있을 수 있어요.</Notice>}
-      <div role="tabpanel">
+      <div role="tabpanel" key={version}>
         {tab === "events" && <AdminEvents options={options} onChanged={loadOptions} />}
         {tab === "places" && <AdminPlaces options={options} onChanged={loadOptions} />}
         {tab === "specialties" && <AdminSpecialties onChanged={loadOptions} />}

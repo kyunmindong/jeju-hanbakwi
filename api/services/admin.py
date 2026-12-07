@@ -367,15 +367,20 @@ def list_specialties(repo, q: str | None = None, cursor: str | None = None, limi
     return {"items": [_admin_specialty(r) for r in rows], "next_cursor": next_cursor, "total": len(found)}
 
 
-def update_specialty(repo, specialty_id: str, body: dict, admin: dict) -> dict:
-    old = repo.get_specialty(specialty_id)
-    if not old:
-        raise NotFound()
-    row = {
+def clean_specialty(body: dict) -> dict:
+    """특산물에서 고칠 수 있는 칸(소개 · 역사 · 제철 달)만 검사해 꺼냅니다."""
+    return {
         "story": _text(body, "story", "한 줄 소개", max_len=300, required=True),
         "history": _text(body, "history", "역사", max_len=1000),
         "season_months": _months(body, "season_months", "제철 달"),
     }
+
+
+def update_specialty(repo, specialty_id: str, body: dict, admin: dict) -> dict:
+    old = repo.get_specialty(specialty_id)
+    if not old:
+        raise NotFound()
+    row = clean_specialty(body)
     row["translations"] = drop_changed_translations(old, row, ("story", "history"))
     saved = repo.update_specialty(specialty_id, {**row, "updated_at": _now(), "updated_by": admin["login_id"]})
     if saved is None:

@@ -385,3 +385,37 @@ export async function adminUpdate(kind: AdminKind, token: string, id: string, bo
 export async function adminDelete(kind: Exclude<AdminKind, "specialties">, token: string, id: string): Promise<void> {
   await memberCall(`/admin/${kind}/${encodeURIComponent(id)}`, { method: "DELETE", token });
 }
+
+// ── 관리자 AI 도우미 (docs/api.md "POST /admin/assist") ──
+// AI 는 제안만 만들고, 적용은 화면이 위의 adminCreate · adminUpdate · adminDelete 로 합니다(서버가 다시 검사).
+
+export type AssistChange = {
+  op: "create" | "update" | "delete";
+  kind: AdminKind;
+  id: string;
+  name: string;
+  reason: string;
+  body: Record<string, unknown> | null;
+  changed: { field: string; before: unknown; after: unknown }[];
+  problem: string;
+};
+export type AssistResult = { reply: string; changes: AssistChange[] };
+
+export async function adminAssist(token: string, message: string): Promise<AssistResult> {
+  const res = await memberCall("/admin/assist", { method: "POST", token, body: { message } });
+  return (await res.json()) as AssistResult;
+}
+
+/** 제안 하나를 적용합니다: create → POST, update → PUT, delete → DELETE */
+export async function applyAssistChange(token: string, c: AssistChange): Promise<void> {
+  if (c.op === "delete") {
+    if (c.kind === "specialties") throw new Error("특산물은 지울 수 없어요");
+    await adminDelete(c.kind, token, c.id);
+  } else if (c.op === "create") {
+    if (c.kind === "specialties" || !c.body) throw new Error("추가할 수 없는 제안이에요");
+    await adminCreate(c.kind, token, c.body);
+  } else {
+    if (!c.body) throw new Error("고칠 내용이 없어요");
+    await adminUpdate(c.kind, token, c.id, c.body);
+  }
+}

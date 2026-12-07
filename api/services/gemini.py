@@ -50,8 +50,8 @@ class GeminiClient:
         self.fallback_model = fallback_model if fallback_model and fallback_model != model else ""
         self.budget = budget
 
-    def generate_json(self, system: str, turns: list[dict], schema: dict) -> dict:
-        """system: 지시와 자료, turns: [{"role": "user"|"model", "text": ...}], schema: 답의 JSON 모양.
+    def generate_json(self, system: str, turns: list[dict], schema: dict, max_tokens: int = 2048) -> dict:
+        """system: 지시와 자료, turns: [{"role": "user"|"model", "text": ...}], schema: 답의 JSON 모양, max_tokens: 답의 최대 길이.
 
         답은 schema 모양의 dict 로 돌려줍니다. 실패하면 LLMError.
         Gemini 가 잠깐 바쁘면(500 · 502 · 503 · 504, 연결 끊김) 같은 모델로 한 번 더, 그래도 안 되면 예비 모델로 한 번 더 묻습니다.
@@ -70,7 +70,7 @@ class GeminiClient:
                 sleep(pause)
             left = self.budget - (time.monotonic() - start)
             try:
-                return self._once(model, system, turns, schema, min(self.timeout, left))
+                return self._once(model, system, turns, schema, min(self.timeout, left), max_tokens)
             except LLMError as e:
                 if not e.transient:
                     raise
@@ -78,7 +78,7 @@ class GeminiClient:
         assert last is not None
         raise last
 
-    def _once(self, model: str, system: str, turns: list[dict], schema: dict, timeout: float) -> dict:
+    def _once(self, model: str, system: str, turns: list[dict], schema: dict, timeout: float, max_tokens: int = 2048) -> dict:
         body = {
             "systemInstruction": {"parts": [{"text": system}]},
             "contents": [{"role": t["role"], "parts": [{"text": t["text"]}]} for t in turns],
@@ -86,7 +86,7 @@ class GeminiClient:
                 "responseMimeType": "application/json",
                 "responseSchema": schema,
                 "temperature": 0.4,
-                "maxOutputTokens": 2048,
+                "maxOutputTokens": max_tokens,  # 챗봇은 2048, 관리자 AI(여러 줄 제안)는 더 길게
                 # 생각하는 단계를 줄이면 답이 빨라 Vercel 함수 시간 안에 듭니다(자료를 함께 넘기므로 깊은 추론은 덜 필요).
                 "thinkingConfig": thinking_config(model),
             },
