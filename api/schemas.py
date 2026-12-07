@@ -170,6 +170,44 @@ class AdminEventList(BaseModel):
     items: list[AdminEvent]
 
 
+class AdminPlace(Edited):
+    """관리 화면의 만날 곳: 지도 자리를 at 대신 DB 칸 그대로(map_angle · map_distance)."""
+    id: str
+    name: str
+    kind: str
+    area: str = ""
+    description: str = ""
+    specialty_ids: list[str] = []
+    map_angle: int
+    map_distance: float
+    modes: list[str] = []
+    car_free: bool = False
+    how_to_get: str = ""
+    walk_tip: str = ""
+    olle: list[str] = []
+    market_days: list[int] = []
+    map_url: str = ""
+
+
+class AdminPlaceList(BaseModel):
+    items: list[AdminPlace]
+
+
+class AdminSpecialty(Edited):
+    """관리 화면의 특산물: 고칠 수 있는 칸(소개 · 역사 · 제철 달)과 알아보기 위한 칸만."""
+    id: str
+    name: str
+    category: str
+    region_id: str
+    season_months: list[int] = []
+    story: str = ""
+    history: str = ""
+
+
+class AdminSpecialtyList(BaseModel):
+    items: list[AdminSpecialty]
+
+
 # ── 특산물 학습 안내자(챗봇) /guide/chat ──
 
 

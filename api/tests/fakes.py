@@ -118,6 +118,8 @@ class FakeRepo:
     def __init__(self):
         self.spots = [dict(spot) for spot in SPOTS]
         self.events = [dict(e) for e in EVENTS]  # 관리자 테스트가 고칠 수 있게 테스트마다 새로
+        self.places = [dict(p) for p in PLACES]
+        self.specialties = [dict(s) for s in SPECIALTIES]
         self.guide_usage: dict[tuple[str, str], int] = {}  # (기기 또는 '*', day) → 쓴 횟수
         self.members: dict[str, dict] = {}  # id → 회원 줄
         self.sessions: dict[str, tuple[str, str]] = {}  # 토큰 해시 → (회원 id, 끝나는 시각)
@@ -135,15 +137,15 @@ class FakeRepo:
 
     def list_specialties(self, category=None, month=None):
         return [
-            dict(s) for s in SPECIALTIES
+            dict(s) for s in self.specialties
             if (not category or s["category"] == category) and (not month or month in s["season_months"])
         ]
 
     def get_specialty(self, specialty_id):
-        return next((dict(s) for s in SPECIALTIES if s["id"] == specialty_id), None)
+        return next((dict(s) for s in self.specialties if s["id"] == specialty_id), None)
 
     def list_places(self, specialty_id=None):
-        return [dict(p) for p in PLACES if not specialty_id or specialty_id in p["specialty_ids"]]
+        return [dict(p) for p in self.places if not specialty_id or specialty_id in p["specialty_ids"]]
 
     def list_events(self, month=None):
         return [dict(e) for e in self.events if not month or month in e["months"]]
@@ -163,6 +165,37 @@ class FakeRepo:
             if e["id"] == event_id:
                 e.update(row)
                 return dict(e)
+        return None
+
+    def get_place(self, place_id):
+        return next((dict(p) for p in self.places if p["id"] == place_id), None)
+
+    def insert_place(self, row):
+        if self.get_place(row["id"]):
+            return None
+        self.places.append(dict(row))
+        return dict(row)
+
+    def update_place(self, place_id, row):
+        for p in self.places:
+            if p["id"] == place_id:
+                p.update(row)
+                return dict(p)
+        return None
+
+    def delete_place(self, place_id):
+        before = len(self.places)
+        self.places = [p for p in self.places if p["id"] != place_id]
+        for e in self.events:  # DB 의 on delete set null 과 같게
+            if e.get("place_id") == place_id:
+                e["place_id"] = None
+        return len(self.places) < before
+
+    def update_specialty(self, specialty_id, row):
+        for s in self.specialties:
+            if s["id"] == specialty_id:
+                s.update(row)
+                return dict(s)
         return None
 
     def delete_event(self, event_id):

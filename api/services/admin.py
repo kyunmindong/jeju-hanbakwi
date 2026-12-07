@@ -214,3 +214,121 @@ def update_event(repo, event_id: str, body: dict, admin: dict) -> dict:
 def delete_event(repo, event_id: str) -> None:
     if not repo.delete_event(event_id):
         raise NotFound()
+
+
+# ── 만날 곳 ──
+
+PLACE_KINDS = ("시장", "식당", "카페", "체험·전시")
+PLACE_MODES = ("버스", "도보", "배", "차")
+PLACE_SEARCH = ("name", "kind", "area", "description")
+PLACE_TEXT = ("name", "area", "description", "how_to_get", "walk_tip")
+OLLE = re.compile(r"\d{1,2}(-\d)?")
+
+
+def _admin_place(row: dict) -> dict:
+    place = {k: v for k, v in row.items() if k not in ("translations", "updated_at", "updated_by", "sort_order")}
+    return {**place, **_edited(row)}
+
+
+def list_places(repo, q: str | None = None) -> list[dict]:
+    return [_admin_place(r) for r in repo.list_places() if matches(r, q, PLACE_SEARCH)]
+
+
+def clean_place(repo, body: dict) -> dict:
+    specialties = {s["id"] for s in repo.list_specialties()}
+    kind = body.get("kind")
+    if kind not in PLACE_KINDS:
+        raise BadInput(f"종류는 {' · '.join(PLACE_KINDS)} 중에서 골라 주세요.")
+    modes = body.get("modes") or []
+    if not isinstance(modes, list) or any(m not in PLACE_MODES for m in modes):
+        raise BadInput(f"가는 방법은 {' · '.join(PLACE_MODES)} 중에서 골라 주세요.")
+    days = body.get("market_days") or []
+    if not isinstance(days, list) or not all(isinstance(d, int) and not isinstance(d, bool) and 0 <= d <= 9 for d in days):
+        raise BadInput("오일장 날은 날짜의 끝자리(0~9)로 골라 주세요. 예: 2일 · 7일 장이면 2, 7")
+    olle = body.get("olle") or []
+    if not isinstance(olle, list) or not all(isinstance(o, str) and OLLE.fullmatch(o.strip()) for o in olle):
+        raise BadInput("올레 코스는 1, 1-1 처럼 적어 주세요.")
+    angle, distance = body.get("map_angle"), body.get("map_distance")
+    if not isinstance(angle, int) or isinstance(angle, bool) or not 0 <= angle <= 359:
+        raise BadInput("지도 위 각도는 0~359 사이 정수로 적어 주세요.")
+    if not isinstance(distance, (int, float)) or isinstance(distance, bool) or not 0 <= distance <= 1.2:
+        raise BadInput("지도 위 거리는 0~1.2 사이로 적어 주세요(1 이 해안).")
+    return {
+        "name": _text(body, "name", "장소 이름", max_len=60, required=True),
+        "kind": kind,
+        "area": _text(body, "area", "동네", max_len=60),
+        "description": _text(body, "description", "소개", max_len=300),
+        "specialty_ids": _ids(body, "specialty_ids", "만날 수 있는 특산물", specialties, required=True),
+        "map_angle": angle,
+        "map_distance": round(float(distance), 3),
+        "modes": list(dict.fromkeys(modes)),
+        "car_free": bool(body.get("car_free")),
+        "how_to_get": _text(body, "how_to_get", "가는 길", max_len=300),
+        "walk_tip": _text(body, "walk_tip", "걸어서 이어 가기", max_len=300),
+        "olle": list(dict.fromkeys(o.strip() for o in olle)),
+        "market_days": sorted(set(days)),
+        "map_url": _url(body, "map_url", "카카오맵 링크"),
+    }
+
+
+def create_place(repo, body: dict, admin: dict) -> dict:
+    place_id = str(body.get("id") or "").strip().lower()
+    if not ID.fullmatch(place_id):
+        raise BadInput("id 는 영문 소문자 · 숫자 · - 로 3~40자로 적어 주세요(예: dongmun-market).")
+    row = clean_place(repo, body)
+    if repo.get_place(place_id):
+        raise Taken()
+    order = max((r.get("sort_order") or 0 for r in repo.list_places()), default=0) + 1
+    extra = {"id": place_id, "sort_order": order, "translations": {}, "updated_at": _now(), "updated_by": admin["login_id"]}
+    saved = repo.insert_place({**row, **extra})
+    if saved is None:
+        raise Taken()
+    return _admin_place(saved)
+
+
+def update_place(repo, place_id: str, body: dict, admin: dict) -> dict:
+    old = repo.get_place(place_id)
+    if not old:
+        raise NotFound()
+    row = clean_place(repo, body)
+    row["translations"] = drop_changed_translations(old, row, PLACE_TEXT)
+    saved = repo.update_place(place_id, {**row, "updated_at": _now(), "updated_by": admin["login_id"]})
+    if saved is None:
+        raise NotFound()
+    return _admin_place(saved)
+
+
+def delete_place(repo, place_id: str) -> None:
+    # 이 장소를 쓰던 축제의 place_id 는 DB 가 비웁니다(on delete set null, 005_gotgan_travel.sql).
+    if not repo.delete_place(place_id):
+        raise NotFound()
+
+
+# ── 특산물 (수정만: 사진 · 퀴즈 · 지도가 특산물 id 에 엮여 있어 추가 · 삭제는 막음) ──
+
+SPECIALTY_SEARCH = ("name", "category", "region_id", "story")
+SPECIALTY_FIELDS = ("id", "name", "category", "region_id", "season_months", "story", "history")
+
+
+def _admin_specialty(row: dict) -> dict:
+    return {**{k: row.get(k) for k in SPECIALTY_FIELDS}, **_edited(row)}
+
+
+def list_specialties(repo, q: str | None = None) -> list[dict]:
+    return [_admin_specialty(r) for r in repo.list_specialties() if matches(r, q, SPECIALTY_SEARCH)]
+
+
+def update_specialty(repo, specialty_id: str, body: dict, admin: dict) -> dict:
+    old = repo.get_specialty(specialty_id)
+    if not old:
+        raise NotFound()
+    row = {
+        "story": _text(body, "story", "한 줄 소개", max_len=300, required=True),
+        "history": _text(body, "history", "역사", max_len=1000),
+        "season_months": _months(body, "season_months", "제철 달"),
+    }
+    row["translations"] = drop_changed_translations(old, row, ("story", "history"))
+    saved = repo.update_specialty(specialty_id, {**row, "updated_at": _now(), "updated_by": admin["login_id"]})
+    if saved is None:
+        raise NotFound()
+    return _admin_specialty(saved)

@@ -171,3 +171,115 @@ def test_delete_event(client, admin_h):
     assert client.delete("/admin/events/market-day", headers=admin_h).status_code == 204
     assert [e["id"] for e in client.get("/events").json()["items"]] == ["bracken-festival"]
     assert client.delete("/admin/events/market-day", headers=admin_h).status_code == 404
+
+
+# ── 만날 곳 ──
+
+NEW_PLACE = {
+    "id": "gujwa-cafe",
+    "name": "구좌 당근 카페",
+    "kind": "카페",
+    "area": "제주시 구좌읍",
+    "description": "당근 주스를 팔아요.",
+    "specialty_ids": ["omegi"],
+    "map_angle": 30,
+    "map_distance": 0.85,
+    "modes": ["버스"],
+    "car_free": True,
+    "how_to_get": "201번 버스",
+    "walk_tip": "",
+    "olle": ["20"],
+    "market_days": [5, 0],
+    "map_url": "https://map.kakao.com/link/search/carrot",
+}
+
+
+def test_places_list_and_search(client, admin_h):
+    items = client.get("/admin/places", headers=admin_h).json()["items"]
+    assert [p["id"] for p in items] == ["dongmun-market", "black-pork-street"]
+    assert items[0]["map_angle"] == 270 and "at" not in items[0]
+    found = client.get("/admin/places", params={"q": "식당"}, headers=admin_h).json()["items"]
+    assert [p["id"] for p in found] == ["black-pork-street"]
+
+
+def test_create_place_shows_on_public_map(client, admin_h):
+    res = client.post("/admin/places", json=NEW_PLACE, headers=admin_h)
+    assert res.status_code == 201
+    assert res.json()["market_days"] == [0, 5]
+    public = {p["id"]: p for p in client.get("/places").json()["items"]}
+    assert public["gujwa-cafe"]["at"] == [30, 0.85]
+    assert client.post("/admin/places", json=NEW_PLACE, headers=admin_h).status_code == 409
+
+
+@pytest.mark.parametrize(
+    "change, message",
+    [
+        ({"kind": "호텔"}, "종류는"),
+        ({"specialty_ids": []}, "하나 이상"),
+        ({"modes": ["비행기"]}, "가는 방법은"),
+        ({"market_days": [12]}, "끝자리"),
+        ({"olle": ["스무"]}, "올레 코스는"),
+        ({"map_angle": 400}, "각도는"),
+        ({"map_angle": 30.5}, "각도는"),
+        ({"map_distance": 2}, "거리는"),
+        ({"map_url": "ftp://x"}, "http:// 또는 https://"),
+    ],
+)
+def test_create_place_checks_fields(client, admin_h, change, message):
+    res = client.post("/admin/places", json={**NEW_PLACE, **change}, headers=admin_h)
+    assert res.status_code == 400
+    assert message in res.json()["detail"]
+
+
+def test_update_place_drops_changed_translation(client, repo, admin_h):
+    old = client.get("/admin/places", headers=admin_h).json()["items"][0]
+    res = client.put("/admin/places/dongmun-market", json={**old, "description": "새 소개."}, headers=admin_h)
+    assert res.status_code == 200
+    tr = repo.get_place("dongmun-market")["translations"]["zh"]
+    assert "description" not in tr and tr["name"] == "东门传统市场"
+    assert client.put("/admin/places/nowhere", json=NEW_PLACE, headers=admin_h).status_code == 404
+
+
+def test_delete_place_clears_event_link(client, repo, admin_h):
+    assert client.delete("/admin/places/dongmun-market", headers=admin_h).status_code == 204
+    assert repo.get_event("market-day")["place_id"] is None
+    assert "dongmun-market" not in [p["id"] for p in client.get("/places").json()["items"]]
+    assert client.delete("/admin/places/dongmun-market", headers=admin_h).status_code == 404
+
+
+# ── 특산물 (수정만) ──
+
+
+def test_specialties_list_search_and_update(client, repo, admin_h):
+    items = client.get("/admin/specialties", params={"q": "임산물"}, headers=admin_h).json()["items"]
+    assert [s["id"] for s in items] == ["bracken"]
+    assert set(items[0]) >= {"name", "story", "history", "season_months", "updated_by"}
+
+    res = client.put(
+        "/admin/specialties/omegi",
+        json={"story": "차조로 빚은 떡.", "history": "Jeju history.", "season_months": [1, 2]},
+        headers=admin_h,
+    )
+    assert res.status_code == 200
+    assert res.json()["season_months"] == [1, 2] and res.json()["updated_by"] == "gotgan_admin"
+    en = repo.get_specialty("omegi")["translations"]["en"]
+    assert "story" not in en and en["name"] == "Omegi-tteok"  # 바뀐 소개만 번역을 지움
+    assert client.get("/specialties/omegi").json()["story"] == "차조로 빚은 떡."
+
+
+def test_specialty_cannot_be_added_or_deleted(client, admin_h):
+    assert client.post("/admin/specialties", json={"id": "x"}, headers=admin_h).status_code == 405
+    assert client.delete("/admin/specialties/omegi", headers=admin_h).status_code == 405
+
+
+@pytest.mark.parametrize(
+    "body, message",
+    [
+        ({"story": "", "history": "", "season_months": [1]}, "한 줄 소개"),
+        ({"story": "가", "history": "", "season_months": []}, "제철 달"),
+    ],
+)
+def test_update_specialty_checks_fields(client, admin_h, body, message):
+    res = client.put("/admin/specialties/omegi", json=body, headers=admin_h)
+    assert res.status_code == 400 and message in res.json()["detail"]
+    assert client.put("/admin/specialties/unicorn", json=body, headers=admin_h).status_code == 404

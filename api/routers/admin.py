@@ -8,7 +8,7 @@ from fastapi import APIRouter, Body, Depends, HTTPException, Response
 
 from repo import get_repo
 from routers.members import NEED_LOGIN, _token
-from schemas import AdminEvent, AdminEventList
+from schemas import AdminEvent, AdminEventList, AdminPlace, AdminPlaceList, AdminSpecialty, AdminSpecialtyList
 from services import admin, members
 
 router = APIRouter(prefix="/admin", tags=["관리자"])
@@ -58,3 +58,40 @@ def update_event(event_id: str, body: dict = Body(...), me=Depends(current_admin
 def delete_event(event_id: str, me=Depends(current_admin), repo=Depends(get_repo)):
     _run(lambda: admin.delete_event(repo, event_id))
     return Response(status_code=204)
+
+
+# ── 만날 곳 ──
+
+
+@router.get("/places", response_model=AdminPlaceList)
+def list_places(q: str | None = None, me=Depends(current_admin), repo=Depends(get_repo)):
+    return {"items": admin.list_places(repo, q)}
+
+
+@router.post("/places", response_model=AdminPlace, status_code=201)
+def create_place(body: dict = Body(...), me=Depends(current_admin), repo=Depends(get_repo)):
+    return _run(lambda: admin.create_place(repo, body, me))
+
+
+@router.put("/places/{place_id}", response_model=AdminPlace)
+def update_place(place_id: str, body: dict = Body(...), me=Depends(current_admin), repo=Depends(get_repo)):
+    return _run(lambda: admin.update_place(repo, place_id, body, me))
+
+
+@router.delete("/places/{place_id}", status_code=204)
+def delete_place(place_id: str, me=Depends(current_admin), repo=Depends(get_repo)):
+    _run(lambda: admin.delete_place(repo, place_id))
+    return Response(status_code=204)
+
+
+# ── 특산물 (수정만) ──
+
+
+@router.get("/specialties", response_model=AdminSpecialtyList)
+def list_specialties(q: str | None = None, me=Depends(current_admin), repo=Depends(get_repo)):
+    return {"items": admin.list_specialties(repo, q)}
+
+
+@router.put("/specialties/{specialty_id}", response_model=AdminSpecialty)
+def update_specialty(specialty_id: str, body: dict = Body(...), me=Depends(current_admin), repo=Depends(get_repo)):
+    return _run(lambda: admin.update_specialty(repo, specialty_id, body, me))

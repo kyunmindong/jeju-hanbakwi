@@ -103,6 +103,30 @@ class SupabaseRepo:
     def delete_event(self, event_id: str) -> bool:
         return bool(self.db.table("events").delete().eq("id", event_id).execute().data)
 
+    # ---------- 관리자: 만날 곳 · 특산물 고치기 ----------
+    def get_place(self, place_id: str):
+        result = self.db.table("places").select("*").eq("id", place_id).limit(1).execute()
+        return result.data[0] if result.data else None
+
+    def insert_place(self, row: dict):
+        try:
+            return self.db.table("places").insert(row).execute().data[0]
+        except APIError as e:
+            if e.code == "23505":
+                return None
+            raise
+
+    def update_place(self, place_id: str, row: dict):
+        result = self.db.table("places").update(row).eq("id", place_id).execute()
+        return result.data[0] if result.data else None
+
+    def delete_place(self, place_id: str) -> bool:
+        return bool(self.db.table("places").delete().eq("id", place_id).execute().data)
+
+    def update_specialty(self, specialty_id: str, row: dict):
+        result = self.db.table("specialties").update(row).eq("id", specialty_id).execute()
+        return result.data[0] if result.data else None
+
     # ---------- 학습 안내자 무료 이용 횟수 (기기마다 · 사이트 전체) ----------
     def guide_uses(self, device: str, day: str) -> int:
         result = self.db.table("guide_usage").select("count").eq("device", device).eq("day", day).limit(1).execute()
