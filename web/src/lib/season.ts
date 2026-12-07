@@ -10,6 +10,14 @@ export function seasonOf(month: number): Season {
   return "winter";
 }
 
+/** 계절별 Tailwind 색 이름 (class 이름은 글자 그대로 있어야 Tailwind 가 만들어 줍니다) */
+export const SEASON_CLASS: Record<Season, { tag: string; bar: string }> = {
+  spring: { tag: "bg-spring-tint text-spring-deep", bar: "bg-spring" },
+  summer: { tag: "bg-summer-tint text-summer-deep", bar: "bg-summer" },
+  autumn: { tag: "bg-autumn-tint text-autumn-deep", bar: "bg-autumn" },
+  winter: { tag: "bg-winter-tint text-winter-deep", bar: "bg-winter" },
+};
+
 /** 한국 시간 기준 오늘의 달 (1~12). 해외에서 열어도 제주의 철을 따릅니다. */
 export function kstMonth(now: Date = new Date()): number {
   return new Date(now.getTime() + 9 * 3600_000).getUTCMonth() + 1;

@@ -21,11 +21,13 @@ class SeasonTag extends StatelessWidget {
     // 일 년 내내 나는 것(오메기떡 · 흑돼지 등)은 "제철"이 아니라 "연중"으로, 강조하지 않음
     final yearRound = months.length >= 12;
     final now = !yearRound && isInSeason(months, month);
-    final (Color border, Color? fill, Color text) = dark
-        ? (now
-            ? (AppColors.catFruit, AppColors.catFruit, AppColors.basalt)
-            : (AppColors.sand.withValues(alpha: 0.4), null, AppColors.sand.withValues(alpha: 0.7)))
-        : (now ? (AppColors.secondary, AppColors.secondary, Colors.white) : (AppColors.line, null, AppColors.muted));
+    // 지금이 제철이면 그 달의 계절색 이름표(곳간 항아리 이름표 모양), 아니면 옅은 테두리 알약
+    final season = SeasonColors.forMonth(month);
+    final (Color border, Color? fill, Color text) = now
+        ? (season.tint, season.tint, season.deep)
+        : dark
+            ? (AppColors.sand.withValues(alpha: 0.4), null, AppColors.sand.withValues(alpha: 0.7))
+            : (AppColors.line, null, AppColors.muted);
     final label = yearRound ? t.yearTag : t.tag(formatSeasonIn(months, lang));
     return Semantics(
       label: now ? '$label${t.nowSr}' : label,
@@ -35,15 +37,27 @@ class SeasonTag extends StatelessWidget {
         decoration: BoxDecoration(
           color: fill,
           border: Border.all(color: border),
-          borderRadius: BorderRadius.circular(AppRadius.pill),
+          borderRadius: now
+              ? const BorderRadius.horizontal(left: Radius.circular(4), right: Radius.circular(AppRadius.pill))
+              : BorderRadius.circular(AppRadius.pill),
         ),
-        child: Text(label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: text)),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (now) ...[
+              // 이름표 끈 구멍
+              Container(width: 5, height: 5, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: text, width: 1.5))),
+              const SizedBox(width: 5),
+            ],
+            Text(label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: text)),
+          ],
+        ),
       ),
     );
   }
 }
 
-/// 1월~12월 막대. 제철인 달을 채우고 이번 달에 테두리를 둘러 "언제부터 언제까지"를 그림으로 보여 줍니다.
+/// 1월~12월 막대. 제철인 달을 그 달의 계절색으로 채우고 이번 달에 테두리를 둘러 "언제부터 언제까지"를 그림으로 보여 줍니다.
 class SeasonBar extends StatelessWidget {
   const SeasonBar({super.key, required this.months, required this.month, required this.lang});
   final List<int> months;
@@ -66,7 +80,7 @@ class SeasonBar extends StatelessWidget {
                     height: 8,
                     margin: const EdgeInsets.symmetric(horizontal: 1),
                     decoration: BoxDecoration(
-                      color: months.contains(m) ? AppColors.secondary : AppColors.line,
+                      color: months.contains(m) ? SeasonColors.forMonth(m).accent : AppColors.line,
                       borderRadius: BorderRadius.circular(2),
                       border: m == month ? Border.all(color: AppColors.primary, width: 2) : null,
                     ),
