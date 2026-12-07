@@ -1,6 +1,7 @@
 "use client";
 
 // 지도 · 지역 설명 · 장소 안내 · 특산물 상세 · 제철 · 축제 달력 · 모든 특산물 · 만날 수 있는 곳 · 퀴즈를 탭으로 나눠 엮습니다.
+// 맨 위 검색 칸(SiteSearch)으로 특산물 · 만날 곳 · 축제를 찾아 그 자리로 옮겨 갑니다.
 // 탭: 지도 | 제철 · 축제 | 모든 특산물 · 만날 곳 | 퀴즈 (지금 탭은 주소의 #, hooks/useTab.ts)
 // 상태는 hooks/useGuide.ts 가 들고 있어 탭을 옮겨도 고른 지역 · 특산물이 그대로입니다. 여기서는 조각들을 배치만 합니다.
 import { useState } from "react";
@@ -15,9 +16,11 @@ import { PlaceCard } from "./PlaceCard";
 import { DeckQuiz } from "./DeckQuiz";
 import { RegionPanel } from "./RegionPanel";
 import { SeasonBand } from "./SeasonBand";
+import { SiteSearch } from "./SiteSearch";
 import { SpecialtyDetail } from "./SpecialtyDetail";
 import { chip } from "./ui";
 import { useGuide } from "@/hooks/useGuide";
+import { useEvents } from "@/hooks/useEvents";
 import { useLang } from "@/hooks/useLang";
 import { useTab } from "@/hooks/useTab";
 import type { GuideAction } from "@/lib/chat";
@@ -32,6 +35,8 @@ export function SpecialtyExplorer() {
   const month = today.getMonth() + 1;
   // 제철 띠에 보여 줄 달: 처음에는 이번 달, 안내자가 "n월 제철 보기"를 고르면 그 달
   const [seasonMonth, setSeasonMonth] = useState(month);
+  // 사이트 검색에 쓸 축제(받지 못하면 축제만 빼고 찾습니다)
+  const { events } = useEvents(lang, month);
 
   // 특산물 상세와 장소 안내는 지도 탭에 있어서, 다른 탭에서 고르면 지도 탭의 그 자리로 옮겨 줍니다.
   function openSpecialty(id: string) {
@@ -88,6 +93,7 @@ export function SpecialtyExplorer() {
   return (
     <div className="space-y-12">
       {/* 탭 메뉴는 위쪽 고정 헤더 하나로(본문에 같은 메뉴를 또 두지 않음). */}
+      <SiteSearch regions={guide.regions} places={guide.places} events={events} onSelectSpecialty={openSpecialty} onSelectPlace={showPlaceOnMap} onSelectEvent={showEventOnMap} />
 
       {tab === "map" && (
       <section id="map" className="scroll-mt-28 xl:scroll-mt-16 space-y-6" aria-labelledby="map-title">
