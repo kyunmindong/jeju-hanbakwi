@@ -8,10 +8,12 @@ import 'package:flutter/material.dart';
 import '../controllers/events_controller.dart';
 import '../controllers/guide_controller.dart' show LoadStatus;
 import '../guide.dart';
+import '../fresh_i18n.dart';
 import '../i18n.dart';
 import '../models/gotgan.dart';
 import '../theme.dart';
 import '../travel.dart';
+import 'fresh_parts.dart';
 import 'links.dart';
 import 'state_views.dart';
 
@@ -79,6 +81,8 @@ class FestivalCalendar extends StatelessWidget {
             const SizedBox(height: 18),
             Text(c.festivals(month), style: titleStyle(22)),
             const SizedBox(height: 10),
+            ChangeNoteBox(freshOf(lang).festival),
+            const SizedBox(height: 10),
             if (events.status == LoadStatus.loading)
               Text(t.load.wait, style: const TextStyle(fontSize: 14, color: AppColors.muted)),
             if (events.status == LoadStatus.error)
@@ -120,10 +124,10 @@ class FestivalCalendar extends StatelessWidget {
               ),
               const SizedBox(height: 12),
             ],
-            if (events.status == LoadStatus.ready && events.events.isNotEmpty) NoteText(c.changeNote),
             const SizedBox(height: 28),
             Text(c.experiences, style: titleStyle(22)),
             const SizedBox(height: 8),
+            if (experiences.isNotEmpty) ...[ChangeNoteBox(freshOf(lang).experience), const SizedBox(height: 4)],
             if (experiences.isEmpty)
               Text(c.noExperiences, style: const TextStyle(fontSize: 14, color: AppColors.muted))
             else
@@ -143,6 +147,7 @@ class FestivalCalendar extends StatelessWidget {
                           '${x.specialty.name} · ${x.region.name} · ${x.experience.duration} · ${priceText(x.experience.price, lang)}',
                           style: const TextStyle(fontSize: 12, color: AppColors.muted),
                         ),
+                        Text(freshOf(lang).label(x.experience.checkedOn), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
                       ],
                     ),
                   ),

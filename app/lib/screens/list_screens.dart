@@ -5,10 +5,12 @@
 import 'package:flutter/material.dart';
 
 import '../app_scope.dart';
+import '../fresh_i18n.dart';
 import '../guide.dart';
 import '../theme.dart';
 import '../travel.dart';
 import '../widgets/festival_calendar.dart';
+import '../widgets/fresh_parts.dart';
 import '../widgets/guide_parts.dart';
 import '../widgets/season_tag.dart';
 import '../widgets/state_views.dart';
@@ -47,6 +49,8 @@ class SeasonScreen extends StatelessWidget {
                     Text(picked ? t.pickedTitle(shown) : t.title, style: titleStyle(28, color: AppColors.sand)),
                     const SizedBox(height: 6),
                     Text(picked ? t.pickedBody : t.body, style: TextStyle(fontSize: 14, color: faint)),
+                    const SizedBox(height: 4),
+                    Text(freshOf(guide.lang).season, style: TextStyle(fontSize: 12, color: faint)),
                     if (picked)
                       TextButton(
                         onPressed: guide.resetSeason,
@@ -246,6 +250,8 @@ class PlacesScreen extends StatelessWidget {
                             ),
                             const SizedBox(height: 8),
                             PlaceAccessView(place: p, today: guide.today, t: t, compact: true),
+                            const SizedBox(height: 6),
+                            AsOfLine(text: freshOf(guide.lang), date: p.checkedOn, sourceUrl: p.sourceUrl),
                           ],
                         ),
                       ),

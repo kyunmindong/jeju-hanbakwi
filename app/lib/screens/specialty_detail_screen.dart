@@ -3,10 +3,12 @@
 import 'package:flutter/material.dart';
 
 import '../app_scope.dart';
+import '../fresh_i18n.dart';
 import '../guide.dart';
 import '../i18n.dart';
 import '../models/gotgan.dart';
 import '../theme.dart';
+import '../widgets/fresh_parts.dart';
 import '../widgets/photo_views.dart';
 import '../widgets/season_tag.dart';
 import '../widgets/state_views.dart';
@@ -128,6 +130,8 @@ class _DetailBody extends StatelessWidget {
         NoteText(d.seasonLegend),
         const SizedBox(height: 6),
         SeasonBar(months: s.seasonMonths, month: month, lang: lang),
+        const SizedBox(height: 8),
+        ChangeNoteBox(freshOf(lang).season),
 
         // ② 왜 거기서 날까: 이 특산물을 직접 말하는 환경 글을 먼저, 지역의 나머지 글은 접어 둠(지역 설명을 그대로 되풀이하지 않게)
         _Step(n: 2, title: steps[1]),
@@ -206,6 +210,8 @@ class _DetailBody extends StatelessWidget {
                       Text(e.duration, style: const TextStyle(fontSize: 13, color: AppColors.muted)),
                     ],
                   ),
+                  const SizedBox(height: 4),
+                  AsOfLine(text: freshOf(lang), date: e.checkedOn, sourceUrl: e.sourceUrl),
                 ],
               ),
             ),

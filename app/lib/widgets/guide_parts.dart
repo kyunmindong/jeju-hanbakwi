@@ -4,9 +4,11 @@
 import 'package:flutter/material.dart';
 
 import '../guide.dart';
+import '../fresh_i18n.dart';
 import '../i18n.dart';
 import '../models/gotgan.dart';
 import '../theme.dart';
+import 'fresh_parts.dart';
 import 'links.dart';
 import 'season_tag.dart';
 import 'travel_parts.dart';
@@ -189,6 +191,10 @@ class PlaceCard extends StatelessWidget {
             ],
           ),
           PlaceAccessView(place: place, today: today, t: t),
+          const SizedBox(height: 10),
+          AsOfLine(text: t.fresh, date: place.checkedOn, sourceUrl: place.sourceUrl),
+          const SizedBox(height: 8),
+          ChangeNoteBox(t.fresh.place),
         ],
       ),
     );

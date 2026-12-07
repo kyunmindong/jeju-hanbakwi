@@ -57,17 +57,28 @@ class MadeProduct {
 
 /// 체험 프로그램. 가격은 1인 참고 비용(원).
 class Experience {
-  const Experience({required this.name, required this.price, required this.duration, required this.description});
+  const Experience({
+    required this.name,
+    required this.price,
+    required this.duration,
+    required this.description,
+    this.checkedOn,
+    this.sourceUrl = '',
+  });
   final String name;
   final int price;
   final String duration;
   final String description;
+  final String? checkedOn; // 자료 기준일 YYYY-MM-DD (010 전 서버는 null)
+  final String sourceUrl; // 확인한 곳 (없으면 '')
 
   factory Experience.fromJson(Map<String, dynamic> j) => Experience(
         name: j['name'] as String? ?? '',
         price: (j['price'] as num? ?? 0).toInt(),
         duration: j['duration'] as String? ?? '',
         description: j['description'] as String? ?? '',
+        checkedOn: j['checked_on'] as String?,
+        sourceUrl: j['source_url'] as String? ?? '',
       );
 }
 
@@ -209,6 +220,8 @@ class Place {
     this.olle = const [],
     this.marketDays = const [],
     this.mapUrl = '',
+    this.checkedOn,
+    this.sourceUrl = '',
   });
   final String id;
   final String name;
@@ -225,6 +238,8 @@ class Place {
   final List<String> olle; // 제주올레 코스 번호
   final List<int> marketDays; // 오일장 날의 끝자리 (예: [2, 7])
   final String mapUrl; // 카카오맵에서 이 장소를 찾는 링크. 없으면 '' (버튼을 숨김)
+  final String? checkedOn; // 자료 기준일 YYYY-MM-DD (010 전 서버는 null)
+  final String sourceUrl; // 정보를 확인한 곳 (없으면 '')
 
   factory Place.fromJson(Map<String, dynamic> j) {
     final at = j['at'] as List? ?? const [0, 0];
@@ -243,6 +258,8 @@ class Place {
       olle: _strings(j['olle']),
       marketDays: _ints(j['market_days']),
       mapUrl: j['map_url'] as String? ?? '',
+      checkedOn: j['checked_on'] as String?,
+      sourceUrl: j['source_url'] as String? ?? '',
     );
   }
 }
