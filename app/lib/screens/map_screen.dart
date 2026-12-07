@@ -10,6 +10,7 @@ import '../photos.dart';
 import '../theme.dart';
 import '../widgets/guide_parts.dart';
 import '../widgets/jeju_map_view.dart';
+import '../widgets/map_steps_view.dart';
 import '../widgets/photo_views.dart';
 import '../widgets/state_views.dart';
 import 'navigation.dart';
@@ -44,6 +45,15 @@ class MapScreen extends StatelessWidget {
                     const SizedBox(height: 10),
                     // 지도는 목적이 아니라 "어디서 무엇이 나는지" 찾는 도구라는 것을 먼저 알려 줍니다.
                     NoteText(t.learn.mapLead),
+                    const SizedBox(height: 12),
+                    MapStepsView(
+                      regions: guide.regions,
+                      month: guide.month,
+                      regionId: guide.region?.id,
+                      specialtyId: guide.specialty?.id,
+                      lang: guide.lang,
+                      onOpenSpecialty: (id) => openSpecialty(context, id),
+                    ),
                     const SizedBox(height: 16),
                     KeyedSubtree(
                       key: mapKey,
