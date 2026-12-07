@@ -14,7 +14,7 @@ from pathlib import Path
 
 from services.guide import RateLimiter, TooManyRequests  # noqa: F401  (라우터가 TooManyRequests 를 잡음)
 
-PRIVACY_VERSION = "2026-12-04"
+PRIVACY_VERSION = "2026-12-07"
 SESSION_DAYS = 30
 
 LOGIN_ID = re.compile(r"[a-z][a-z0-9_]{3,19}")
@@ -211,5 +211,74 @@ def withdraw(repo, token: str | None, password: str) -> None:
 
 def erase(repo, member: dict) -> None:
     """회원의 개인정보를 남김없이 지웁니다(탈퇴 · 관리자 삭제 공통).
-    회원 줄(아이디 · 닉네임 · 비밀번호 해시 · 동의 기록) · 로그인 토큰 · 관리 기록(updated_by)의 아이디."""
+    회원 줄(아이디 · 닉네임 · 비밀번호 해시 · 동의 기록) · 로그인 토큰 · 계정에 저장한 퀴즈 기록 · 관리 기록(updated_by)의 아이디."""
+    repo.delete_quiz_record(member["id"])  # DB 는 on delete cascade 로도 지우지만, 표가 늦게 생긴 경우까지 확실히
     repo.delete_member(member["id"], member["login_id"])
+
+
+# ── 퀴즈 기록 계정 저장 (선택) ──
+
+QUIZ_TYPES = ("food", "region", "season", "life")
+MAX_COUNT = 1_000_000
+MAX_LEARNED = 300
+MAX_DAYS = 60
+DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
+SPECIALTY_ID = re.compile(r"[a-z0-9][a-z0-9-]{0,63}")
+
+
+def _count(v, name: str) -> int:
+    if isinstance(v, bool) or not isinstance(v, int) or not 0 <= v <= MAX_COUNT:
+        raise BadInput(f"퀴즈 기록의 {name} 는 0 이상 정수여야 해요.")
+    return v
+
+
+def clean_quiz_record(raw) -> dict:
+    """화면이 보낸 퀴즈 기록을 정해진 모양으로만 받습니다(다른 칸은 버림)."""
+    if not isinstance(raw, dict):
+        raise BadInput("퀴즈 기록 모양이 맞지 않아요.")
+    by_type = raw.get("byType")
+    if not isinstance(by_type, dict):
+        raise BadInput("퀴즈 기록의 byType 이 없어요.")
+    learned, days = raw.get("learned"), raw.get("days")
+    if not isinstance(learned, list) or not all(isinstance(x, str) and SPECIALTY_ID.fullmatch(x) for x in learned):
+        raise BadInput("퀴즈 기록의 learned 는 특산물 id 목록이어야 해요.")
+    if not isinstance(days, list) or not all(isinstance(x, str) and DAY.fullmatch(x) for x in days):
+        raise BadInput("퀴즈 기록의 days 는 YYYY-MM-DD 목록이어야 해요.")
+    if len(learned) > MAX_LEARNED or len(days) > MAX_DAYS:
+        raise BadInput("퀴즈 기록이 너무 길어요.")
+    record = {
+        "answered": _count(raw.get("answered"), "answered"),
+        "correct": _count(raw.get("correct"), "correct"),
+        "rounds": _count(raw.get("rounds"), "rounds"),
+        "perfect": _count(raw.get("perfect"), "perfect"),
+        "byType": {t: _count(by_type.get(t, 0), f"byType.{t}") for t in QUIZ_TYPES},
+        "learned": list(dict.fromkeys(learned)),
+        "days": list(dict.fromkeys(days)),
+    }
+    if record["correct"] > record["answered"] or record["perfect"] > record["rounds"]:
+        raise BadInput("퀴즈 기록의 수가 서로 맞지 않아요.")
+    return record
+
+
+def _quiz_view(row) -> dict:
+    if not row:
+        return {"linked": False, "record": None, "agreed_at": None, "updated_at": None}
+    return {"linked": True, "record": row["record"], "agreed_at": str(row["agreed_at"]), "updated_at": str(row["updated_at"])}
+
+
+def get_quiz_record(repo, token: str | None) -> dict:
+    member = current(repo, token)
+    return _quiz_view(repo.get_quiz_record(member["id"]))
+
+
+def save_quiz_record(repo, token: str | None, body: dict) -> dict:
+    member = current(repo, token)
+    if body.get("agree") is not True:
+        raise BadInput("퀴즈 기록을 계정에 저장하려면 동의가 필요해요.")
+    record = clean_quiz_record(body.get("record"))
+    return _quiz_view(repo.save_quiz_record(member["id"], record))
+
+
+def delete_quiz_record(repo, token: str | None) -> None:
+    member = current(repo, token)
+    repo.delete_quiz_record(member["id"])

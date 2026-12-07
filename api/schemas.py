@@ -339,6 +339,19 @@ class MemberMe(MemberPublic):
     privacy_agreed_at: str
 
 
+class QuizRecordBody(BaseModel):
+    """퀴즈 기록 계정 저장. record 의 모양은 services/members.clean_quiz_record 가 검사합니다."""
+    agree: bool = False
+    record: dict[str, Any] = Field(default_factory=dict)
+
+
+class QuizRecordView(BaseModel):
+    linked: bool
+    record: dict[str, Any] | None = None
+    agreed_at: str | None = None
+    updated_at: str | None = None
+
+
 class AssistChanged(BaseModel):
     field: str
     before: Any = None

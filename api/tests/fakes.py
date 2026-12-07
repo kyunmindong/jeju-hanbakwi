@@ -123,6 +123,8 @@ class FakeRepo:
         self.guide_usage: dict[tuple[str, str], int] = {}  # (기기 또는 '*', day) → 쓴 횟수
         self.members: dict[str, dict] = {}  # id → 회원 줄
         self.sessions: dict[str, tuple[str, str]] = {}  # 토큰 해시 → (회원 id, 끝나는 시각)
+        self.quiz_records: dict[str, dict] = {}  # 회원 id → {record, agreed_at, updated_at} (011_quiz_records.sql)
+        self.quiz_table = True  # False 면 011 을 실행하기 전 DB 흉내
 
     def list_spots(self, page=1, size=20):
         start = (page - 1) * size
@@ -258,3 +260,25 @@ class FakeRepo:
                 row["updated_by"] = ""
         self.members.pop(member_id, None)
         self.sessions = {k: v for k, v in self.sessions.items() if v[0] != member_id}  # on delete cascade
+        self.quiz_records.pop(member_id, None)  # on delete cascade
+
+    # ---------- 퀴즈 기록 계정 저장 (011_quiz_records.sql 과 같은 규칙) ----------
+    def get_quiz_record(self, member_id):
+        row = self.quiz_records.get(member_id) if self.quiz_table else None
+        return dict(row) if row else None
+
+    def save_quiz_record(self, member_id, record):
+        if not self.quiz_table:
+            from repo import QuizTableMissing
+
+            raise QuizTableMissing()
+        old = self.quiz_records.get(member_id)
+        self.quiz_records[member_id] = {
+            "record": record,
+            "agreed_at": old["agreed_at"] if old else "2026-12-07T10:00:00+00:00",
+            "updated_at": f"2026-12-07T10:00:{len(self.quiz_records):02d}+00:00",
+        }
+        return dict(self.quiz_records[member_id])
+
+    def delete_quiz_record(self, member_id):
+        self.quiz_records.pop(member_id, None)

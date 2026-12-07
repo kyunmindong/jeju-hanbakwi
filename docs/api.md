@@ -462,12 +462,15 @@
 | GET | `/members/me` | 필요 | 내 정보 |
 | POST | `/members/logout` | 필요 | 이 기기의 토큰을 끝냄 |
 | DELETE | `/members/me` | 필요 | 회원 탈퇴 (개인정보를 남김없이 바로 지움, 아래) |
+| GET | `/members/me/quiz-record` | 필요 | 계정에 저장한 퀴즈 기록 (연결했을 때만) |
+| PUT | `/members/me/quiz-record` | 필요 | 퀴즈 기록을 계정에 저장 · 연결 (선택 동의 `agree: true`) |
+| DELETE | `/members/me/quiz-record` | 필요 | 연결 끊기: 서버의 퀴즈 기록을 바로 지움 |
 
 ### GET /members/privacy
 
 ```json
 {
-  "version": "2026-12-04",
+  "version": "2026-12-07",
   "policy":  { "title": "개인정보 처리방침", "sections": [{ "heading": "1. 처리하는 개인정보", "lines": ["…", "- …"] }] },
   "consent": { "title": "개인정보 수집 · 이용 동의서", "sections": [{ "heading": "수집 항목", "lines": ["…"] }] }
 }
@@ -479,7 +482,7 @@
 ### POST /members/signup
 
 ```json
-{ "login_id": "jeju_fan", "nickname": "감귤러버", "password": "abcd1234", "over_14": true, "agree_privacy": true, "privacy_version": "2026-12-04" }
+{ "login_id": "jeju_fan", "nickname": "감귤러버", "password": "abcd1234", "over_14": true, "agree_privacy": true, "privacy_version": "2026-12-07" }
 ```
 
 - `login_id`: 영문 소문자로 시작, 영문 소문자 · 숫자 · `_` 4~20자 (대문자는 소문자로 바꿔 받음)
@@ -532,8 +535,34 @@
 
 - `members` 줄: 아이디 · 닉네임 · 비밀번호 해시 · 만 14세 확인 · 동의 버전과 시각 · 가입 시각 · 관리자 표시
 - `member_sessions`: 그 회원의 모든 로그인 토큰(해시) — 모든 기기에서 바로 로그아웃
+- `quiz_records`: 계정에 연결한 퀴즈 기록(있으면, on delete cascade)
 - 관리 기록: 그 회원이 관리자로 고친 축제 · 만날 곳 · 특산물의 `updated_by`(아이디)를 `""` 로 비움. 고친 내용과 `updated_at` 은 사이트 자료라 남깁니다.
 - 지우는 표시만 하는 방식(soft delete)이 아니라 줄 자체를 지웁니다. 다른 표(안내자 이용 횟수 등)에는 회원을 알아볼 정보를 두지 않습니다.
+
+### 퀴즈 기록 계정 연결 (선택) — `/members/me/quiz-record`
+
+퀴즈 기록은 기본으로 **그 기기에만** 저장합니다(웹 localStorage · 앱 SharedPreferences). 회원은 원하면 기록을 계정에 저장해 다른 기기에서도 이어 볼 수 있습니다.
+연결은 선택 동의이며(가입 동의와 따로), 화면에서 동의 글을 보여 주고 켤 때만 `agree: true` 로 저장합니다. 끄면 서버의 기록을 바로 지웁니다(기기의 기록은 남음).
+표는 `supabase/migrations/011_quiz_records.sql` (`quiz_records`, 회원마다 한 줄). 011 을 실행하기 전 서버에서는 GET 이 `linked: false`, PUT 이 `503` 입니다.
+
+QuizRecord 모양(웹 `lib/quizRecord.ts` · 앱 `quiz_record.dart` 와 같음):
+
+```json
+{ "answered": 12, "correct": 9, "rounds": 4, "perfect": 1,
+  "byType": { "food": 3, "region": 2, "season": 2, "life": 2 },
+  "learned": ["tangerine", "omegi"], "days": ["2026-12-06", "2026-12-07"] }
+```
+
+- 수는 0 이상 정수(1,000,000 까지), `correct ≤ answered`, `perfect ≤ rounds`. `learned` 는 특산물 id 300개까지, `days` 는 `YYYY-MM-DD` 최근 60개까지. 모양이 틀리면 `400`.
+
+**GET** `200`: `{ "linked": true, "record": QuizRecord, "agreed_at": "…", "updated_at": "…" }` · 연결 안 했으면 `{ "linked": false, "record": null, "agreed_at": null, "updated_at": null }`.
+
+**PUT** 몸: `{ "agree": true, "record": QuizRecord }` → `200` 은 GET 과 같은 모양. `agree` 가 `true` 가 아니면 `400`. 처음 저장한 때가 동의 시각(`agreed_at`)이고, 다시 저장해도 바뀌지 않습니다.
+화면은 켤 때 기기 기록과 서버 기록을 합쳐(수는 큰 쪽, 목록은 합침) 저장하고, 그 뒤 문제를 풀 때마다 저장합니다.
+
+**DELETE** `204` (없어도 `204`).
+
+토큰이 없거나 틀리면 셋 다 `401`.
 
 ## 관리자 (축제 · 만날 곳 · 특산물 고치기 · 회원 관리)
 

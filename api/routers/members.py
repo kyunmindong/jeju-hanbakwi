@@ -8,7 +8,8 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
 
 from repo import get_repo
 from routers.guide import _client_key
-from schemas import MemberAuth, MemberLogin, MemberMe, MemberSignup, MemberWithdraw, PrivacyDoc
+from repo import QuizTableMissing
+from schemas import MemberAuth, MemberLogin, MemberMe, MemberSignup, MemberWithdraw, PrivacyDoc, QuizRecordBody, QuizRecordView
 from services import members
 from services.guide import TooManyRequests
 
@@ -74,4 +75,36 @@ def withdraw(body: MemberWithdraw, token: str | None = Depends(_token), repo=Dep
         members.withdraw(repo, token, body.password)
     except members.WrongLogin:
         raise HTTPException(status_code=401, detail="비밀번호가 맞지 않아요. 탈퇴하지 않았어요.")
+    return Response(status_code=204)
+
+
+# ── 퀴즈 기록 계정 저장 (선택, docs/api.md "퀴즈 기록 계정 연결") ──
+
+
+@router.get("/me/quiz-record", response_model=QuizRecordView)
+def get_quiz_record(token: str | None = Depends(_token), repo=Depends(get_repo)):
+    try:
+        return members.get_quiz_record(repo, token)
+    except members.WrongLogin:
+        raise HTTPException(status_code=401, detail=NEED_LOGIN)
+
+
+@router.put("/me/quiz-record", response_model=QuizRecordView)
+def save_quiz_record(body: QuizRecordBody, token: str | None = Depends(_token), repo=Depends(get_repo)):
+    try:
+        return members.save_quiz_record(repo, token, body.model_dump())
+    except members.WrongLogin:
+        raise HTTPException(status_code=401, detail=NEED_LOGIN)
+    except members.BadInput as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except QuizTableMissing:
+        raise HTTPException(status_code=503, detail="퀴즈 기록 계정 저장을 준비 중이에요. 기록은 이 기기에 그대로 있어요.")
+
+
+@router.delete("/me/quiz-record", status_code=204)
+def delete_quiz_record(token: str | None = Depends(_token), repo=Depends(get_repo)):
+    try:
+        members.delete_quiz_record(repo, token)
+    except members.WrongLogin:
+        raise HTTPException(status_code=401, detail=NEED_LOGIN)
     return Response(status_code=204)

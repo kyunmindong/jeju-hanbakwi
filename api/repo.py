@@ -21,12 +21,23 @@
   delete_member_session(token_hash) → 그 토큰을 지움
   list_members() → 모든 회원(비밀번호 해시 빼고)
   get_member(member_id) → 회원 또는 None
-  delete_member(member_id, login_id) → 회원 · 그 토큰을 지우고, 고친 기록(updated_by)의 아이디도 비움
+  delete_member(member_id, login_id) → 회원 · 그 토큰 · 퀴즈 기록을 지우고, 고친 기록(updated_by)의 아이디도 비움
+  get_quiz_record(member_id) → {record, agreed_at, updated_at} 또는 None (011 전이면 None)
+  save_quiz_record(member_id, record) → 저장한 줄 (처음이면 agreed_at 이 지금, 011 전이면 QuizTableMissing)
+  delete_quiz_record(member_id) → 지움 (없어도 됨)
 """
 
+from datetime import datetime, timezone
 from functools import lru_cache
 
 from postgrest.exceptions import APIError
+
+# 표가 없을 때 PostgREST 가 주는 코드 (migration 을 아직 실행하지 않음)
+_NO_TABLE = {"PGRST205", "42P01"}
+
+
+class QuizTableMissing(Exception):
+    """011_quiz_records.sql 을 아직 실행하지 않음 (503)"""
 from supabase import Client, create_client
 
 from config import settings
@@ -187,7 +198,37 @@ class SupabaseRepo:
         # 완전 삭제: 관리자로 고친 기록에 남은 아이디를 먼저 비우고, 회원 줄을 지웁니다(토큰은 on delete cascade).
         for table in ("events", "places", "specialties"):
             self.db.table(table).update({"updated_by": ""}).eq("updated_by", login_id).execute()
-        self.db.table("members").delete().eq("id", member_id).execute()
+        self.db.table("members").delete().eq("id", member_id).execute()  # 퀴즈 기록도 on delete cascade
+
+    # 퀴즈 기록 계정 저장 (011_quiz_records.sql)
+    def get_quiz_record(self, member_id: str):
+        try:
+            q = self.db.table("quiz_records").select("record, agreed_at, updated_at").eq("member_id", member_id)
+            result = q.limit(1).execute()
+        except APIError as e:
+            if e.code in _NO_TABLE:
+                return None
+            raise
+        return result.data[0] if result.data else None
+
+    def save_quiz_record(self, member_id: str, record: dict) -> dict:
+        # agreed_at 은 보내지 않아 처음 넣을 때의 기본값(now())이 남습니다.
+        row = {"member_id": member_id, "record": record, "updated_at": datetime.now(timezone.utc).isoformat()}
+        try:
+            q = self.db.table("quiz_records").upsert(row, on_conflict="member_id")
+            q.execute()
+        except APIError as e:
+            if e.code in _NO_TABLE:
+                raise QuizTableMissing() from e
+            raise
+        return self.get_quiz_record(member_id)
+
+    def delete_quiz_record(self, member_id: str) -> None:
+        try:
+            self.db.table("quiz_records").delete().eq("member_id", member_id).execute()
+        except APIError as e:
+            if e.code not in _NO_TABLE:
+                raise
 
 
 def get_repo() -> SupabaseRepo:

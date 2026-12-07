@@ -364,7 +364,7 @@ def test_bad_cursor_or_limit_is_400(client, admin_h, params, message):
 
 def _leftovers(repo, *words) -> list:
     """가짜 DB 전체에서 words 가 남은 곳을 찾습니다."""
-    blob = repr([repo.members, repo.sessions, repo.events, repo.places, repo.specialties])
+    blob = repr([repo.members, repo.sessions, repo.quiz_records, repo.events, repo.places, repo.specialties])
     return [w for w in words if w in blob]
 
 
