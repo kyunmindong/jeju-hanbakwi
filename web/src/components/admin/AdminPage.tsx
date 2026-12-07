@@ -8,6 +8,8 @@ import { useMember } from "@/hooks/useMember";
 import { fetchGuideData } from "@/lib/api";
 import { AdminEvents } from "./AdminEvents";
 import { adminUi, Notice } from "./AdminParts";
+import { AdminPlaces } from "./AdminPlaces";
+import { AdminSpecialties } from "./AdminSpecialties";
 
 type Option = { id: string; name: string };
 /** 폼의 고르기 칸(지역 · 장소 · 특산물)에 쓸 한국어 이름 목록 */
@@ -113,8 +115,8 @@ export function AdminPage() {
       {optionsError && <Notice kind="error">지역 · 장소 · 특산물 목록을 받지 못했어요. 고르기 칸이 비어 있을 수 있어요.</Notice>}
       <div role="tabpanel">
         {tab === "events" && <AdminEvents options={options} onChanged={loadOptions} />}
-        {tab === "places" && <p className="text-sm text-muted">준비 중이에요.</p>}
-        {tab === "specialties" && <p className="text-sm text-muted">준비 중이에요.</p>}
+        {tab === "places" && <AdminPlaces options={options} onChanged={loadOptions} />}
+        {tab === "specialties" && <AdminSpecialties onChanged={loadOptions} />}
       </div>
     </div>
   );

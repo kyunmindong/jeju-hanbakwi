@@ -112,3 +112,111 @@ export function eventBody(f: EventForm): Record<string, unknown> {
     checked_on: f.checkedOn || null,
   };
 }
+
+// ── 만날 곳 ──
+// 지도 자리는 섬 가운데(한라산)에서 본 각도(0 = 동쪽, 90 = 남쪽)와 거리(0 = 가운데, 1 = 해안)로 적습니다.
+
+export const PLACE_KINDS = ["시장", "식당", "카페", "체험·전시"] as const;
+export const PLACE_MODES = ["버스", "도보", "배", "차"] as const;
+
+export type PlaceForm = {
+  id: string;
+  name: string;
+  kind: string;
+  area: string;
+  description: string;
+  specialtyIds: string[];
+  mapAngle: string;
+  mapDistance: string;
+  modes: string[];
+  carFree: boolean;
+  howToGet: string;
+  walkTip: string;
+  olle: string; // "1, 1-1" 처럼 쉼표로
+  marketDays: number[]; // 오일장 날의 끝자리 0~9
+  mapUrl: string;
+};
+
+export function emptyPlace(): PlaceForm {
+  return {
+    id: "",
+    name: "",
+    kind: "시장",
+    area: "",
+    description: "",
+    specialtyIds: [],
+    mapAngle: "",
+    mapDistance: "",
+    modes: [],
+    carFree: false,
+    howToGet: "",
+    walkTip: "",
+    olle: "",
+    marketDays: [],
+    mapUrl: "",
+  };
+}
+
+export function placeToForm(row: AdminRow): PlaceForm {
+  const num = (v: unknown) => (typeof v === "number" ? String(v) : "");
+  return {
+    id: row.id,
+    name: str(row.name),
+    kind: str(row.kind),
+    area: str(row.area),
+    description: str(row.description),
+    specialtyIds: strs(row.specialty_ids),
+    mapAngle: num(row.map_angle),
+    mapDistance: num(row.map_distance),
+    modes: strs(row.modes),
+    carFree: row.car_free === true,
+    howToGet: str(row.how_to_get),
+    walkTip: str(row.walk_tip),
+    olle: strs(row.olle).join(", "),
+    marketDays: nums(row.market_days),
+    mapUrl: str(row.map_url),
+  };
+}
+
+/** 숫자 칸: 비었으면 null, 숫자가 아니면 글자 그대로 보내 서버가 한국어로 알려 주게 합니다. */
+function numberOrRaw(v: string): number | string | null {
+  const t = v.trim();
+  if (!t) return null;
+  const n = Number(t);
+  return Number.isFinite(n) ? n : t;
+}
+
+export function placeBody(f: PlaceForm): Record<string, unknown> {
+  return {
+    id: f.id.trim().toLowerCase(),
+    name: f.name,
+    kind: f.kind,
+    area: f.area,
+    description: f.description,
+    specialty_ids: f.specialtyIds,
+    map_angle: numberOrRaw(f.mapAngle),
+    map_distance: numberOrRaw(f.mapDistance),
+    modes: f.modes,
+    car_free: f.carFree,
+    how_to_get: f.howToGet,
+    walk_tip: f.walkTip,
+    olle: f.olle
+      .split(/[,，、\s]+/)
+      .map((o) => o.trim())
+      .filter(Boolean),
+    market_days: f.marketDays,
+    map_url: f.mapUrl,
+  };
+}
+
+// ── 특산물 (소개 · 역사 · 제철 달만) ──
+
+export type SpecialtyForm = { id: string; name: string; story: string; history: string; seasonMonths: number[] };
+
+export function specialtyToForm(row: AdminRow): SpecialtyForm {
+  return { id: row.id, name: str(row.name), story: str(row.story), history: str(row.history), seasonMonths: nums(row.season_months) };
+}
+
+export function specialtyBody(f: SpecialtyForm): Record<string, unknown> {
+  return { story: f.story, history: f.history, season_months: f.seasonMonths };
+}

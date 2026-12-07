@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { editedLabel, emptyEvent, eventBody, eventToForm, isoDay, toggle } from "./adminForm";
+import { editedLabel, emptyEvent, emptyPlace, eventBody, eventToForm, isoDay, placeBody, placeToForm, specialtyBody, specialtyToForm, toggle } from "./adminForm";
 import { toMemberInfo, type AdminRow } from "./api";
 
 const ROW: AdminRow = {
@@ -84,5 +84,52 @@ describe("회원 관리자 표시", () => {
     expect(toMemberInfo({ ...me, is_admin: true }).isAdmin).toBe(true);
     expect(toMemberInfo({ ...me, is_admin: false }).isAdmin).toBe(false);
     expect(toMemberInfo(me).isAdmin).toBe(false); // 옛 서버
+  });
+});
+
+const PLACE: AdminRow = {
+  id: "dongmun-market",
+  name: "동문시장",
+  kind: "시장",
+  area: "제주시 일도1동",
+  description: "귤과 갈치를 팔아요.",
+  specialty_ids: ["citrus"],
+  map_angle: 270,
+  map_distance: 0.95,
+  modes: ["버스", "도보"],
+  car_free: true,
+  how_to_get: "버스",
+  walk_tip: "",
+  olle: ["17", "18"],
+  market_days: [],
+  map_url: "https://map.kakao.com/x",
+  updated_at: null,
+  updated_by: "",
+};
+
+describe("만날 곳 폼", () => {
+  it("서버 줄 → 폼 → 몸통이 같은 값을 돌려줍니다", () => {
+    const f = placeToForm(PLACE);
+    expect(f.olle).toBe("17, 18");
+    expect(f.mapAngle).toBe("270");
+    const { updated_at, updated_by, ...rest } = PLACE;
+    void updated_at;
+    void updated_by;
+    expect(placeBody(f)).toEqual(rest);
+  });
+
+  it("올레는 쉼표 · 띄어쓰기로 나누고, 숫자 칸은 비면 null · 숫자가 아니면 글자 그대로", () => {
+    const body = placeBody({ ...emptyPlace(), olle: " 1,1-1  21 ", mapAngle: "", mapDistance: "멀리" });
+    expect(body.olle).toEqual(["1", "1-1", "21"]);
+    expect(body.map_angle).toBeNull();
+    expect(body.map_distance).toBe("멀리");
+  });
+});
+
+describe("특산물 폼", () => {
+  it("소개 · 역사 · 제철 달만 보냅니다", () => {
+    const row: AdminRow = { id: "omegi", name: "오메기떡", category: "전통 음식", story: "차조 떡", history: "", season_months: [1, 2], updated_at: null, updated_by: "" };
+    const f = specialtyToForm(row);
+    expect(specialtyBody({ ...f, story: "새 소개" })).toEqual({ story: "새 소개", history: "", season_months: [1, 2] });
   });
 });
