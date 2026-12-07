@@ -10,6 +10,7 @@ import '../config.dart';
 import '../i18n.dart';
 import '../member.dart';
 import '../models/gotgan.dart';
+import '../quiz_record.dart';
 
 /// 서버가 돌려준 오류(또는 서버에 닿지 못한 상황)를 담습니다.
 /// 화면에 보여 줄 문구는 언어마다 달라서 여기에는 넣지 않고, 화면이 i18n.dart 의 문구를 씁니다.
@@ -157,6 +158,25 @@ class ApiClient {
   /// 회원 탈퇴. 비밀번호가 틀리면 401 이고 지우지 않습니다.
   Future<void> withdraw(String token, String password) =>
       _send('DELETE', '/members/me', token: token, body: {'password': password});
+
+  // ── 퀴즈 기록 계정 저장 (선택, docs/api.md "퀴즈 기록 계정 연결") ──
+
+  /// 계정에 저장한 퀴즈 기록. 연결하지 않았으면 linked: false.
+  Future<({bool linked, QuizRecord? record})> getQuizRecord(String token) async =>
+      _quizView(await _get('/members/me/quiz-record', headers: _bearer(token)));
+
+  /// 켤 때와 문제를 풀 때마다. agree 는 화면에서 동의 글을 보여 주고 누른 뒤에만 true 로 보냅니다.
+  Future<({bool linked, QuizRecord? record})> putQuizRecord(String token, QuizRecord record) async =>
+      _quizView(await _send('PUT', '/members/me/quiz-record', token: token, body: {'agree': true, 'record': record.toJson()}));
+
+  /// 연결 끊기: 서버의 퀴즈 기록을 바로 지웁니다(이 기기의 기록은 남음).
+  Future<void> deleteQuizRecord(String token) => _send('DELETE', '/members/me/quiz-record', token: token);
+
+  ({bool linked, QuizRecord? record}) _quizView(Object? json) {
+    final m = json is Map ? json : const {};
+    final linked = m['linked'] == true;
+    return (linked: linked, record: linked ? QuizRecord.parse(jsonEncode(m['record'])) : null);
+  }
 
   ({String token, Member member}) _session(Map<String, dynamic> json) => (
         token: (json['token'] as String?) ?? '',

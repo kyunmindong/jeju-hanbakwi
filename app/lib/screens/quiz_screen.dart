@@ -3,12 +3,15 @@
 // 판이 끝나면 점수보다 "이번에 새로 알게 된 것"(풀이)을 먼저 보여 주고, 덱을 다 풀면 몇 문제 중 몇 개를 맞혔는지와 다시 풀기를 안내합니다.
 // 상태 바꾸기는 quiz_deck.dart 의 함수로만 하고, 글은 문제 id 로 그때그때 그 언어로 만듭니다(풀다가 언어를 바꿔도 같은 문제).
 // 푼 기록과 배지는 이 휴대폰에 쌓고(quiz_record.dart) 아래 "내 퀴즈 기록" 카드로 보여 주며, 판이 끝날 때 새로 받은 배지를 알려 줍니다.
+// 판이 끝나면 틀린 문제만 다시 풀 수 있고, 답 · 풀이마다 그 특산물이 나는 지역을 지도에서 바로 볼 수 있습니다.
+// 기록 카드 맨 위에 "이 기기에만 저장" 안내를 눈에 띄게 두고, 회원은 동의하고 계정에도 저장할 수 있습니다(켜면 기기 · 서버 기록을 합침).
 // Flutter 3.47 부터 material_ui 로 옮기라는 안내가 나오지만, 수업의 이전 Flutter 에서도 돌도록 그대로 씁니다.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'dart:math';
 
 import '../app_scope.dart';
+import '../models/gotgan.dart';
 import '../quiz_deck.dart';
 import '../quiz_record.dart';
 import '../theme.dart';
@@ -35,6 +38,10 @@ class _QuizScreenState extends State<QuizScreen> {
   QuizRecord _roundStart = const QuizRecord();
   List<BadgeId> _fresh = const [];
 
+  /// 계정 저장(선택): 확인한 토큰 · 연결됨 · 서버에 묻는 중 · 마지막 저장 실패
+  String? _checkedToken;
+  bool _linked = false, _syncBusy = false, _syncFailed = false;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -46,6 +53,104 @@ class _QuizScreenState extends State<QuizScreen> {
   void _keep(QuizRecord next) {
     _record = next;
     AppScope.of(context).quizRecords.save(next);
+    _push(next);
+  }
+
+  /// 계정에서 합친 기록을 화면 · 기기에 반영. 새 배지 비교 기준도 맞춥니다(합친 것을 "새로 받음"으로 보이지 않게).
+  void _adopt(QuizRecord merged) {
+    if (!mounted) return;
+    AppScope.of(context).quizRecords.save(merged);
+    setState(() {
+      _record = merged;
+      _roundStart = merged;
+    });
+  }
+
+  /// 로그인 상태가 바뀌면 서버에 연결돼 있는지 묻고, 연결돼 있으면 기기 기록과 합쳐 양쪽을 맞춥니다.
+  Future<void> _check(String? token) async {
+    _checkedToken = token;
+    if (token == null) {
+      if (_linked) setState(() => _linked = false);
+      return;
+    }
+    final api = AppScope.of(context).member.api;
+    try {
+      final v = await api.getQuizRecord(token);
+      if (!mounted || _checkedToken != token) return;
+      setState(() => _linked = v.linked);
+      final server = v.record;
+      if (!v.linked || server == null) return;
+      final merged = mergeRecords(_record ?? const QuizRecord(), server);
+      _adopt(merged);
+      if (!sameRecord(merged, server)) await api.putQuizRecord(token, merged);
+    } catch (_) {
+      // 서버에 닿지 못하면 기기 기록만 씁니다.
+    }
+  }
+
+  void _push(QuizRecord r) {
+    final member = AppScope.of(context).member;
+    final token = member.token;
+    if (!_linked || token == null) return;
+    member.api.putQuizRecord(token, r).then((_) {
+      if (mounted && _syncFailed) setState(() => _syncFailed = false);
+    }, onError: (Object _) {
+      if (mounted) setState(() => _syncFailed = true);
+    });
+  }
+
+  Future<void> _link() async {
+    final member = AppScope.of(context).member;
+    final token = member.token;
+    if (token == null) return;
+    setState(() => _syncBusy = true);
+    try {
+      final now = await member.api.getQuizRecord(token);
+      final merged = mergeRecords(_record ?? const QuizRecord(), now.record ?? const QuizRecord());
+      await member.api.putQuizRecord(token, merged);
+      _adopt(merged);
+      if (mounted) {
+        setState(() {
+          _linked = true;
+          _syncFailed = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) setState(() => _syncFailed = true);
+    } finally {
+      if (mounted) setState(() => _syncBusy = false);
+    }
+  }
+
+  Future<void> _unlink() async {
+    final scope = AppScope.of(context);
+    final r = quizRecordTextOf(scope.guide.lang);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        content: Text(r.unlinkAsk),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(r.cancel)),
+          TextButton(key: const Key('quiz-unlink-ok'), onPressed: () => Navigator.pop(ctx, true), child: Text(r.unlink)),
+        ],
+      ),
+    );
+    final token = scope.member.token;
+    if (ok != true || token == null || !mounted) return;
+    setState(() => _syncBusy = true);
+    try {
+      await scope.member.api.deleteQuizRecord(token);
+      if (mounted) {
+        setState(() {
+          _linked = false;
+          _syncFailed = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) setState(() => _syncFailed = true);
+    } finally {
+      if (mounted) setState(() => _syncBusy = false);
+    }
   }
 
   void _answer(DeckQuestion q, int i) {
@@ -94,6 +199,7 @@ class _QuizScreenState extends State<QuizScreen> {
     );
     if (ok != true || !mounted) return;
     await scope.quizRecords.clear();
+    _push(const QuizRecord()); // 계정에 저장 중이면 서버 기록도 비움
     setState(() {
       _record = const QuizRecord();
       _roundStart = const QuizRecord();
@@ -117,10 +223,19 @@ class _QuizScreenState extends State<QuizScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final guide = AppScope.of(context).guide;
+    final scope = AppScope.of(context);
+    final guide = scope.guide;
+    final member = scope.member;
     return ListenableBuilder(
-      listenable: guide,
+      listenable: Listenable.merge([guide, member]),
       builder: (context, _) {
+        if (member.token != _checkedToken) {
+          final token = member.token;
+          _checkedToken = token;
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) _check(token);
+          });
+        }
         final d = guide.t.deck;
         final bank = _bank;
         final ids = bank == null ? const <String>[] : deckIds(guide.regions, guide.month, bank);
@@ -132,6 +247,19 @@ class _QuizScreenState extends State<QuizScreen> {
         String nameOf(String id) =>
             guide.regions.expand((r) => r.specialties).where((s) => s.id == id).firstOrNull?.name ?? '';
         void open(String id) => openSpecialty(context, id);
+        final rt = quizRecordTextOf(guide.lang);
+        Region? regionOf(String specialtyId) => guide.regions.where((r) => r.specialties.any((s) => s.id == specialtyId)).firstOrNull;
+        // "○○ 지도에서 보기": 그 특산물이 나는 지역을 지도 탭에서 엽니다.
+        Widget regionLink(String specialtyId) {
+          final region = regionOf(specialtyId);
+          if (region == null) return const SizedBox.shrink();
+          return TextButton.icon(
+            key: Key('quiz-region-$specialtyId'),
+            onPressed: () => showRegionOnMap(context, region.id, null),
+            icon: const Icon(Icons.place_outlined, size: 16),
+            label: Text(rt.goRegion(region.name)),
+          );
+        }
 
         final Widget body;
         if (state == null) {
@@ -149,6 +277,7 @@ class _QuizScreenState extends State<QuizScreen> {
                   onChoose: (i) => _answer(q, i),
                   onOpen: () => open(q.specialtyId),
                   onNext: _next,
+                  regionLink: regionLink,
                 );
         } else {
           body = _RoundResult(
@@ -159,6 +288,9 @@ class _QuizScreenState extends State<QuizScreen> {
             fresh: _fresh,
             onNextRound: () => _begin(playNextRound(state)),
             onAgain: () => _begin(startDeck(ids, _newSeed())),
+            regionLink: regionLink,
+            retryLabel: rt.retryWrong(wrongIds(state).length),
+            onRetry: wrongIds(state).isEmpty ? null : () => _begin(retryWrong(state)),
           );
         }
 
@@ -183,7 +315,18 @@ class _QuizScreenState extends State<QuizScreen> {
                     body,
                     if (ids.isNotEmpty && _record != null) ...[
                       const SizedBox(height: 20),
-                      _RecordCard(record: _record!, onClear: _forget),
+                      _RecordCard(
+                        record: _record!,
+                        onClear: _forget,
+                        account: (
+                          isMember: member.token != null,
+                          linked: member.token != null && _linked,
+                          busy: _syncBusy,
+                          failed: _syncFailed,
+                          onLink: _link,
+                          onUnlink: _unlink,
+                        ),
+                      ),
                     ],
                   ],
                 ),
@@ -213,6 +356,7 @@ class _QuestionCard extends StatelessWidget {
     required this.state,
     required this.question,
     required this.openLabel,
+    required this.regionLink,
     required this.onChoose,
     required this.onOpen,
     required this.onNext,
@@ -222,6 +366,7 @@ class _QuestionCard extends StatelessWidget {
   final String openLabel;
   final ValueChanged<int> onChoose;
   final VoidCallback onOpen, onNext;
+  final Widget Function(String specialtyId) regionLink;
 
   @override
   Widget build(BuildContext context) {
@@ -288,6 +433,7 @@ class _QuestionCard extends StatelessWidget {
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       TextButton(onPressed: onOpen, child: Text(openLabel)),
+                      regionLink(question.specialtyId),
                       FilledButton(
                         onPressed: onNext,
                         child: Text(state.index + 1 < state.round.length ? d.next : d.seeResult),
@@ -327,8 +473,16 @@ class _RoundResult extends StatelessWidget {
     required this.fresh,
     required this.onNextRound,
     required this.onAgain,
+    required this.regionLink,
+    required this.retryLabel,
+    required this.onRetry,
   });
   final DeckState state;
+  final Widget Function(String specialtyId) regionLink;
+
+  /// 틀린 문제 다시 풀기(틀린 것이 없으면 null)
+  final String retryLabel;
+  final VoidCallback? onRetry;
 
   /// 이번 판에서 새로 받은 배지
   final List<BadgeId> fresh;
@@ -368,7 +522,13 @@ class _RoundResult extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       _Explain(q.explain),
-                      TextButton(onPressed: () => onOpen(q.specialtyId), child: Text(d.open(nameOf(q.specialtyId)))),
+                      Wrap(
+                        spacing: 4,
+                        children: [
+                          TextButton(onPressed: () => onOpen(q.specialtyId), child: Text(d.open(nameOf(q.specialtyId)))),
+                          regionLink(q.specialtyId),
+                        ],
+                      ),
                     ],
                   ),
                 ),
@@ -382,6 +542,13 @@ class _RoundResult extends StatelessWidget {
               Text(d.totalScore(state.correct, state.total), style: const TextStyle(fontSize: 13, color: AppColors.muted)),
               const SizedBox(height: 8),
               Align(alignment: Alignment.centerLeft, child: FilledButton(onPressed: onNextRound, child: Text(d.nextRound))),
+              if (onRetry != null) ...[
+                const SizedBox(height: 8),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: OutlinedButton(key: const Key('quiz-retry-wrong'), onPressed: onRetry, child: Text(retryLabel)),
+                ),
+              ],
             ] else ...[
               const Divider(color: AppColors.line),
               const SizedBox(height: 8),
@@ -390,6 +557,13 @@ class _RoundResult extends StatelessWidget {
               Text(d.doneBody(state.correct, state.total), style: const TextStyle(fontSize: 14, height: 1.5)),
               const SizedBox(height: 10),
               Align(alignment: Alignment.centerLeft, child: FilledButton(onPressed: onAgain, child: Text(d.again))),
+              if (onRetry != null) ...[
+                const SizedBox(height: 8),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: OutlinedButton(key: const Key('quiz-retry-wrong'), onPressed: onRetry, child: Text(retryLabel)),
+                ),
+              ],
             ],
           ],
         ),
@@ -427,10 +601,13 @@ class _NewBadges extends StatelessWidget {
 }
 
 /// "내 퀴즈 기록" 카드: 숫자 넷과 배지 여섯 개. 아직 못 받은 배지는 흐리게, 조건과 진행도(예: 4 / 10)를 함께.
+typedef _Account = ({bool isMember, bool linked, bool busy, bool failed, VoidCallback onLink, VoidCallback onUnlink});
+
 class _RecordCard extends StatelessWidget {
-  const _RecordCard({required this.record, required this.onClear});
+  const _RecordCard({required this.record, required this.onClear, required this.account});
   final QuizRecord record;
   final VoidCallback onClear;
+  final _Account account;
 
   @override
   Widget build(BuildContext context) {
@@ -453,8 +630,8 @@ class _RecordCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(r.title, style: titleStyle(20)),
-          const SizedBox(height: 4),
-          Text(r.note, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+          const SizedBox(height: 10),
+          _StorageNote(account: account),
           const SizedBox(height: 12),
           if (record.answered == 0)
             Text(r.empty, style: const TextStyle(fontSize: 14, color: AppColors.muted))
@@ -566,6 +743,62 @@ class _OptionButton extends StatelessWidget {
             if (icon != null) Icon(icon, size: 18, color: border),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// 어디에 저장되는지: 기기에만(주황 테두리) · 계정에도(초록 테두리). 회원은 동의하고 켜고 끌 수 있습니다.
+class _StorageNote extends StatelessWidget {
+  const _StorageNote({required this.account});
+  final _Account account;
+
+  @override
+  Widget build(BuildContext context) {
+    final r = quizRecordTextOf(AppScope.of(context).guide.lang);
+    final linked = account.linked;
+    final color = linked ? AppColors.secondary : AppColors.primary;
+    const muted = TextStyle(fontSize: 13, height: 1.45, color: AppColors.muted);
+    return Container(
+      key: Key(linked ? 'quiz-storage-linked' : 'quiz-storage-device'),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.07),
+        border: Border.all(color: color.withValues(alpha: 0.6), width: 2),
+        borderRadius: BorderRadius.circular(AppRadius.card),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(linked ? Icons.cloud_done_outlined : Icons.smartphone, color: color, size: 22),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(linked ? r.linkedTitle : r.deviceTitle, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                const SizedBox(height: 4),
+                Text(linked ? r.linkedBody : r.deviceBody, style: muted),
+                if (!account.isMember) ...[
+                  const SizedBox(height: 4),
+                  Text(r.guestHint, style: muted),
+                ],
+                if (account.isMember && !linked) ...[
+                  const SizedBox(height: 8),
+                  Text(r.linkConsent, style: const TextStyle(fontSize: 12, height: 1.45)),
+                  const SizedBox(height: 8),
+                  FilledButton(key: const Key('quiz-link'), onPressed: account.busy ? null : account.onLink, child: Text(r.link)),
+                ],
+                if (linked)
+                  TextButton(key: const Key('quiz-unlink'), onPressed: account.busy ? null : account.onUnlink, child: Text(r.unlink)),
+                if (account.failed) ...[
+                  const SizedBox(height: 4),
+                  Text(r.syncFailed, style: const TextStyle(fontSize: 12, color: AppColors.primary)),
+                ],
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

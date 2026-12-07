@@ -320,3 +320,13 @@ DeckState playNextRound(DeckState s) {
   if (next.ids.isEmpty) return s;
   return s._copy(round: next.ids, pos: next.pos, index: 0, clearChosen: true, picks: const []);
 }
+
+/// 이번 판에서 틀린 문제 id
+List<String> wrongIds(DeckState s) => [for (final p in s.picks) if (!p.right) p.id];
+
+/// 틀린 문제만 다시 한 판으로. 덱의 다음 자리(pos)는 그대로라, 다 풀면 원래 덱을 이어 갑니다. 틀린 것이 없으면 그대로. (웹 retryWrong 과 같음)
+DeckState retryWrong(DeckState s) {
+  final ids = wrongIds(s);
+  if (ids.isEmpty || deckPhase(s) == DeckPhase.question) return s;
+  return s._copy(round: ids, index: 0, clearChosen: true, picks: const []);
+}

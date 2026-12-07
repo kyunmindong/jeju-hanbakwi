@@ -20,6 +20,9 @@ class MemberController extends ChangeNotifier with SafeNotifier {
   /// 이 기기에 회원 토큰이 있으면 로그인한 것으로 봅니다(내 정보는 [member] 로 따로 받음).
   bool get loggedIn => _token != null;
 
+  /// 회원 주소를 부를 때 쓰는 토큰(퀴즈 기록 계정 저장). 로그인하지 않았으면 null.
+  String? get token => _token;
+
   /// 내 정보. 로그인했어도 아직 못 받았으면(서버가 꺼짐 등) null.
   Member? member;
 

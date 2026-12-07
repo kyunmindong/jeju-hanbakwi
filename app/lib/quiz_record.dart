@@ -1,8 +1,9 @@
 // 퀴즈 기록과 배지 (웹의 lib/quizRecord.ts · quizRecordText.ts 와 같은 규칙 · 같은 글).
-// 회원이 아니어도 쓸 수 있게 이 휴대폰에만 저장하고, 서버에는 보내지 않습니다.
+// 회원이 아니어도 쓸 수 있게 이 휴대폰에 저장합니다. 회원이 "계정에 저장"을 켰을 때만 서버에도 같은 기록을 둡니다(mergeRecords 로 합침).
 // 기록: 푼 문제 · 맞힌 문제 · 끝낸 판 · 만점 판 · 유형별로 맞힌 수 · 맞힌 특산물 · 푼 날.
 // 배지 여섯 개는 모두 이 기록에서 계산합니다(따로 저장하지 않음).
 import 'dart:convert';
+import 'dart:math';
 
 import 'guide_access.dart';
 import 'i18n.dart';
@@ -81,6 +82,22 @@ class QuizRecord {
     }
   }
 }
+
+/// 두 기기의 기록 합치기(계정 저장을 켤 때): 수는 큰 쪽, 맞힌 특산물 · 푼 날은 합침. (웹 mergeRecords 와 같음)
+QuizRecord mergeRecords(QuizRecord a, QuizRecord b) {
+  final days = {...a.days, ...b.days}.toList()..sort();
+  return QuizRecord(
+    answered: max(a.answered, b.answered),
+    correct: max(a.correct, b.correct),
+    rounds: max(a.rounds, b.rounds),
+    perfect: max(a.perfect, b.perfect),
+    byType: {for (final t in DeckType.values) t: max(a.rightIn(t), b.rightIn(t))},
+    learned: {...a.learned, ...b.learned}.toList(),
+    days: days.length > _maxDays ? days.sublist(days.length - _maxDays) : days,
+  );
+}
+
+bool sameRecord(QuizRecord a, QuizRecord b) => jsonEncode(a.toJson()) == jsonEncode(b.toJson());
 
 /// 이 기기의 날짜(YYYY-MM-DD)
 String dayKey(DateTime d) =>
@@ -195,8 +212,27 @@ class QuizRecordText {
     required this.clear,
     required this.clearAsk,
     required this.cancel,
+    required this.deviceTitle,
+    required this.deviceBody,
+    required this.guestHint,
+    required this.linkConsent,
+    required this.link,
+    required this.linkedTitle,
+    required this.linkedBody,
+    required this.unlink,
+    required this.unlinkAsk,
+    required this.syncFailed,
+    required this.retryWrong,
+    required this.goRegion,
   });
   final String title, note, answered, correct, rate, perfect, empty, badgesTitle, earned, newBadge, clear, clearAsk, cancel;
+
+  /// 눈에 띄는 저장 안내 · 계정 저장(선택)
+  final String deviceTitle, deviceBody, guestHint, linkConsent, link, linkedTitle, linkedBody, unlink, unlinkAsk, syncFailed;
+
+  /// 판이 끝난 뒤 · 답을 고른 뒤
+  final String Function(int n) retryWrong;
+  final String Function(String name) goRegion;
   final Map<BadgeId, BadgeText> badges;
 
   String progress(int value, int goal) => '$value / $goal';
@@ -240,6 +276,18 @@ const _ko = QuizRecordText(
   clear: '기록 지우기',
   clearAsk: '이 기기의 퀴즈 기록과 배지를 모두 지울까요?',
   cancel: '취소',
+  deviceTitle: '이 기기에만 저장돼요',
+  deviceBody: '다른 휴대폰이나 웹에서는 보이지 않고, 앱을 지우면 사라져요.',
+  guestHint: '로그인하면 원할 때 내 계정에도 저장할 수 있어요.',
+  linkConsent: '동의하면 퀴즈 기록(푼 수 · 맞힌 수 · 맞힌 특산물 · 푼 날)을 내 계정에 저장해 다른 기기에서도 이어 봐요. 언제든 끌 수 있고, 끄거나 탈퇴하면 서버에서 바로 지워요.',
+  link: '동의하고 계정에 저장',
+  linkedTitle: '내 계정에 저장 중',
+  linkedBody: '로그인한 다른 기기에서도 이 기록과 배지를 이어 봐요.',
+  unlink: '계정 저장 끄기',
+  unlinkAsk: '서버에 저장한 퀴즈 기록을 지울까요? 이 기기의 기록은 남아요.',
+  syncFailed: '계정에 저장하지 못했어요. 기록은 이 기기에 그대로 있어요.',
+  retryWrong: _koRetry,
+  goRegion: _koRegion,
 );
 
 const _en = QuizRecordText(
@@ -264,6 +312,18 @@ const _en = QuizRecordText(
   clear: 'Clear record',
   clearAsk: 'Clear the quiz record and badges on this device?',
   cancel: 'Cancel',
+  deviceTitle: 'Saved on this device only',
+  deviceBody: "It won't show on other phones or the web, and deleting the app removes it.",
+  guestHint: "Log in if you'd like to save it to your account too.",
+  linkConsent: 'If you agree, your quiz record (questions answered, correct answers, specialties learned, days played) is saved to your account so you can continue on other devices. You can turn it off anytime; turning it off or leaving deletes it from the server right away.',
+  link: 'Agree and save to my account',
+  linkedTitle: 'Saving to my account',
+  linkedBody: "Continue this record and your badges on other devices where you're logged in.",
+  unlink: 'Stop saving to my account',
+  unlinkAsk: 'Delete the quiz record saved on the server? The record on this device stays.',
+  syncFailed: "Couldn't save to your account. Your record is still on this device.",
+  retryWrong: _enRetry,
+  goRegion: _enRegion,
 );
 
 const _ja = QuizRecordText(
@@ -288,6 +348,18 @@ const _ja = QuizRecordText(
   clear: '記録を消す',
   clearAsk: 'この端末のクイズ記録とバッジをすべて消しますか？',
   cancel: 'キャンセル',
+  deviceTitle: 'この端末にだけ保存されます',
+  deviceBody: 'ほかのスマホやウェブでは表示されず、アプリを消すと消えます。',
+  guestHint: 'ログインすると、希望に応じてアカウントにも保存できます。',
+  linkConsent: '同意すると、クイズ記録（解いた数・正解数・覚えた特産物・解いた日）をアカウントに保存し、ほかの端末でも続きが見られます。いつでもオフにでき、オフにするか退会するとサーバーからすぐ消えます。',
+  link: '同意してアカウントに保存',
+  linkedTitle: 'アカウントに保存中',
+  linkedBody: 'ログインしたほかの端末でも、この記録とバッジの続きが見られます。',
+  unlink: 'アカウント保存をオフ',
+  unlinkAsk: 'サーバーに保存したクイズ記録を消しますか？この端末の記録は残ります。',
+  syncFailed: 'アカウントに保存できませんでした。記録はこの端末に残っています。',
+  retryWrong: _jaRetry,
+  goRegion: _jaRegion,
 );
 
 const _zh = QuizRecordText(
@@ -312,4 +384,25 @@ const _zh = QuizRecordText(
   clear: '清除记录',
   clearAsk: '要清除这台设备上的答题记录和徽章吗？',
   cancel: '取消',
+  deviceTitle: '只保存在这台设备上',
+  deviceBody: '在其他手机或网页上看不到，删除应用后会消失。',
+  guestHint: '登录后，可按需保存到你的账号。',
+  linkConsent: '同意后，答题记录（答题数、答对数、学到的特产、答题日期）会保存到你的账号，在其他设备上也能继续查看。可随时关闭，关闭或注销后会立即从服务器删除。',
+  link: '同意并保存到账号',
+  linkedTitle: '正在保存到我的账号',
+  linkedBody: '在已登录的其他设备上也能继续查看这份记录和徽章。',
+  unlink: '停止保存到账号',
+  unlinkAsk: '要删除保存在服务器上的答题记录吗？这台设备上的记录会保留。',
+  syncFailed: '未能保存到账号。记录仍在这台设备上。',
+  retryWrong: _zhRetry,
+  goRegion: _zhRegion,
 );
+
+String _koRetry(int n) => '틀린 문제 다시 풀기 ($n)';
+String _koRegion(String name) => '$name 지도에서 보기';
+String _enRetry(int n) => 'Retry wrong answers ($n)';
+String _enRegion(String name) => 'See $name on the map';
+String _jaRetry(int n) => '間違えた問題をもう一度 ($n)';
+String _jaRegion(String name) => '$nameを地図で見る';
+String _zhRetry(int n) => '重做答错的题 ($n)';
+String _zhRegion(String name) => '在地图上看$name';
