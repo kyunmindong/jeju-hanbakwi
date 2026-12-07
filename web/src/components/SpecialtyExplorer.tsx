@@ -94,7 +94,7 @@ export function SpecialtyExplorer() {
   return (
     <div className="space-y-12">
       {/* 탭 메뉴는 위쪽 고정 헤더 하나로(본문에 같은 메뉴를 또 두지 않음). */}
-      <SiteSearch regions={guide.regions} places={guide.places} events={events} onSelectSpecialty={openSpecialty} onSelectPlace={showPlaceOnMap} onSelectEvent={showEventOnMap} />
+      <SiteSearch regions={guide.regions} places={guide.places} events={events} month={month} onSelectSpecialty={openSpecialty} onSelectPlace={showPlaceOnMap} onSelectEvent={showEventOnMap} />
 
       {tab === "map" && (
       <section id="map" className="scroll-mt-28 xl:scroll-mt-16 space-y-6" aria-labelledby="map-title">
