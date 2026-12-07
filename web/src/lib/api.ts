@@ -358,9 +358,12 @@ export type AdminKind = "events" | "places" | "specialties";
 export type AdminRow = Record<string, unknown> & { id: string; name: string; updated_at: string | null; updated_by: string };
 
 /** 관리 목록 한 쪽. nextCursor 가 있으면 그 값으로 다음 쪽을 받습니다(docs/api.md "쪽 나눔", 커서 방식). */
+/** 관리 화면의 한 쪽 줄 수. 지금 자료(축제 11 · 장소 13 · 특산물 20)에서도 쪽 나눔이 실제로 쓰이도록 10 줄. */
+export const ADMIN_PAGE_SIZE = 10;
+
 export type AdminPage = { items: AdminRow[]; nextCursor: string | null };
 
-export async function adminList(kind: AdminKind, token: string, q = "", cursor: string | null = null, limit = 20): Promise<AdminPage> {
+export async function adminList(kind: AdminKind, token: string, q = "", cursor: string | null = null, limit = ADMIN_PAGE_SIZE): Promise<AdminPage> {
   const params = new URLSearchParams({ limit: String(limit) });
   if (q.trim()) params.set("q", q.trim());
   if (cursor) params.set("cursor", cursor);

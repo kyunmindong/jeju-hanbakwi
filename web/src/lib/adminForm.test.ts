@@ -156,6 +156,6 @@ describe("관리 목록 쪽 나눔 (커서)", () => {
     const url = new URL(fetchMock.mock.calls[0][0] as string);
     expect(url.searchParams.has("cursor")).toBe(false);
     expect(url.searchParams.has("q")).toBe(false);
-    expect(url.searchParams.get("limit")).toBe("20");
+    expect(url.searchParams.get("limit")).toBe("10");
   });
 });
