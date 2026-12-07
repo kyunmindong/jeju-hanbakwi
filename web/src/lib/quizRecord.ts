@@ -1,4 +1,5 @@
-// 퀴즈 기록과 배지. 회원이 아니어도 쓸 수 있게 이 기기(localStorage)에만 저장하고, 서버에는 보내지 않습니다.
+// 퀴즈 기록과 배지. 회원이 아니어도 쓸 수 있게 이 기기(localStorage)에 저장합니다.
+// 회원이 "계정에 저장"을 켰을 때만 서버에도 같은 기록을 둡니다(lib/api.ts quiz-record, 켤 때 mergeRecords 로 합침).
 // 기록: 푼 문제 · 맞힌 문제 · 끝낸 판 · 만점 판 · 유형별로 맞힌 수 · 맞힌 특산물 · 푼 날.
 // 배지 여섯 개는 모두 이 기록에서 계산합니다(따로 저장하지 않음). 앱(app/lib/quiz_record.dart)과 같은 규칙입니다.
 import type { KeyStore } from "./guideAccess";
@@ -79,6 +80,24 @@ export function newBadges(before: QuizRecord, after: QuizRecord): BadgeId[] {
 
 const count = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0);
 const texts = (v: unknown) => (Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === "string"))] : []);
+
+/** 두 기기의 기록 합치기(계정 저장을 켤 때): 수는 큰 쪽, 맞힌 특산물 · 푼 날은 합침. 같은 기록을 두 번 더하지 않게 더하지 않습니다. */
+export function mergeRecords(a: QuizRecord, b: QuizRecord): QuizRecord {
+  const max = (x: number, y: number) => Math.max(x, y);
+  return {
+    answered: max(a.answered, b.answered),
+    correct: max(a.correct, b.correct),
+    rounds: max(a.rounds, b.rounds),
+    perfect: max(a.perfect, b.perfect),
+    byType: { food: max(a.byType.food, b.byType.food), region: max(a.byType.region, b.byType.region), season: max(a.byType.season, b.byType.season), life: max(a.byType.life, b.byType.life) },
+    learned: [...new Set([...a.learned, ...b.learned])],
+    days: [...new Set([...a.days, ...b.days])].sort().slice(-MAX_DAYS),
+  };
+}
+
+export function sameRecord(a: QuizRecord, b: QuizRecord): boolean {
+  return JSON.stringify(a) === JSON.stringify(b);
+}
 
 /** 저장된 글을 기록으로. 모양이 이상하면 빈 기록(앱이 멈추지 않게). */
 export function parseRecord(raw: string | null): QuizRecord {

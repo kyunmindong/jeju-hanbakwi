@@ -1,14 +1,17 @@
 "use client";
 
 // "내 퀴즈 기록" 카드: 숫자 넷(푼 문제 · 맞힌 문제 · 정답률 · 만점 판)과 배지 여섯 개.
-// 아직 못 받은 배지는 흐리게, 받는 조건과 진행도(예: 4 / 10)를 함께 보여 줍니다. 기록은 이 기기에만 있습니다(lib/quizRecord.ts).
+// 아직 못 받은 배지는 흐리게, 받는 조건과 진행도(예: 4 / 10)를 함께 보여 줍니다.
+// 맨 위 안내 상자: 기본은 "이 기기에만 저장"(눈에 띄게), 회원은 동의하고 계정에 저장을 켜고 끌 수 있습니다(hooks/useQuizAccount.ts).
+import { Cloud, Smartphone } from "lucide-react";
+import type { QuizAccount } from "@/hooks/useQuizAccount";
 import { useLang } from "@/hooks/useLang";
 import { badgeStatus, type QuizRecord } from "@/lib/quizRecord";
 import { QUIZ_RECORD_TEXT } from "@/lib/quizRecordText";
 
-type Props = { record: QuizRecord; onClear: () => void };
+type Props = { record: QuizRecord; onClear: () => void; account: QuizAccount };
 
-export function QuizRecordCard({ record, onClear }: Props) {
+export function QuizRecordCard({ record, onClear, account }: Props) {
   const { lang } = useLang();
   const r = QUIZ_RECORD_TEXT[lang];
   const ko = lang === "ko" ? "break-keep" : "";
@@ -26,7 +29,50 @@ export function QuizRecordCard({ record, onClear }: Props) {
         <h3 id="quiz-record-title" className="font-serif text-2xl">
           {r.title}
         </h3>
-        <p className={`text-xs text-muted ${ko}`}>{r.note}</p>
+      </div>
+
+      {/* 어디에 저장되는지: 기기에만(주황 테두리) · 계정에도(초록 테두리) */}
+      <div
+        data-testid="quiz-storage"
+        data-linked={account.linked}
+        className={`flex gap-3 rounded-card border-2 px-4 py-3 ${account.linked ? "border-secondary bg-secondary/10" : "border-primary/60 bg-primary/5"}`}
+      >
+        {account.linked ? <Cloud size={22} aria-hidden="true" className="mt-0.5 shrink-0 text-secondary" /> : <Smartphone size={22} aria-hidden="true" className="mt-0.5 shrink-0 text-primary" />}
+        <div className={`min-w-0 space-y-2 text-sm ${ko}`}>
+          <p className="font-semibold">{account.linked ? r.linkedTitle : r.deviceTitle}</p>
+          <p className="text-muted">{account.linked ? r.linkedBody : r.deviceBody}</p>
+          {!account.isMember && <p className="text-muted">{r.guestHint}</p>}
+          {account.isMember && !account.linked && (
+            <>
+              <p className="text-xs leading-relaxed">{r.linkConsent}</p>
+              <button
+                type="button"
+                disabled={account.busy}
+                onClick={() => account.link(record)}
+                className="rounded-pill bg-ink px-4 py-1.5 text-sm text-sand hover:bg-primary disabled:opacity-50"
+              >
+                {r.link}
+              </button>
+            </>
+          )}
+          {account.linked && (
+            <button
+              type="button"
+              disabled={account.busy}
+              onClick={() => {
+                if (window.confirm(r.unlinkAsk)) account.unlink();
+              }}
+              className="border-b border-line pb-0.5 text-xs text-muted hover:border-primary hover:text-primary disabled:opacity-50"
+            >
+              {r.unlink}
+            </button>
+          )}
+          {account.failed && (
+            <p role="status" className="text-xs text-primary">
+              {r.syncFailed}
+            </p>
+          )}
+        </div>
       </div>
 
       {record.answered === 0 ? (

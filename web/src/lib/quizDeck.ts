@@ -224,3 +224,15 @@ export function playNextRound(s: DeckState): DeckState {
   if (ids.length === 0) return s;
   return { ...s, round: ids, pos, index: 0, chosen: null, picks: [] };
 }
+
+/** 이번 판에서 틀린 문제 id */
+export function wrongIds(s: DeckState): string[] {
+  return s.picks.filter((p) => !p.right).map((p) => p.id);
+}
+
+/** 틀린 문제만 다시 한 판으로. 덱에서 다음에 꺼낼 자리(pos)는 그대로라, 다 풀면 원래 덱을 이어 갑니다. 틀린 것이 없으면 그대로. */
+export function retryWrong(s: DeckState): DeckState {
+  const ids = wrongIds(s);
+  if (ids.length === 0 || deckPhase(s) === "question") return s;
+  return { ...s, round: ids, index: 0, chosen: null, picks: [] };
+}

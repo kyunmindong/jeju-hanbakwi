@@ -205,7 +205,7 @@ export function SpecialtyExplorer() {
         </div>
       )}
 
-      {tab === "quiz" && <DeckQuiz regions={guide.regions} onSelectSpecialty={openSpecialty} />}
+      {tab === "quiz" && <DeckQuiz regions={guide.regions} onSelectSpecialty={openSpecialty} onSelectRegion={(id) => showEventOnMap(id, null)} />}
 
       <ChatGuide regions={guide.regions} places={guide.places} month={month} onAction={runGuideAction} />
     </div>

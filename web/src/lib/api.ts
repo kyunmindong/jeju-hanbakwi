@@ -352,6 +352,23 @@ export async function deleteMe(token: string, password: string): Promise<void> {
   await memberCall("/members/me", { method: "DELETE", token, body: { password } });
 }
 
+// ── 퀴즈 기록 계정 저장 (선택, docs/api.md "퀴즈 기록 계정 연결") ──
+export type QuizRecordView = { linked: boolean; record: unknown; agreed_at: string | null; updated_at: string | null };
+
+export async function fetchQuizRecord(token: string): Promise<QuizRecordView> {
+  return (await memberCall("/members/me/quiz-record", { token })).json() as Promise<QuizRecordView>;
+}
+
+/** 켤 때와 문제를 풀 때마다 부릅니다. agree 는 화면에서 동의 글을 보여 주고 누른 뒤에만 true. */
+export async function putQuizRecord(token: string, record: unknown): Promise<QuizRecordView> {
+  return (await memberCall("/members/me/quiz-record", { method: "PUT", token, body: { agree: true, record } })).json() as Promise<QuizRecordView>;
+}
+
+/** 연결 끊기: 서버의 퀴즈 기록을 바로 지웁니다(이 기기의 기록은 남음). */
+export async function deleteQuizRecord(token: string): Promise<void> {
+  await memberCall("/members/me/quiz-record", { method: "DELETE", token });
+}
+
 // ── 관리자 (docs/api.md "관리자") ──
 // 한국어 원문만 주고받습니다. 서버가 관리자인지 확인하고(401 · 403), 틀린 칸은 400 과 한국어 설명({detail})을 줍니다.
 

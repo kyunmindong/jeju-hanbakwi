@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { KeyStore } from "./guideAccess";
-import { badgeStatus, clearRecord, dayKey, emptyRecord, loadRecord, newBadges, parseRecord, recordAnswer, recordRound, saveRecord, type QuizRecord } from "./quizRecord";
+import { badgeStatus, clearRecord, dayKey, emptyRecord, loadRecord, mergeRecords, newBadges, parseRecord, recordAnswer, recordRound, sameRecord, saveRecord, type QuizRecord } from "./quizRecord";
 import { QUIZ_RECORD_TEXT } from "./quizRecordText";
 import { LANGS } from "./i18n";
 
@@ -83,6 +83,30 @@ describe("퀴즈 기록", () => {
         expect(t.badges[b.id].name, `${lang} ${b.id}`).not.toBe("");
         expect(t.badges[b.id].how, `${lang} ${b.id}`).not.toBe("");
       }
+    }
+  });
+});
+
+describe("두 기기 기록 합치기(계정 저장을 켤 때)", () => {
+  it("수는 큰 쪽, 맞힌 특산물 · 푼 날은 합침(겹치지 않게, 날은 차례대로)", () => {
+    const a = answer(answer(emptyRecord(), "tangerine", true, "food", "2026-12-05"), "omegi", false, "food", "2026-12-05");
+    const b = answer(emptyRecord(), "carrot", true, "season", "2026-12-01");
+    const m = mergeRecords(a, b);
+    expect(m.answered).toBe(2);
+    expect(m.correct).toBe(1);
+    expect(m.byType).toEqual({ food: 1, region: 0, season: 1, life: 0 });
+    expect(m.learned).toEqual(["tangerine", "carrot"]);
+    expect(m.days).toEqual(["2026-12-01", "2026-12-05"]);
+    // 같은 기록을 합쳐도 늘지 않음
+    expect(sameRecord(mergeRecords(a, a), a)).toBe(true);
+  });
+
+  it("4개 언어 모두 저장 안내 · 계정 저장 · 다시 풀기 · 지역 글이 있다", () => {
+    for (const { code: lang } of LANGS) {
+      const t = QUIZ_RECORD_TEXT[lang];
+      for (const s of [t.deviceTitle, t.deviceBody, t.guestHint, t.linkConsent, t.link, t.linkedTitle, t.unlink, t.unlinkAsk, t.syncFailed]) expect(s).not.toBe("");
+      expect(t.retryWrong(2)).toContain("2");
+      expect(t.goRegion("구좌")).toContain("구좌");
     }
   });
 });

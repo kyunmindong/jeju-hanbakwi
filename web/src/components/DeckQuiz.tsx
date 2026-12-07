@@ -3,21 +3,24 @@
 // 퀴즈 탭: 섞은 덱에서 3문제씩, 보기 3개. 답을 고르면 맞고 틀린 까닭을 한두 문장으로 보여 주고 그 특산물 상세로 바로 갈 수 있게 합니다.
 // 판이 끝나면 점수보다 "이번에 새로 알게 된 것"(풀이)을 먼저 보여 주고, 덱을 다 풀면 몇 문제 중 몇 개를 맞혔는지와 다시 풀기를 안내합니다.
 // 푼 기록과 배지는 이 기기에 쌓고(lib/quizRecord.ts) 아래 "내 퀴즈 기록" 카드로 보여 주며, 판이 끝날 때 새로 받은 배지를 알려 줍니다.
+// 판이 끝나면 틀린 문제만 다시 풀 수 있고, 답 · 풀이마다 그 특산물이 나는 지역을 지도에서 바로 볼 수 있습니다.
+// 기록은 기본으로 이 기기에만, 회원이 동의하고 켜면 계정에도 저장합니다(hooks/useQuizAccount.ts).
 // 상태 바꾸기는 lib/quizDeck.ts 의 함수로만 하고, 글은 문제 id 로 그때그때 그 언어로 만듭니다(풀다가 언어를 바꿔도 같은 문제).
-import { Check, X } from "lucide-react";
+import { Check, MapPin, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useLang } from "@/hooks/useLang";
-import { advance, choose, deckIds, deckPhase, makeDeckQuestion, playNextRound, resetScore, startDeck, type DeckState } from "@/lib/quizDeck";
+import { useQuizAccount } from "@/hooks/useQuizAccount";
+import { advance, choose, deckIds, deckPhase, makeDeckQuestion, playNextRound, resetScore, retryWrong, startDeck, wrongIds, type DeckState } from "@/lib/quizDeck";
 import { clearRecord, dayKey, emptyRecord, loadRecord, newBadges, recordAnswer, recordRound, saveRecord, type BadgeId, type QuizRecord } from "@/lib/quizRecord";
 import { QUIZ_RECORD_TEXT } from "@/lib/quizRecordText";
 import { QuizRecordCard } from "./QuizRecordCard";
 import type { Region } from "@/lib/specialties";
 
-type Props = { regions: Region[]; onSelectSpecialty: (id: string) => void };
+type Props = { regions: Region[]; onSelectSpecialty: (id: string) => void; onSelectRegion: (regionId: string) => void };
 
 const newSeed = () => Math.floor(Math.random() * 1_000_000);
 
-export function DeckQuiz({ regions, onSelectSpecialty }: Props) {
+export function DeckQuiz({ regions, onSelectSpecialty, onSelectRegion }: Props) {
   const { lang, t } = useLang();
   const d = t.deck;
   const month = useMemo(() => new Date().getMonth() + 1, []);
@@ -35,6 +38,14 @@ export function DeckQuiz({ regions, onSelectSpecialty }: Props) {
   const ko = lang === "ko" ? "break-keep" : "";
   // "자세히 보기"에는 정답 글(문장일 수 있음)이 아니라 특산물 이름을 씁니다.
   const nameOf = (id: string) => regions.flatMap((r) => r.specialties).find((s) => s.id === id)?.name ?? "";
+  const regionOf = (id: string) => regions.find((r) => r.specialties.some((s) => s.id === id));
+  // 계정에 저장한 기록과 합쳐질 때: 화면 · 기기에 반영하고, 새 배지 비교 기준도 맞춥니다(합친 것을 "새로 받음"으로 보이지 않게).
+  const account = useQuizAccount((merged) => {
+    setRecord(merged);
+    saveRecord(merged);
+    setRoundStart(merged);
+  });
+  const wrong = wrongIds(state);
 
   function pick(i: number) {
     if (!question) return;
@@ -47,6 +58,7 @@ export function DeckQuiz({ regions, onSelectSpecialty }: Props) {
   function keep(next: QuizRecord) {
     setRecord(next);
     saveRecord(next);
+    account.push(next);
   }
 
   /** 다음 문제로. 판의 마지막 문제였으면 판을 기록하고 새 배지를 견줍니다. */
@@ -70,6 +82,7 @@ export function DeckQuiz({ regions, onSelectSpecialty }: Props) {
   function forget() {
     clearRecord();
     const empty = emptyRecord();
+    account.push(empty); // 계정에 저장 중이면 서버 기록도 비움
     setRecord(empty);
     setRoundStart(empty);
     setFresh([]);
@@ -132,6 +145,7 @@ export function DeckQuiz({ regions, onSelectSpecialty }: Props) {
                 <button type="button" onClick={() => onSelectSpecialty(question.specialtyId)} className="border-b border-ink pb-0.5 text-sm hover:border-primary hover:text-primary">
                   {d.open(nameOf(question.specialtyId))}
                 </button>
+                <RegionLink region={regionOf(question.specialtyId)} label={rt.goRegion} onSelect={onSelectRegion} />
                 <button type="button" onClick={goNext} className="rounded-pill bg-ink px-4 py-2 text-sm text-sand hover:bg-primary">
                   {state.index + 1 < state.round.length ? d.next : d.seeResult}
                 </button>
@@ -153,9 +167,12 @@ export function DeckQuiz({ regions, onSelectSpecialty }: Props) {
                     {q.answer}
                   </p>
                   <p className={ko}>{q.explain}</p>
-                  <button type="button" onClick={() => onSelectSpecialty(q.specialtyId)} className="mt-1 border-b border-ink pb-0.5 text-xs hover:border-primary hover:text-primary">
-                    {d.open(nameOf(q.specialtyId))}
-                  </button>
+                  <span className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
+                    <button type="button" onClick={() => onSelectSpecialty(q.specialtyId)} className="border-b border-ink pb-0.5 text-xs hover:border-primary hover:text-primary">
+                      {d.open(nameOf(q.specialtyId))}
+                    </button>
+                    <RegionLink region={regionOf(q.specialtyId)} label={rt.goRegion} onSelect={onSelectRegion} small />
+                  </span>
                 </li>
               );
             })}
@@ -173,6 +190,11 @@ export function DeckQuiz({ regions, onSelectSpecialty }: Props) {
               <button type="button" onClick={() => beginRound(playNextRound(state))} className="rounded-pill bg-ink px-4 py-2 text-sm text-sand hover:bg-primary">
                 {d.nextRound}
               </button>
+              {wrong.length > 0 && (
+                <button type="button" onClick={() => beginRound(retryWrong(state))} className="rounded-pill border border-ink px-4 py-2 text-sm hover:border-primary hover:text-primary">
+                  {rt.retryWrong(wrong.length)}
+                </button>
+              )}
             </div>
           ) : (
             <div className="space-y-3 border-t border-line pt-4">
@@ -181,12 +203,28 @@ export function DeckQuiz({ regions, onSelectSpecialty }: Props) {
               <button type="button" onClick={() => beginRound(startDeck(ids, newSeed()))} className="rounded-pill bg-ink px-4 py-2 text-sm text-sand hover:bg-primary">
                 {d.again}
               </button>
+              {wrong.length > 0 && (
+                <button type="button" onClick={() => beginRound(retryWrong(state))} className="rounded-pill border border-ink px-4 py-2 text-sm hover:border-primary hover:text-primary">
+                  {rt.retryWrong(wrong.length)}
+                </button>
+              )}
             </div>
           )}
         </div>
       )}
 
-      {ids.length > 0 && <QuizRecordCard record={record} onClear={forget} />}
+      {ids.length > 0 && <QuizRecordCard record={record} onClear={forget} account={account} />}
     </section>
+  );
+}
+
+/** "○○ 지도에서 보기": 그 특산물이 나는 지역을 지도 탭에서 엽니다. */
+function RegionLink({ region, label, onSelect, small = false }: { region: Region | undefined; label: (name: string) => string; onSelect: (id: string) => void; small?: boolean }) {
+  if (!region) return null;
+  return (
+    <button type="button" onClick={() => onSelect(region.id)} className={`inline-flex items-center gap-1 border-b border-ink pb-0.5 hover:border-primary hover:text-primary ${small ? "text-xs" : "text-sm"}`}>
+      <MapPin size={small ? 12 : 14} aria-hidden="true" />
+      {label(region.name)}
+    </button>
   );
 }

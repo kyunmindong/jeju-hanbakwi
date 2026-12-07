@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { LANGS } from "./i18n";
-import { PER_ROUND, QUIZ_BANK, SEASON_MAX, advance, choose, deckIds, deckPhase, makeDeckQuestion, nextRound, playNextRound, resetScore, shuffleDeck, startDeck } from "./quizDeck";
+import { PER_ROUND, QUIZ_BANK, SEASON_MAX, advance, choose, deckIds, deckPhase, makeDeckQuestion, nextRound, playNextRound, resetScore, retryWrong, shuffleDeck, startDeck, wrongIds } from "./quizDeck";
 import { REGIONS } from "./specialties";
 
 const all = REGIONS.flatMap((r) => r.specialties);
@@ -145,5 +145,35 @@ describe("기록 지우기와 함께 점수 비우기", () => {
     const r = resetScore(s);
     expect([r.correct, r.total]).toEqual([0, 0]);
     expect([r.index, r.chosen, r.round]).toEqual([s.index, s.chosen, s.round]);
+  });
+});
+
+describe("틀린 문제 다시 풀기", () => {
+  const play = (rights: boolean[]) => {
+    let s = startDeck(["a", "b", "c", "d", "e", "f"], 1);
+    for (const r of rights) s = advance(choose(s, 0, r));
+    return s;
+  };
+
+  it("판이 끝나면 틀린 문제만 한 판으로, 덱의 다음 자리는 그대로", () => {
+    const s = play([true, false, false]);
+    expect(deckPhase(s)).toBe("result");
+    const wrong = wrongIds(s);
+    expect(wrong).toHaveLength(2);
+    const r = retryWrong(s);
+    expect(r.round).toEqual(wrong);
+    expect(r.pos).toBe(s.pos);
+    expect(deckPhase(r)).toBe("question");
+    // 다시 푼 판이 끝나면 원래 덱의 다음 판으로 이어 감
+    const done = advance(choose(advance(choose(r, 0, true)), 0, true));
+    expect(deckPhase(done)).toBe("result");
+    expect(playNextRound(done).round).toEqual(s.order.slice(3, 6));
+  });
+
+  it("틀린 것이 없거나 아직 푸는 중이면 그대로", () => {
+    const all = play([true, true, true]);
+    expect(retryWrong(all)).toBe(all);
+    const mid = play([false]);
+    expect(retryWrong(mid)).toBe(mid);
   });
 });

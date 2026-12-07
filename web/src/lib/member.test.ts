@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ApiError, deleteMe, fetchMe, postLogin, postSignup, toMemberInfo } from "./api";
+import { ApiError, deleteMe, deleteQuizRecord, fetchMe, fetchQuizRecord, postLogin, postSignup, putQuizRecord, toMemberInfo } from "./api";
 import type { KeyStore } from "./guideAccess";
 import { MESSAGES } from "./i18n";
 import { canSignup, clearToken, errorMessage, formatDateTime, isLoginId, isNickname, isPassword, loadToken, saveToken, signupProblems } from "./member";
@@ -201,5 +201,25 @@ describe("날짜 표기", () => {
     expect(formatDateTime("2026-12-04T10:00:00+00:00", "en")).toContain("December 4, 2026");
     expect(formatDateTime("2026-12-04T16:00:00+00:00", "ko")).toContain("12월 5일"); // 서울은 다음 날 새벽 1시
     expect(formatDateTime("모름", "ko")).toBe("모름");
+  });
+});
+
+describe("퀴즈 기록 계정 저장 주소", () => {
+  it("GET · PUT(agree: true) · DELETE 를 회원 토큰과 함께 부른다", async () => {
+    const view = { linked: true, record: { answered: 1 }, agreed_at: "a", updated_at: "b" };
+    const fetchMock = vi.fn().mockImplementation(async () => new Response(JSON.stringify(view), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    expect(await fetchQuizRecord(TOKEN)).toEqual(view);
+    await putQuizRecord(TOKEN, { answered: 1 });
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }));
+    await deleteQuizRecord(TOKEN);
+    const calls = fetchMock.mock.calls;
+    expect(calls.map(([u, i]) => [String(u).replace(/^.*\/members/, "/members"), i.method])).toEqual([
+      ["/members/me/quiz-record", "GET"],
+      ["/members/me/quiz-record", "PUT"],
+      ["/members/me/quiz-record", "DELETE"],
+    ]);
+    expect(JSON.parse(calls[1][1].body)).toEqual({ agree: true, record: { answered: 1 } });
+    for (const [, i] of calls) expect(i.headers.Authorization).toBe(`Bearer ${TOKEN}`);
   });
 });
