@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../app_scope.dart';
 import '../controllers/guide_controller.dart';
 import '../i18n.dart';
+import '../search.dart';
 import '../theme.dart';
 import '../widgets/state_views.dart';
 import 'chat_screen.dart';
@@ -12,6 +13,7 @@ import 'list_screens.dart';
 import 'map_screen.dart';
 import 'member_screens.dart';
 import 'quiz_screen.dart';
+import 'search_screen.dart';
 
 /// 머리말(서비스 이름 · 언어 고르기)과 하단 탭 5개(지도 · 제철·축제 · 모든 특산물 · 만날 곳 · 퀴즈)를 담는 틀.
 /// 탭은 웹 머리말의 메뉴와 같은 차례입니다.
@@ -51,6 +53,12 @@ class HomeShell extends StatelessWidget {
           appBar: AppBar(
             title: Text(t.brand.name, style: titleStyle(18, color: AppColors.sand)),
             actions: [
+              IconButton(
+                key: const Key('search-button'),
+                tooltip: searchTextOf(guide.lang).label,
+                icon: const Icon(Icons.search),
+                onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SearchScreen())),
+              ),
               _LangMenu(current: guide.lang, label: t.nav.language, onChanged: guide.setLang),
               const _AccountButton(),
             ],
