@@ -245,6 +245,16 @@ class FakeRepo:
     def delete_member_session(self, token_hash):
         self.sessions.pop(token_hash, None)
 
-    def delete_member(self, member_id):
+    def list_members(self):
+        return [{k: v for k, v in m.items() if k != "password_hash"} for m in self.members.values()]
+
+    def get_member(self, member_id):
+        m = self.members.get(member_id)
+        return {k: v for k, v in m.items() if k != "password_hash"} if m else None
+
+    def delete_member(self, member_id, login_id):
+        for row in [*self.events, *self.places, *self.specialties]:
+            if row.get("updated_by") == login_id:
+                row["updated_by"] = ""
         self.members.pop(member_id, None)
         self.sessions = {k: v for k, v in self.sessions.items() if v[0] != member_id}  # on delete cascade

@@ -206,4 +206,10 @@ def withdraw(repo, token: str | None, password: str) -> None:
     member = current(repo, token)
     if not check_password(password or "", member["password_hash"]):
         raise WrongLogin()
-    repo.delete_member(member["id"])
+    erase(repo, member)
+
+
+def erase(repo, member: dict) -> None:
+    """회원의 개인정보를 남김없이 지웁니다(탈퇴 · 관리자 삭제 공통).
+    회원 줄(아이디 · 닉네임 · 비밀번호 해시 · 동의 기록) · 로그인 토큰 · 관리 기록(updated_by)의 아이디."""
+    repo.delete_member(member["id"], member["login_id"])

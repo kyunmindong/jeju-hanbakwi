@@ -64,8 +64,8 @@ def _key(row: dict) -> tuple[int, str]:
     return (int(row.get("sort_order") or 0), str(row["id"]))
 
 
-def encode_cursor(row: dict) -> str:
-    raw = json.dumps(list(_key(row)), ensure_ascii=False, separators=(",", ":")).encode()
+def encode_cursor(row: dict, key=_key) -> str:
+    raw = json.dumps(list(key(row)), ensure_ascii=False, separators=(",", ":")).encode()
     return base64.urlsafe_b64encode(raw).decode().rstrip("=")
 
 
@@ -80,17 +80,17 @@ def decode_cursor(cursor: str) -> tuple[int, str]:
         raise BadInput("다음 쪽 표시(cursor)가 올바르지 않아요. 목록을 처음부터 다시 받아 주세요.")
 
 
-def paginate(rows: list[dict], cursor: str | None, limit: int | None) -> tuple[list[dict], str | None]:
-    """(sort_order, id) 차례로 세워 cursor 다음부터 limit 줄. 더 있으면 마지막 줄의 커서를 함께 돌려줍니다."""
+def paginate(rows: list[dict], cursor: str | None, limit: int | None, key=_key) -> tuple[list[dict], str | None]:
+    """key 차례(기본 (sort_order, id))로 세워 cursor 다음부터 limit 줄. 더 있으면 마지막 줄의 커서를 함께 돌려줍니다."""
     size = PAGE_SIZE if limit is None else limit
     if isinstance(size, bool) or not isinstance(size, int) or not 1 <= size <= MAX_PAGE:
         raise BadInput(f"한 번에 받을 줄 수(limit)는 1~{MAX_PAGE} 사이로 적어 주세요.")
-    ordered = sorted(rows, key=_key)
+    ordered = sorted(rows, key=key)
     if cursor:
         after = decode_cursor(cursor)
-        ordered = [r for r in ordered if _key(r) > after]
+        ordered = [r for r in ordered if key(r) > after]
     page = ordered[:size]
-    return page, (encode_cursor(page[-1]) if len(ordered) > size else None)
+    return page, (encode_cursor(page[-1], key) if len(ordered) > size else None)
 
 
 # ── 칸 검사 도우미 ──
@@ -386,3 +386,45 @@ def update_specialty(repo, specialty_id: str, body: dict, admin: dict) -> dict:
     if saved is None:
         raise NotFound()
     return _admin_specialty(saved)
+
+
+# ── 회원 관리 (목록 · 검색 · 삭제) ──
+# 관리자 켜기 · 끄기는 SQL Editor 에서만(009_admin.sql). 삭제는 탈퇴와 같은 완전 삭제(members.erase).
+
+MEMBER_SEARCH = ("login_id", "nickname")
+MEMBER_FIELDS = ("id", "login_id", "nickname", "joined_at", "privacy_version", "privacy_agreed_at")
+
+
+class SelfDelete(Exception):
+    """관리 화면에서 나 자신을 지우려 함 (400)"""
+
+
+class AdminTarget(Exception):
+    """관리자를 지우려 함 (409)"""
+
+
+def _member_key(row: dict) -> tuple[int, str]:
+    """최근 가입한 회원부터: (-가입 시각 초, id)"""
+    joined = datetime.fromisoformat(str(row["joined_at"]).replace("Z", "+00:00"))
+    return (-int(joined.timestamp()), str(row["id"]))
+
+
+def _admin_member(row: dict) -> dict:
+    return {**{k: str(row[k]) if k.endswith("_at") else row.get(k) for k in MEMBER_FIELDS}, "is_admin": bool(row.get("is_admin"))}
+
+
+def list_members(repo, q: str | None = None, cursor: str | None = None, limit: int | None = None) -> dict:
+    found = [r for r in repo.list_members() if matches(r, q, MEMBER_SEARCH)]
+    rows, next_cursor = paginate(found, cursor, limit, _member_key)
+    return {"items": [_admin_member(r) for r in rows], "next_cursor": next_cursor, "total": len(found)}
+
+
+def delete_member(repo, member_id: str, admin: dict) -> None:
+    target = repo.get_member(member_id)
+    if not target:
+        raise NotFound()
+    if target["id"] == admin["id"]:
+        raise SelfDelete()
+    if target.get("is_admin"):
+        raise AdminTarget()
+    members.erase(repo, target)

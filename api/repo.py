@@ -19,7 +19,9 @@
   create_member_session(token_hash, member_id, expires_at) → 로그인 토큰(해시) 저장
   member_by_session(token_hash) → (회원, 끝나는 시각) 또는 None
   delete_member_session(token_hash) → 그 토큰을 지움
-  delete_member(member_id) → 회원과 그 토큰을 모두 지움
+  list_members() → 모든 회원(비밀번호 해시 빼고)
+  get_member(member_id) → 회원 또는 None
+  delete_member(member_id, login_id) → 회원 · 그 토큰을 지우고, 고친 기록(updated_by)의 아이디도 비움
 """
 
 from functools import lru_cache
@@ -167,7 +169,24 @@ class SupabaseRepo:
     def delete_member_session(self, token_hash: str) -> None:
         self.db.table("member_sessions").delete().eq("token_hash", token_hash).execute()
 
-    def delete_member(self, member_id: str) -> None:
+    MEMBER_COLUMNS = "id, login_id, nickname, joined_at, privacy_version, privacy_agreed_at, is_admin"
+
+    def list_members(self) -> list[dict]:
+        return self.db.table("members").select(self.MEMBER_COLUMNS).execute().data
+
+    def get_member(self, member_id: str):
+        try:
+            result = self.db.table("members").select(self.MEMBER_COLUMNS).eq("id", member_id).limit(1).execute()
+        except APIError as e:
+            if e.code == "22P02":  # UUID 모양이 아님 = 없는 회원
+                return None
+            raise
+        return result.data[0] if result.data else None
+
+    def delete_member(self, member_id: str, login_id: str) -> None:
+        # 완전 삭제: 관리자로 고친 기록에 남은 아이디를 먼저 비우고, 회원 줄을 지웁니다(토큰은 on delete cascade).
+        for table in ("events", "places", "specialties"):
+            self.db.table(table).update({"updated_by": ""}).eq("updated_by", login_id).execute()
         self.db.table("members").delete().eq("id", member_id).execute()
 
 

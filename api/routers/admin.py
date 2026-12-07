@@ -1,4 +1,4 @@
-"""관리자 주소: 축제 · 만날 곳 · 특산물 고치기. 받아 넘기고 돌려주기만 합니다(일은 services/admin.py).
+"""관리자 주소: 축제 · 만날 곳 · 특산물 고치기 · 회원 관리. 받아 넘기고 돌려주기만 합니다(일은 services/admin.py).
 
 머리글 Authorization: Bearer <회원 토큰> 으로 누구인지 알고, 관리자(is_admin)만 들어옵니다.
 로그인이 안 되면 401, 관리자가 아니면 403. (docs/api.md "관리자")
@@ -9,7 +9,7 @@ from fastapi import APIRouter, Body, Depends, HTTPException, Response
 from deps import get_llm
 from repo import get_repo
 from routers.members import NEED_LOGIN, _token
-from schemas import AssistResponse, AdminEvent, AdminEventList, AdminPlace, AdminPlaceList, AdminSpecialty, AdminSpecialtyList
+from schemas import AssistResponse, AdminEvent, AdminEventList, AdminMemberList, AdminPlace, AdminPlaceList, AdminSpecialty, AdminSpecialtyList
 from services import admin, admin_ai, members
 from services.gemini import LLMError
 
@@ -36,6 +36,10 @@ def _run(job):
         raise HTTPException(status_code=404, detail="찾을 수 없어요. 다른 관리자가 지웠을 수 있어요.")
     except admin.Taken:
         raise HTTPException(status_code=409, detail="이미 있는 id 예요. 다른 id 를 적어 주세요.")
+    except admin.SelfDelete:
+        raise HTTPException(status_code=400, detail="내 계정은 여기서 지울 수 없어요. 내 정보 화면에서 탈퇴해 주세요.")
+    except admin.AdminTarget:
+        raise HTTPException(status_code=409, detail="관리자는 지울 수 없어요. SQL Editor 에서 관리자 표시를 끈 뒤에 지워 주세요.")
 
 
 # ── 축제 ──
@@ -97,6 +101,20 @@ def list_specialties(q: str | None = None, cursor: str | None = None, limit: int
 @router.put("/specialties/{specialty_id}", response_model=AdminSpecialty)
 def update_specialty(specialty_id: str, body: dict = Body(...), me=Depends(current_admin), repo=Depends(get_repo)):
     return _run(lambda: admin.update_specialty(repo, specialty_id, body, me))
+
+
+# ── 회원 관리 (목록 · 검색 · 완전 삭제) ──
+
+
+@router.get("/members", response_model=AdminMemberList)
+def list_members(q: str | None = None, cursor: str | None = None, limit: int | None = None, me=Depends(current_admin), repo=Depends(get_repo)):
+    return _run(lambda: admin.list_members(repo, q, cursor, limit))
+
+
+@router.delete("/members/{member_id}", status_code=204)
+def delete_member(member_id: str, me=Depends(current_admin), repo=Depends(get_repo)):
+    _run(lambda: admin.delete_member(repo, member_id, me))
+    return Response(status_code=204)
 
 
 # ── AI 에게 시키기 (제안만, 적용은 위 주소로) ──

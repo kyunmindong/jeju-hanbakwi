@@ -353,3 +353,21 @@ class AssistChange(BaseModel):
 class AssistResponse(BaseModel):
     reply: str
     changes: list[AssistChange] = []
+
+
+class AdminMember(BaseModel):
+    """관리 화면의 회원 한 줄. 비밀번호 해시 · 토큰은 담지 않습니다."""
+
+    id: str
+    login_id: str
+    nickname: str
+    joined_at: str
+    privacy_version: str
+    privacy_agreed_at: str
+    is_admin: bool = False
+
+
+class AdminMemberList(BaseModel):
+    items: list[AdminMember]
+    next_cursor: str | None = None
+    total: int = 0

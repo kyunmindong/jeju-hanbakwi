@@ -355,3 +355,100 @@ def test_places_and_specialties_page_too(client, admin_h, kind):
 def test_bad_cursor_or_limit_is_400(client, admin_h, params, message):
     res = client.get("/admin/events", params=params, headers=admin_h)
     assert res.status_code == 400 and message in res.json()["detail"]
+
+
+# ── 탈퇴하면 개인정보 완전 삭제 ──
+
+
+def _leftovers(repo, *words) -> list:
+    """가짜 DB 전체에서 words 가 남은 곳을 찾습니다."""
+    blob = repr([repo.members, repo.sessions, repo.events, repo.places, repo.specialties])
+    return [w for w in words if w in blob]
+
+
+def test_withdraw_erases_admin_login_id_from_edit_records(client, repo, admin_h):
+    assert client.post("/admin/events", headers=admin_h, json=NEW_EVENT).status_code == 201
+    sid = repo.specialties[0]["id"]
+    assert client.put(f"/admin/specialties/{sid}", headers=admin_h, json={"story": "새 소개", "history": "", "season_months": [1]}).status_code == 200
+    assert _leftovers(repo, "gotgan_admin")
+    res = client.request("DELETE", "/members/me", headers=admin_h, json={"password": GOOD["password"]})
+    assert res.status_code == 204
+    assert _leftovers(repo, "gotgan_admin", GOOD["nickname"]) == []
+    # 고친 내용과 고친 때는 그대로, 누가 고쳤는지만 비움
+    event = next(e for e in repo.events if e["id"] == "carrot-day")
+    assert event["updated_by"] == "" and event["updated_at"]
+
+
+# ── 회원 관리 ──
+
+
+def _member_id(repo, login_id):
+    return next(m["id"] for m in repo.members.values() if m["login_id"] == login_id)
+
+
+@pytest.fixture
+def three_members(client, repo, admin_h):
+    """관리자 1 + 회원 3. 가입 시각을 달리 둡니다(최근 가입부터 나오는지 보려고)."""
+    for i, login_id in enumerate(["tangerine", "carrot_kid", "jeju_fan"]):
+        client.post("/members/signup", json={**GOOD, "login_id": login_id, "nickname": f"회원{i}"})
+        repo.members[_member_id(repo, login_id)]["joined_at"] = f"2026-12-0{i + 5}T10:00:00+00:00"
+    repo.members[_member_id(repo, "gotgan_admin")]["joined_at"] = "2026-12-01T10:00:00+00:00"
+    return admin_h
+
+
+def test_members_list_newest_first_without_secrets(client, three_members):
+    res = client.get("/admin/members", headers=three_members)
+    assert res.status_code == 200
+    body = res.json()
+    assert [m["login_id"] for m in body["items"]] == ["jeju_fan", "carrot_kid", "tangerine", "gotgan_admin"]
+    assert body["total"] == 4 and body["next_cursor"] is None
+    first = body["items"][0]
+    assert set(first) == {"id", "login_id", "nickname", "joined_at", "privacy_version", "privacy_agreed_at", "is_admin"}
+    assert "password" not in res.text and "hash" not in res.text
+    assert body["items"][-1]["is_admin"] is True
+
+
+def test_members_search_and_cursor(client, three_members):
+    res = client.get("/admin/members", headers=three_members, params={"q": "회원1"}).json()
+    assert [m["login_id"] for m in res["items"]] == ["carrot_kid"]
+    seen, cursor = [], None
+    while True:
+        params = {"limit": 3, **({"cursor": cursor} if cursor else {})}
+        page = client.get("/admin/members", headers=three_members, params=params).json()
+        seen += [m["login_id"] for m in page["items"]]
+        cursor = page["next_cursor"]
+        if not cursor:
+            break
+    assert seen == ["jeju_fan", "carrot_kid", "tangerine", "gotgan_admin"]
+    assert client.get("/admin/members", headers=three_members, params={"cursor": "!!"}).status_code == 400
+
+
+def test_members_need_admin(client, repo):
+    assert client.get("/admin/members").status_code == 401
+    h = login_as(client, repo, "plain_user", is_admin=False)
+    assert client.get("/admin/members", headers=h).status_code == 403
+    assert client.delete(f"/admin/members/{_member_id(repo, 'plain_user')}", headers=h).status_code == 403
+    assert _member_id(repo, "plain_user")
+
+
+def test_admin_delete_member_erases_everything(client, repo, three_members):
+    # 지울 회원이 두 기기에서 로그인해 있음
+    token = client.post("/members/login", json={"login_id": "carrot_kid", "password": GOOD["password"]}).json()["token"]
+    client.post("/members/login", json={"login_id": "carrot_kid", "password": GOOD["password"]})
+    target = _member_id(repo, "carrot_kid")
+    assert client.delete(f"/admin/members/{target}", headers=three_members).status_code == 204
+    assert _leftovers(repo, "carrot_kid", "회원1", target) == []
+    assert client.get("/members/me", headers=auth(token)).status_code == 401
+    assert client.delete(f"/admin/members/{target}", headers=three_members).status_code == 404
+    # 다른 회원은 그대로
+    assert {m["login_id"] for m in repo.members.values()} == {"gotgan_admin", "tangerine", "jeju_fan"}
+
+
+def test_admin_cannot_delete_self_or_other_admin(client, repo, three_members):
+    me = _member_id(repo, "gotgan_admin")
+    res = client.delete(f"/admin/members/{me}", headers=three_members)
+    assert res.status_code == 400 and "내 정보" in res.json()["detail"]
+    repo.members[_member_id(repo, "tangerine")]["is_admin"] = True
+    res = client.delete(f"/admin/members/{_member_id(repo, 'tangerine')}", headers=three_members)
+    assert res.status_code == 409 and "SQL Editor" in res.json()["detail"]
+    assert len(repo.members) == 4
