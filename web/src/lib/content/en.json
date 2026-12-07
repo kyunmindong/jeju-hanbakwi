@@ -45,7 +45,7 @@
         },
         {
           "title": "The haenyeo uprising",
-          "text": "In the early 1930s, haenyeo around Gujwa rose up together against unfair prices that Japanese colonial authorities forced on their catch. The Haenyeo Museum stands on a site that honours that movement."
+          "text": "In January 1932, haenyeo around Gujwa rose up together against the divers' fishing cooperative forcing them to sell their catch cheaply. A monument to the movement stands in the grounds of the Haenyeo Museum."
         }
       ]
     },
@@ -55,7 +55,7 @@
       "summary": "The eastern tip where the sun rises. Udo, an island shaped like a lying cow, sits just offshore.",
       "environment": [
         {
-          "text": "Udo's fields are sandy and drain well. Peanuts, which need little water, grow well in soil like this."
+          "text": "Udo's fields drain well. Peanuts, which need little water, grow well in soil like this."
         },
         {
           "text": "Udo is a small island with no streams, and water was once so scarce that people collected rainwater. That is why they grew drought-hardy grains and peanuts."
@@ -81,7 +81,7 @@
       "summary": "Wide sandy beaches and open fields. In autumn, buckwheat flowers bloom in a sea of white.",
       "environment": [
         {
-          "text": "Even in rough, nutrient-poor volcanic ground, buckwheat grows and can be harvested in two or three months. That is how Jeju became the place that grows the most buckwheat in Korea."
+          "text": "Buckwheat grows and can be harvested quickly even in rough volcanic ground. Today Jeju has most of Korea's buckwheat fields, more than anywhere else in the country."
         },
         {
           "text": "Warm currents flow through the southern sea, so okdom, which live on deep sandy seabeds, are caught close to shore."
@@ -132,7 +132,7 @@
           "text": "Shoals of hairtail gather in the warm waters offshore. On summer nights, hairtail boats with bright lamps dot the sea."
         },
         {
-          "text": "Rain that falls on Hallasan flows underground and pours off the coastal cliffs as waterfalls. Jeongbang Falls drops straight into the sea."
+          "text": "Rain that falls on Hallasan flows underground and down the valleys, pouring off the coastal cliffs as waterfalls. Jeongbang Falls drops straight into the sea."
         }
       ],
       "stories": [
@@ -170,7 +170,7 @@
       "summary": "The windy southwestern tip, known for winter yellowtail and garlic fields.",
       "environment": [
         {
-          "text": "At the island's southwestern tip the wind is very strong — so strong there is a joke that Moseulpo got its name from 'a port you can't live in' (mot sal po)."
+          "text": "At the island's southwestern tip the wind is very strong. The name Moseulpo comes from the Jeju word 'mosalgae', meaning 'a port with sand'."
         },
         {
           "text": "The current between Marado and Gapado is fast and full of food, so schools of yellowtail gather there in winter."
@@ -182,7 +182,7 @@
       "stories": [
         {
           "title": "Exile of Chusa Kim Jeong-hui",
-          "text": "In the Joseon era, Daejeong was a place of far-off exile. Chusa Kim Jeong-hui spent nearly nine years here and painted 'Sehando'; the Chusa Memorial Hall stands on the site of his house."
+          "text": "In the Joseon era, Daejeong was a place of far-off exile. Chusa Kim Jeong-hui spent a little over eight years here and painted 'Sehando'; the Chusa Memorial Hall stands beside his place of exile."
         },
         {
           "title": "Gapado, the green-barley island",
@@ -208,11 +208,11 @@
       "stories": [
         {
           "title": "The cactus-wall village",
-          "text": "People in Wollyeong-ri planted cacti on their stone walls to keep snakes and mice out of their houses. The fruit of those cacti is baengnyeoncho."
+          "text": "It's said that people in Wollyeong-ri planted cacti on their stone walls to keep snakes and mice out of their houses. The fruit of those cacti is baengnyeoncho."
         },
         {
           "title": "Isidore Ranch",
-          "text": "In the 1950s, Father McGlinchey, an Irish priest who came to Hallim, built a ranch on the inland plains and raised pigs and sheep to help the villages make a living."
+          "text": "Father McGlinchey, an Irish priest who came to Hallim in 1954, spread pig farming, and in 1961 cleared the inland plains to found Isidore Ranch, helping the villages make a living."
         }
       ]
     },
@@ -247,7 +247,7 @@
         "nutty"
       ],
       "story": "A rice cake made from glutinous millet dough, boiled and coated in red bean powder.",
-      "history": "On volcanic Jeju, water drains away quickly, making rice paddies hard to keep, so people grew millet, barley and buckwheat instead. 'Omegi' is Jeju dialect for glutinous millet, and the cake was originally made for brewing liquor.",
+      "history": "On volcanic Jeju, water drains away quickly, making rice paddies hard to keep, so people grew millet, barley and buckwheat instead. 'Omegi' is the Jeju name for a cake made from glutinous millet flour, originally made for brewing liquor.",
       "nutrients": [
         {
           "name": "Dietary fiber (millet)",
@@ -273,7 +273,7 @@
         "omegi-dessert": {
           "name": "Omegi-tteok Dessert",
           "description": "A modern take: bite-sized omegi-tteok coated in nuts, green tea or Hallabong powder.",
-          "history": "Once a feast-day cake, then a market snack, it's now Jeju's most popular rice-cake souvenir.",
+          "history": "Once a feast-day cake, then a market snack, it's now a popular Jeju rice-cake souvenir.",
           "nutrients": [
             {
               "name": "Protein (red beans)",
@@ -443,7 +443,7 @@
         "crunchy"
       ],
       "story": "Udo's small, thin-skinned peanuts with a deep, nutty flavor.",
-      "history": "Water is scarce on tiny Udo and the soil is sandy, so islanders have long grown peanuts, which need little water. These small peanuts come from seeds saved and replanted on the island for generations.",
+      "history": "Tiny Udo has long grown small-kernel peanuts. Raised in stony fields, these small, round peanuts became famous as 'Udo peanuts'.",
       "nutrients": [
         {
           "name": "Unsaturated fatty acids",
@@ -520,7 +520,7 @@
         "refreshing"
       ],
       "story": "A red seaweed gathered by haenyeo in Udo's waters. Boiled, it sets into bouncy agar jelly.",
-      "history": "Every spring, Udo's haenyeo dove for this seaweed and spread it out to dry by the shore. Much of the dried seaweed was sold to Japan, becoming a major source of island income.",
+      "history": "Every spring, Udo's haenyeo dove for this seaweed and spread it out to dry by the shore. It fetched a good price and was a big help to island households.",
       "nutrients": [
         {
           "name": "Dietary fiber (agar)",
@@ -620,7 +620,7 @@
         "tender"
       ],
       "story": "A red-skinned fish with soft, white flesh, the signature fish of Jeju's seas.",
-      "history": "Jeju people prized okdom so much they simply called it 'the fish'. It was always served at ancestral rites and for honored guests, and in the Joseon era it was sent to the king as tribute.",
+      "history": "Okdom is a prized fish that Jeju people always served at ancestral rites and for honored guests. It's said they valued it so much they simply called it 'the fish'.",
       "nutrients": [
         {
           "name": "Protein",
@@ -731,7 +731,7 @@
         "juicy"
       ],
       "story": "Hallabong with its bumpy top knob, and the richly fragrant Cheonhyehyang.",
-      "history": "First grown in Jeju in the early 1990s, its raised top resembles Hallasan, hence the name 'Hallabong'. It arrives after the winter tangerines and lasts into spring.",
+      "history": "First grown in Jeju around 1990, it's called 'Hallabong' because its raised top is said to resemble Hallasan. It arrives after the winter tangerines and lasts into spring.",
       "nutrients": [
         {
           "name": "Vitamin C",
@@ -790,7 +790,7 @@
         "galchi-guk": {
           "name": "Galchi-guk (hairtail soup)",
           "description": "A clear soup of fresh hairtail with ripe pumpkin and napa cabbage.",
-          "history": "A local dish found only in Jeju, where freshly caught hairtail was common enough to make a clear soup with no fishy taste.",
+          "history": "A local dish handed down in Jeju, where hairtail fresh enough to make a clear soup with no fishy taste was easy to come by.",
           "nutrients": [
             {
               "name": "DHA·EPA",
@@ -819,7 +819,7 @@
         "slightly bitter"
       ],
       "story": "Tea leaves with a gentle aroma, thanks to volcanic soil and misty weather.",
-      "history": "From the late 1970s, rough mid-mountain land around Seogwang-ri was cleared into large tea fields. Frequent mist and rain suit tea plants well, and it's now Jeju's leading tea region.",
+      "history": "From around 1979, rough mid-mountain land southwest of Hallasan was cleared into large tea fields. Frequent mist and rain suit tea plants well, and it's now Jeju's leading tea region.",
       "nutrients": [
         {
           "name": "Catechins",
@@ -952,8 +952,8 @@
         "nutty",
         "fresh"
       ],
-      "story": "In spring, all of Gapado island ripples with green barley fields.",
-      "history": "With almost no rice paddies, barley was Jeju's staple in place of rice. Harvested in spring after the winter, it carried people through the hungry 'barley hump' season, and windy Gapado is still mostly barley fields.",
+      "story": "In spring, Gapado's wide fields ripple with green barley.",
+      "history": "With almost no rice paddies, barley was Jeju's staple in place of rice. Harvested in spring after the winter, it carried people through the hungry 'barley hump' season, and more than half of windy Gapado is still barley fields.",
       "nutrients": [
         {
           "name": "Beta-glucan",
@@ -1003,7 +1003,7 @@
         "fresh"
       ],
       "story": "Vegetables that winter in the snow-free western fields, growing sweeter as they endure the cold.",
-      "history": "As winter-vegetable farming took advantage of Jeju's mild winters, the western fields became green vegetable plots even in midwinter. Much of the broccoli and cabbage shipped across Korea in winter comes from Jeju.",
+      "history": "As winter-vegetable farming took advantage of Jeju's mild winters, the western fields became green vegetable plots even in midwinter. Jeju supplies a large share of the broccoli and cabbage shipped across Korea in winter.",
       "nutrients": [
         {
           "name": "Sulforaphane (broccoli)",
@@ -1053,7 +1053,7 @@
         "vivid color"
       ],
       "story": "Purple fruit from the seaside cacti of Wollyeong-ri, Hallim.",
-      "history": "Legend says the seeds drifted on ocean currents from faraway seas and took root on Wollyeong-ri's shore. Villagers planted them along stone walls to keep out snakes and rats, and the colony is now a Natural Monument.",
+      "history": "No one knows exactly when or how it arrived, but legend says the seeds drifted on ocean currents from faraway seas to Wollyeong-ri's shore. Villagers replanted them along stone walls, and the colony is now a Natural Monument.",
       "nutrients": [
         {
           "name": "Betalains (red pigment)",
@@ -1103,7 +1103,7 @@
         "umami"
       ],
       "story": "Shiitake grown on oak logs seeded with spawn, in the shade of the forest.",
-      "history": "Hallasan shiitake were sent to the king as tribute in the Joseon era. Today, the tradition of growing them on spawn-seeded oak logs continues in the forests on Hallasan's slopes.",
+      "history": "The forests on Hallasan's slopes offer the shade and moisture shiitake love. The tradition of growing them on spawn-seeded oak logs in the forest shade continues today.",
       "nutrients": [
         {
           "name": "Ergosterol",
@@ -1118,7 +1118,7 @@
         "shiitake-dried": {
           "name": "Dried Shiitake",
           "description": "Fresh shiitake dried in sun and wind for a deeper aroma.",
-          "history": "The old way of drying them to send as tribute to the distant mainland lives on.",
+          "history": "Drying them so they keep on the long trip to the mainland is a practice that lives on.",
           "nutrients": [
             {
               "name": "Vitamin D",
@@ -1217,13 +1217,13 @@
       "area": "Sehwa-ri, Gujwa-eup, Jeju City",
       "description": "Gujwa's five-day market, right by the sea. In winter, look for Gujwa carrots and seafood.",
       "how_to_get": "It's close to 'Sehwa Transfer Stop'. Bus 201, which runs along the east coast, comes often.",
-      "walk_tip": "It sits right on Sehwa Beach, within walking distance of the Jeju Haenyeo Museum. Olle Trail 20 passes by. The market winds down around 4 p.m."
+      "walk_tip": "It sits right on Sehwa Beach, within walking distance of the Jeju Haenyeo Museum. Olle Trail 20 passes by. The market winds down around 2 p.m."
     },
     "haenyeo-museum": {
       "name": "Jeju Haenyeo Museum",
       "area": "Hado-ri, Gujwa-eup, Jeju City",
       "description": "A museum of haenyeo diving gear and daily life. Learn about the divers who gathered abalone and turban shells.",
-      "how_to_get": "It's right by the 'Haenyeo Museum' and 'Haenyeo Museum Entrance' stops. Bus 201 runs every 15–20 minutes.",
+      "how_to_get": "It's right by the 'Haenyeo Museum' stop. Bus 201 and others run along the east coast; check a bus app for how often they come.",
       "walk_tip": "Sehwa Beach and Sehwa Five-Day Market are close by. This is where Olle Trail 20 ends and Trail 21 begins."
     },
     "udo-cafes": {
@@ -1237,7 +1237,7 @@
       "name": "Boromwat",
       "area": "Seongeup-ri, Pyoseon-myeon, Seogwipo City",
       "description": "A farm café growing buckwheat and other seasonal flowers on wide fields. In autumn, walk through white buckwheat blossoms.",
-      "how_to_get": "Buses 221 and 222 stop over 1 km away and don't come often. A car or taxi is easier."
+      "how_to_get": "Even the nearest bus stop is a fair walk away, and buses don't come often. A car or taxi is easier."
     },
     "citrus-museum": {
       "name": "Seogwipo Citrus Museum",
@@ -1256,14 +1256,14 @@
       "name": "Osulloc Tea Museum",
       "area": "Seogwang-ri, Andeok-myeon, Seogwipo City",
       "description": "A tea museum and café beside vast tea fields. Taste green tea and matcha desserts.",
-      "how_to_get": "From the airport or Jeju Bus Terminal, express bus 151 drops you right at the 'Osulloc' stop. It runs every 30–70 minutes.",
-      "walk_tip": "Olle Trail 14-1 ends right next door at Innisfree Jeju House."
+      "how_to_get": "From the airport or Jeju Bus Terminal, express bus 151 drops you right at the 'Osulloc' stop. It doesn't run often, so check the timetable.",
+      "walk_tip": "Olle Trail 14-1 ends at the Osulloc green tea fields."
     },
     "moseulpo-port": {
       "name": "Moseulpo Port Restaurant Row",
       "area": "Hamo-ri, Daejeong-eup, Seogwipo City",
       "description": "A harbor lined with restaurants serving large yellowtail sashimi in winter. It hosts the yellowtail festival, and ferries to Gapado's barley fields leave nearby (Unjin Port).",
-      "how_to_get": "Express buses 102 and 151 and trunk buses stop at 'Moseulpo Port' and 'Hamo Sports Park'. Ferries to Gapado leave from nearby Unjin Port (Moseulpo South Port).",
+      "how_to_get": "Express bus 151 and several other buses stop near 'Moseulpo Port' and 'Hamo Sports Park'. Ferries to Gapado leave from nearby Unjin Port (Moseulpo South Port).",
       "walk_tip": "Daejeong Five-Day Market is within walking distance. This is where Olle Trail 10 ends and 11 begins, and Gapado has Trail 10-1."
     },
     "daejeong-market": {
@@ -1276,7 +1276,7 @@
     "hallim-market": {
       "name": "Hallim Folk Five-Day Market",
       "area": "Hallim-ri, Hallim-eup, Jeju City",
-      "description": "The five-day market of the western villages. In winter, find broccoli, cabbage and other winter vegetables, plus prickly pear fruit and juice from nearby Wollyeong-ri.",
+      "description": "The five-day market of the western villages. Being close to Hallim Port, it has seafood, and in winter you'll find broccoli, cabbage and other winter vegetables.",
       "how_to_get": "Bus 291 and others stop at 'Hallim Oil Market'. Express 102 and bus 202 stop at 'Hallim Transfer Stop', about a 1 km walk away.",
       "walk_tip": "Hallim Port is a little over 1 km away. This is where Olle Trail 14 ends and Trail 15 begins."
     }
