@@ -53,7 +53,7 @@ export function HeroBackdrop() {
         <a
           href={photo.page}
           target="_blank"
-          rel="noreferrer"
+          rel="noopener noreferrer"
           className="hidden text-[11px] text-sand/60 hover:text-sand sm:inline"
         >
           {t.photo.by}: {authorName(photo.author, lang)} · {licenseName(photo.license, lang)} · {t.photo.commons}

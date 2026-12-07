@@ -44,7 +44,7 @@ export function SpecialtyPhoto({ specialty }: { specialty: Specialty }) {
       {photo && !failed && (
         <figcaption className="text-[11px] text-muted">
           {t.photo.by}: {authorName(photo.author, lang)} ·{" "}
-          <a href={photo.page} target="_blank" rel="noreferrer" className="underline hover:text-primary">
+          <a href={photo.page} target="_blank" rel="noopener noreferrer" className="underline hover:text-primary">
             {licenseName(photo.license, lang)}
           </a>{" "}
           · {t.photo.commons}

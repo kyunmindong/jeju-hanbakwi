@@ -7,6 +7,7 @@ import { PIN } from "./placeStyle";
 import type { Place } from "@/lib/places";
 import type { Region } from "@/lib/specialties";
 import { useLang } from "@/hooks/useLang";
+import { safeHref } from "@/lib/safeUrl";
 
 type Props = {
   place: Place;
@@ -39,7 +40,7 @@ export function PlaceCard({ place, regions, today, onSelectSpecialty, onClose }:
       <p className="text-sm leading-relaxed">{place.description}</p>
       {place.mapUrl && (
         <a
-          href={place.mapUrl}
+          href={safeHref(place.mapUrl)}
           target="_blank"
           rel="noopener noreferrer"
           className="relative inline-flex items-center gap-1.5 rounded-pill border border-line px-3 py-1.5 text-sm font-semibold text-ink hover:border-primary hover:text-primary"

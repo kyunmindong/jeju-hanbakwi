@@ -13,6 +13,7 @@ import type { FestivalEvent } from "@/lib/events";
 import { priceText } from "@/lib/i18n";
 import type { Region } from "@/lib/specialties";
 import { eventCountsByMonth, eventsInMonth, experiencesInMonth, isPast, nextFestivalMonth, parseDay } from "@/lib/travel";
+import { safeHref } from "@/lib/safeUrl";
 
 type Props = {
   regions: Region[];
@@ -192,13 +193,13 @@ function FestivalCard({ event: e, regions, today, onSelectSpecialty, onShowOnMap
 
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line pt-3 text-xs">
         {e.officialUrl && (
-          <a href={e.officialUrl} target="_blank" rel="noopener noreferrer" className={`${link} font-semibold text-primary`}>
+          <a href={safeHref(e.officialUrl)} target="_blank" rel="noopener noreferrer" className={`${link} font-semibold text-primary`}>
             {t.calendar.official}
             <ExternalLink size={12} aria-hidden="true" />
           </a>
         )}
         {e.sourceUrl && (
-          <a href={e.sourceUrl} target="_blank" rel="noopener noreferrer" className={`${link} text-secondary`}>
+          <a href={safeHref(e.sourceUrl)} target="_blank" rel="noopener noreferrer" className={`${link} text-secondary`}>
             {t.calendar.source}
             <ExternalLink size={12} aria-hidden="true" />
           </a>

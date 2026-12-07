@@ -2,6 +2,7 @@
 import { CalendarCheck, ExternalLink, Info } from "lucide-react";
 import { useLang } from "@/hooks/useLang";
 import { asOfLabel, FRESH_TEXT } from "@/lib/freshText";
+import { safeHref } from "@/lib/safeUrl";
 
 /** 기준일 · 확인한 곳 한 줄 */
 export function AsOf({ date, sourceUrl }: { date: string | null | undefined; sourceUrl?: string }) {
@@ -12,7 +13,7 @@ export function AsOf({ date, sourceUrl }: { date: string | null | undefined; sou
       <CalendarCheck size={12} aria-hidden="true" />
       <span>{asOfLabel(f, date)}</span>
       {sourceUrl && (
-        <a href={sourceUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 underline hover:text-primary">
+        <a href={safeHref(sourceUrl)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 underline hover:text-primary">
           {f.source}
           <ExternalLink size={10} aria-hidden="true" />
           <span className="sr-only">({t.place.newTab})</span>
