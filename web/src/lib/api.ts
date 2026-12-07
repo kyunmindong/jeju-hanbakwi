@@ -361,15 +361,15 @@ export type AdminRow = Record<string, unknown> & { id: string; name: string; upd
 /** 관리 화면의 한 쪽 줄 수. 지금 자료(축제 11 · 장소 13 · 특산물 20)에서도 쪽 나눔이 실제로 쓰이도록 10 줄. */
 export const ADMIN_PAGE_SIZE = 10;
 
-export type AdminPage = { items: AdminRow[]; nextCursor: string | null };
+export type AdminPage = { items: AdminRow[]; nextCursor: string | null; total: number };
 
 export async function adminList(kind: AdminKind, token: string, q = "", cursor: string | null = null, limit = ADMIN_PAGE_SIZE): Promise<AdminPage> {
   const params = new URLSearchParams({ limit: String(limit) });
   if (q.trim()) params.set("q", q.trim());
   if (cursor) params.set("cursor", cursor);
   const res = await memberCall(`/admin/${kind}?${params}`, { token });
-  const data = (await res.json()) as { items: AdminRow[]; next_cursor?: string | null };
-  return { items: data.items, nextCursor: data.next_cursor ?? null };
+  const data = (await res.json()) as { items: AdminRow[]; next_cursor?: string | null; total?: number };
+  return { items: data.items, nextCursor: data.next_cursor ?? null, total: data.total ?? data.items.length };
 }
 
 export async function adminCreate(kind: Exclude<AdminKind, "specialties">, token: string, body: Record<string, unknown>): Promise<AdminRow> {

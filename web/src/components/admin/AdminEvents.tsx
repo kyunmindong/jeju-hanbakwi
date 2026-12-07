@@ -67,7 +67,7 @@ export function AdminEvents({ options, onChanged }: { options: AdminOptions; onC
       <section className="space-y-4" aria-labelledby="admin-events-list">
         <div className="flex items-center justify-between gap-3">
           <h2 id="admin-events-list" className="font-serif text-2xl">
-            축제 {list.rows ? `${list.rows.length}개${list.next ? "+" : ""}` : ""}
+            축제 {list.rows ? `${list.total}개` : ""}
           </h2>
           <button type="button" className={adminUi.primary} onClick={() => open({ mode: "new", form: emptyEvent(new Date()) })}>
             새 축제 추가

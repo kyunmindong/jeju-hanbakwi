@@ -169,6 +169,7 @@ class AdminEvent(Event, Edited):
 class AdminEventList(BaseModel):
     items: list[AdminEvent]
     next_cursor: str | None = None
+    total: int = 0
 
 
 class AdminPlace(Edited):
@@ -193,6 +194,7 @@ class AdminPlace(Edited):
 class AdminPlaceList(BaseModel):
     items: list[AdminPlace]
     next_cursor: str | None = None
+    total: int = 0
 
 
 class AdminSpecialty(Edited):
@@ -209,6 +211,7 @@ class AdminSpecialty(Edited):
 class AdminSpecialtyList(BaseModel):
     items: list[AdminSpecialty]
     next_cursor: str | None = None
+    total: int = 0
 
 
 # ── 특산물 학습 안내자(챗봇) /guide/chat ──

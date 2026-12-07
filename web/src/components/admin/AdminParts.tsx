@@ -3,7 +3,9 @@
 // 관리 화면이 함께 쓰는 조각: 검색 칸 · 목록 · 폼 칸 · 알림. 관리 화면은 관리자만 보는 도구라 한국어로만 둡니다.
 import { Search } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
-import { adminList, ApiError, type AdminKind, type AdminRow } from "@/lib/api";
+import { ADMIN_PAGE_SIZE, adminList, ApiError, type AdminKind, type AdminRow } from "@/lib/api";
+import { LIST_TEXT } from "@/lib/paging";
+import { ListMore } from "../ListMore";
 import { editedLabel } from "@/lib/adminForm";
 import { loadToken } from "@/lib/member";
 
@@ -32,6 +34,7 @@ export function useAdminList(kind: AdminKind) {
   const [q, setQ] = useState("");
   const [rows, setRows] = useState<AdminRow[] | null>(null);
   const [next, setNext] = useState<string | null>(null);
+  const [total, setTotal] = useState(0);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState("");
   const [version, setVersion] = useState(0);
@@ -44,6 +47,7 @@ export function useAdminList(kind: AdminKind) {
           if (!alive) return;
           setRows(page.items);
           setNext(page.nextCursor);
+          setTotal(page.total);
           setError("");
         })
         .catch((err) => alive && setError(adminError(err)));
@@ -62,6 +66,7 @@ export function useAdminList(kind: AdminKind) {
       // 같은 id 가 두 번 들어오지 않게(커서 방식이라 생기지 않지만 한 번 더 막음)
       setRows((old) => [...(old ?? []), ...page.items.filter((r) => !(old ?? []).some((o) => o.id === r.id))]);
       setNext(page.nextCursor);
+      setTotal(page.total);
       setError("");
     } catch (err) {
       setError(adminError(err));
@@ -70,17 +75,13 @@ export function useAdminList(kind: AdminKind) {
     }
   }
 
-  return { q, setQ, rows, next, loadingMore, more, error, reload: () => setVersion((v) => v + 1) };
+  return { q, setQ, rows, next, total, loadingMore, more, error, reload: () => setVersion((v) => v + 1) };
 }
 
-/** 다음 쪽이 있을 때만 보이는 '더 보기' */
-export function MoreButton({ list }: { list: { next: string | null; loadingMore: boolean; more: () => void } }) {
-  if (!list.next) return null;
-  return (
-    <button type="button" className={`${adminUi.secondary} w-full`} onClick={() => list.more()} disabled={list.loadingMore}>
-      {list.loadingMore ? "불러오는 중…" : "더 보기"}
-    </button>
-  );
+/** 목록 아래 "전체 N개 중 M개 표시" + '더 보기'. 관리 화면은 한국어로만 보입니다. */
+export function MoreButton({ list }: { list: { rows: AdminRow[] | null; total: number; loadingMore: boolean; more: () => void } }) {
+  if (!list.rows) return null;
+  return <ListMore shown={list.rows.length} total={list.total} size={ADMIN_PAGE_SIZE} onMore={() => list.more()} loading={list.loadingMore} text={LIST_TEXT.ko} />;
 }
 
 export function SearchBox({ value, onChange, label }: { value: string; onChange: (v: string) => void; label: string }) {

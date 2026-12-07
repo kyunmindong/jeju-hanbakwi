@@ -1,5 +1,9 @@
-// 만날 수 있는 곳 전체 목록. 범례와 같은 종류 거르기와 "차 없이 갈 수 있는 곳만" 거르기를 쓰고, 누르면 지도에서 그 핀을 고릅니다.
+"use client";
+
+// 만날 수 있는 곳 전체 목록. 8곳씩 보이고 '더 보기'(ListMore)로 늘립니다. 범례와 같은 종류 거르기와 "차 없이 갈 수 있는 곳만" 거르기를 쓰고, 누르면 지도에서 그 핀을 고릅니다.
+import { ListMore } from "./ListMore";
 import { MapLegend } from "./MapLegend";
+import { usePaged } from "@/hooks/usePaged";
 import { PlaceAccess } from "./PlaceAccess";
 import { PIN } from "./placeStyle";
 import { placesOfKind } from "@/lib/guide";
@@ -20,8 +24,9 @@ type Props = {
 };
 
 export function AllPlaces({ places, regions, kind, onChangeKind, carFreeOnly, onChangeCarFree, today, onSelectPlace }: Props) {
-  const { t } = useLang();
+  const { lang, t } = useLang();
   const shown = placesWithoutCar(placesOfKind(places, kind), carFreeOnly);
+  const paged = usePaged(shown, 8, `${lang}|${kind ?? ""}|${carFreeOnly}`);
   const nameOf = (id: string) => regions.flatMap((r) => r.specialties).find((s) => s.id === id)?.name ?? id;
 
   return (
@@ -40,7 +45,7 @@ export function AllPlaces({ places, regions, kind, onChangeKind, carFreeOnly, on
         </label>
       </div>
       <ul className="grid gap-x-10 md:grid-cols-2">
-        {shown.map((p) => (
+        {paged.items.map((p) => (
           <li key={p.id} className="border-b border-line">
             <button type="button" onClick={() => onSelectPlace(p.id)} className="w-full space-y-1 py-4 text-left hover:text-primary">
               <span className="flex items-center gap-2">
@@ -57,6 +62,7 @@ export function AllPlaces({ places, regions, kind, onChangeKind, carFreeOnly, on
           </li>
         ))}
       </ul>
+      <ListMore shown={paged.shown} total={paged.total} size={paged.size} onMore={paged.more} />
       <p className="text-xs text-muted">{t.places.note}</p>
     </section>
   );

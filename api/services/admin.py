@@ -194,8 +194,9 @@ def _admin_event(row: dict) -> dict:
 
 
 def list_events(repo, q: str | None = None, cursor: str | None = None, limit: int | None = None) -> dict:
-    rows, next_cursor = paginate([r for r in repo.list_events() if matches(r, q, EVENT_SEARCH)], cursor, limit)
-    return {"items": [_admin_event(r) for r in rows], "next_cursor": next_cursor}
+    found = [r for r in repo.list_events() if matches(r, q, EVENT_SEARCH)]
+    rows, next_cursor = paginate(found, cursor, limit)
+    return {"items": [_admin_event(r) for r in rows], "next_cursor": next_cursor, "total": len(found)}
 
 
 def clean_event(repo, body: dict) -> dict:
@@ -275,8 +276,9 @@ def _admin_place(row: dict) -> dict:
 
 
 def list_places(repo, q: str | None = None, cursor: str | None = None, limit: int | None = None) -> dict:
-    rows, next_cursor = paginate([r for r in repo.list_places() if matches(r, q, PLACE_SEARCH)], cursor, limit)
-    return {"items": [_admin_place(r) for r in rows], "next_cursor": next_cursor}
+    found = [r for r in repo.list_places() if matches(r, q, PLACE_SEARCH)]
+    rows, next_cursor = paginate(found, cursor, limit)
+    return {"items": [_admin_place(r) for r in rows], "next_cursor": next_cursor, "total": len(found)}
 
 
 def clean_place(repo, body: dict) -> dict:
@@ -360,8 +362,9 @@ def _admin_specialty(row: dict) -> dict:
 
 
 def list_specialties(repo, q: str | None = None, cursor: str | None = None, limit: int | None = None) -> dict:
-    rows, next_cursor = paginate([r for r in repo.list_specialties() if matches(r, q, SPECIALTY_SEARCH)], cursor, limit)
-    return {"items": [_admin_specialty(r) for r in rows], "next_cursor": next_cursor}
+    found = [r for r in repo.list_specialties() if matches(r, q, SPECIALTY_SEARCH)]
+    rows, next_cursor = paginate(found, cursor, limit)
+    return {"items": [_admin_specialty(r) for r in rows], "next_cursor": next_cursor, "total": len(found)}
 
 
 def update_specialty(repo, specialty_id: str, body: dict, admin: dict) -> dict:

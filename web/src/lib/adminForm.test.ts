@@ -141,7 +141,7 @@ describe("관리 목록 쪽 나눔 (커서)", () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ items: [ROW], next_cursor: "abc" }), { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);
     const page = await adminList("events", "tok", " 방어 ", "cur-1", 5);
-    expect(page).toEqual({ items: [ROW], nextCursor: "abc" });
+    expect(page).toEqual({ items: [ROW], nextCursor: "abc", total: 1 });
     const url = new URL(fetchMock.mock.calls[0][0] as string);
     expect(url.pathname).toMatch(/\/admin\/events$/);
     expect(url.searchParams.get("q")).toBe("방어");

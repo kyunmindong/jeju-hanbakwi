@@ -66,7 +66,7 @@ export function AdminPlaces({ options, onChanged }: { options: AdminOptions; onC
       <section className="space-y-4" aria-labelledby="admin-places-list">
         <div className="flex items-center justify-between gap-3">
           <h2 id="admin-places-list" className="font-serif text-2xl">
-            만날 곳 {list.rows ? `${list.rows.length}곳${list.next ? "+" : ""}` : ""}
+            만날 곳 {list.rows ? `${list.total}곳` : ""}
           </h2>
           <button type="button" className={adminUi.primary} onClick={() => open({ mode: "new", form: emptyPlace() })}>
             새 장소 추가

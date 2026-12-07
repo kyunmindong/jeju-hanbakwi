@@ -1,8 +1,11 @@
 // 축제 달력: 열두 달 중 하나를 고르면 그 달의 특산물 축제와, 그 달이 제철인 특산물의 체험을 보여 줍니다.
 // 축제마다 날짜 · 장소 · 주제 특산물 · 체험 여부 · 공식 링크 · 확인한 날을 함께 적고,
 // 주제 특산물은 상세로, "지도에서 보기"는 지도의 지역(과 장소 핀)으로 이어집니다.
+// 축제는 4개씩, 체험은 6개씩 보이고 '더 보기'(ListMore)로 늘립니다.
 import { CalendarDays, ExternalLink, MapPin } from "lucide-react";
 import { useEvents } from "@/hooks/useEvents";
+import { usePaged } from "@/hooks/usePaged";
+import { ListMore } from "./ListMore";
 import { useLang } from "@/hooks/useLang";
 import type { FestivalEvent } from "@/lib/events";
 import { priceText } from "@/lib/i18n";
@@ -23,6 +26,8 @@ export function FestivalCalendar({ regions, today, onSelectSpecialty, onShowOnMa
   const festivals = eventsInMonth(cal.events, cal.month);
   const experiences = experiencesInMonth(regions, cal.month);
   const next = festivals.length === 0 ? nextFestivalMonth(counts, cal.month) : null;
+  const festivalPage = usePaged(festivals, 4, `${lang}|${cal.month}`);
+  const experiencePage = usePaged(experiences, 6, `${lang}|${cal.month}`);
 
   return (
     <section id="calendar" className="scroll-mt-28 xl:scroll-mt-16 space-y-6" aria-labelledby="calendar-title">
@@ -88,9 +93,10 @@ export function FestivalCalendar({ regions, today, onSelectSpecialty, onShowOnMa
               )}
             </div>
           )}
-          {festivals.map((e) => (
+          {festivalPage.items.map((e) => (
             <FestivalCard key={e.id} event={e} regions={regions} today={today} onSelectSpecialty={onSelectSpecialty} onShowOnMap={onShowOnMap} />
           ))}
+          <ListMore shown={festivalPage.shown} total={festivalPage.total} size={festivalPage.size} onMore={festivalPage.more} />
           {cal.status === "ready" && cal.events.length > 0 && <p className="text-xs text-muted">{t.calendar.changeNote}</p>}
         </div>
 
@@ -99,8 +105,9 @@ export function FestivalCalendar({ regions, today, onSelectSpecialty, onShowOnMa
           {experiences.length === 0 ? (
             <p className="text-sm text-muted">{t.calendar.noExperiences}</p>
           ) : (
+            <>
             <ul className="divide-y divide-line border-y border-line">
-              {experiences.map(({ region, specialty, experience }) => (
+              {experiencePage.items.map(({ region, specialty, experience }) => (
                 <li key={specialty.id + experience.name}>
                   <button type="button" onClick={() => onSelectSpecialty(specialty.id)} className="w-full space-y-1 py-3 text-left hover:text-primary">
                     <span className="block font-semibold">{experience.name}</span>
@@ -111,6 +118,8 @@ export function FestivalCalendar({ regions, today, onSelectSpecialty, onShowOnMa
                 </li>
               ))}
             </ul>
+            <ListMore shown={experiencePage.shown} total={experiencePage.total} size={experiencePage.size} onMore={experiencePage.more} />
+            </>
           )}
         </div>
       </div>

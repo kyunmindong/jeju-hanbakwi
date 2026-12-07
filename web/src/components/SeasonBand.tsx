@@ -1,5 +1,9 @@
-// "이달의 제철" 어두운 띠. 이번 달에 나는 특산물을 보여 주고, 누르면 상세로 갑니다.
+"use client";
+
+// "이달의 제철" 어두운 띠. 6개씩 보이고 '더 보기'(ListMore)로 늘립니다. 이번 달에 나는 특산물을 보여 주고, 누르면 상세로 갑니다.
+import { ListMore } from "./ListMore";
 import { SeasonTag } from "./SeasonTag";
+import { usePaged } from "@/hooks/usePaged";
 import { inSeason } from "@/lib/guide";
 import type { Region } from "@/lib/specialties";
 import { useLang } from "@/hooks/useLang";
@@ -9,7 +13,8 @@ type Props = { regions: Region[]; month: number; onSelectSpecialty: (id: string)
 
 export function SeasonBand({ regions, month, onSelectSpecialty, thisMonth = month, onBackToNow }: Props) {
   const items = inSeason(regions, month);
-  const { t } = useLang();
+  const { lang, t } = useLang();
+  const paged = usePaged(items, 6, `${lang}|${month}`);
 
   return (
     <section id="season" className="-mx-4 md:mx-0 scroll-mt-28 xl:scroll-mt-16 bg-basalt px-4 py-14 text-sand md:rounded-card md:px-10">
@@ -27,8 +32,9 @@ export function SeasonBand({ regions, month, onSelectSpecialty, thisMonth = mont
         {items.length === 0 ? (
           <p className="text-sm text-sand/70 lg:col-span-8">{t.season.none}</p>
         ) : (
-          <ul className="grid gap-x-8 sm:grid-cols-2 lg:col-span-8">
-            {items.map(({ region, specialty }) => (
+          <div className="lg:col-span-8">
+          <ul className="grid gap-x-8 sm:grid-cols-2">
+            {paged.items.map(({ region, specialty }) => (
               <li key={specialty.id} className="border-b border-sand/20">
                 <button
                   type="button"
@@ -44,6 +50,8 @@ export function SeasonBand({ regions, month, onSelectSpecialty, thisMonth = mont
               </li>
             ))}
           </ul>
+          <ListMore shown={paged.shown} total={paged.total} size={paged.size} onMore={paged.more} tone="dark" />
+          </div>
         )}
       </div>
     </section>
