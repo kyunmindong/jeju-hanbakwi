@@ -287,7 +287,7 @@ void main() {
     expect(find.text('체험 있음'), findsOneWidget);
     expect(find.text('구경·맛보기'), findsOneWidget); // 체험 없는 축제
     expect(find.text('날짜를 확인하지 못했어요'), findsOneWidget);
-    expect(find.text('공식 홈페이지'), findsOneWidget); // 공식 주소가 없는 축제는 출처만
+    expect(find.text('공식 안내'), findsOneWidget); // 공식 주소가 없는 축제는 출처만
     expect(find.text('일정 출처'), findsNWidgets(2));
     expect(find.text('2026-12-02 확인'), findsNWidgets(2));
   });

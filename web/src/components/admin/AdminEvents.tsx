@@ -174,7 +174,7 @@ export function AdminEvents({ options, onChanged }: { options: AdminOptions; onC
               <input type="date" className={adminUi.input} value={f.checkedOn} onChange={(e) => set({ checkedOn: e.target.value })} />
             </Field>
           </div>
-          <Field label="공식 홈페이지 (없으면 비움)">
+          <Field label="공식 안내 (축제 홈페이지, 없으면 비짓제주 등 안내 페이지)">
             <input type="url" className={adminUi.input} value={f.officialUrl} onChange={(e) => set({ officialUrl: e.target.value })} placeholder="https://" />
           </Field>
           <Field label="날짜를 확인한 안내 쪽 (없으면 비움)">

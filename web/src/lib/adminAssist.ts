@@ -17,7 +17,7 @@ const FIELD_LABEL: Record<string, string> = {
   schedule: "열리는 때",
   last_start: "최근 시작한 날",
   last_end: "최근 끝난 날",
-  official_url: "공식 홈페이지",
+  official_url: "공식 안내",
   source_url: "확인한 안내 쪽",
   checked_on: "확인한 날",
   kind: "종류",

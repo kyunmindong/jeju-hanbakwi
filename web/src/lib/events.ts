@@ -19,7 +19,7 @@ export type FestivalEvent = {
   schedule: string; // 해마다 열리는 때
   lastStart: string | null; // 확인한 가장 최근 회차 (YYYY-MM-DD)
   lastEnd: string | null;
-  officialUrl: string; // 공식 홈페이지 (못 찾으면 "")
+  officialUrl: string; // 공식 안내: 축제 홈페이지, 없으면 비짓제주 · 대한민국 구석구석의 축제 안내 (둘 다 없으면 "")
   sourceUrl: string; // 날짜를 확인한 기사·안내
   checkedOn: string; // 확인한 날
 };
@@ -41,7 +41,7 @@ export const EVENTS: FestivalEvent[] = [
     schedule: "해마다 4월 말, 이틀쯤",
     lastStart: "2026-04-24",
     lastEnd: "2026-04-25",
-    officialUrl: "",
+    officialUrl: "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000018491",
     sourceUrl: "https://www.ktriptips.com/kor/festival/3108284",
     checkedOn: CHECKED,
   },
@@ -77,7 +77,7 @@ export const EVENTS: FestivalEvent[] = [
     schedule: "해마다 4월 초 ~ 5월 중순, 한 달쯤 (2026년은 5월 17일까지, 시작일은 확인 못 함)",
     lastStart: null,
     lastEnd: "2026-05-17",
-    officialUrl: "",
+    officialUrl: "https://www.visitjeju.net/kr/festival/view?contentsid=CNTS_300000000014180",
     sourceUrl: "https://www.imaeil.com/page/view/2026042210550531896",
     checkedOn: CHECKED,
   },
@@ -95,7 +95,7 @@ export const EVENTS: FestivalEvent[] = [
     schedule: "해마다 5월 말, 사흘쯤",
     lastStart: "2026-05-22",
     lastEnd: "2026-05-24",
-    officialUrl: "",
+    officialUrl: "https://www.visitjeju.net/kr/festival/view?contentsid=CNTS_300000000014277",
     sourceUrl: "https://www.jnuri.net/mobile/article.html?no=68310",
     checkedOn: CHECKED,
   },
@@ -131,7 +131,7 @@ export const EVENTS: FestivalEvent[] = [
     schedule: "9~10월 중 사흘 (해마다 날이 달라요)",
     lastStart: "2026-10-08",
     lastEnd: "2026-10-10",
-    officialUrl: "",
+    officialUrl: "https://xn--w39ap6a120byyfq5af5t8kbl1x.kr/",
     sourceUrl: "https://www.fnnews.com/news/202610091003427515",
     checkedOn: CHECKED,
   },
@@ -149,7 +149,7 @@ export const EVENTS: FestivalEvent[] = [
     schedule: "해마다 10월, 사흘쯤",
     lastStart: "2026-10-09",
     lastEnd: "2026-10-11",
-    officialUrl: "",
+    officialUrl: "https://korean.visitkorea.or.kr/kfes/detail/fstvlDetail.do?fstvlCntntsId=2de24540-1c20-4ec5-8f29-19aa92ab4ea5",
     sourceUrl: "https://www.fnnews.com/news/202610111204424199",
     checkedOn: CHECKED,
   },
