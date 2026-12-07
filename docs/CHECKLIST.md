@@ -516,3 +516,15 @@ VS Code 에서는 `Ctrl+Shift+P` → `Tasks: Run Task` 의 "검사: …" 작업�
 | 할 일 | 내용 | 끝난 기준 | 상태 |
 |---|---|---|---|
 | `portfolio/jeju_intro.mp4` | 웹 소개 영상을 포트폴리오(PPT) 내용 기반 영상으로 교체. 참고 영상의 흐름(제목 → 공식 → 단계 미리보기 → 큰 화면 + 단계 목록 + 아래 자막 → 결과 → 한 줄 메시지)을 따르고, 색 · 글꼴 · 화면 사진은 포트폴리오 그대로, 캐릭터는 곳간이. Windows 기본 한국어 음성(Heami) 16장면, 크롬 캔버스로 녹화(새 프로그램 설치 없음) | 길이 2분 27초 · 1920×1080 · 소리 있음 · 54MB | ✅ 크롬에서 11개 시점 프레임: 장면마다 단계 목록 · 자막, 끝 화면에 주소 |
+
+### 제주 곳간 — 보안 점검 (OWASP) · 급한 것부터 고치기 (2026-12-07, 배포 전)
+
+| 할 일 | 내용 | 확인 | 상태 |
+|---|---|---|---|
+| 앱 백업 끄기 (M8) | `allowBackup` · `fullBackupContent` false — 기기 백업으로 회원 토큰 · Gemini 키가 빠져나가지 않게 | flutter analyze · test | ✅ 로컬 · ⏳ 배포 |
+| 웹 보안 헤더 (A05) | CSP(API 서버 · 글꼴 CDN 만), X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy | vitest `securityHeaders.test.ts` · 헤드리스 크롬(CSP 위반 0, API 200, 바깥 연결 막힘) · next build | ✅ 로컬 · ⏳ 배포 |
+| 링크 주소 검사 (A03) | DB 에서 온 링크는 http(s) 만 (웹 `safeHref` · 앱 `safeWebUri`), 사진 링크 `noopener` | vitest `safeUrl.test.ts` · flutter `links_test.dart` | ✅ 로컬 · ⏳ 배포 |
+| 서버 설정 (A04 · A05 · A07) | 배포 서버 `/docs` · `/openapi.json` 닫기, 탈퇴 5분 5번 · AI 도우미 5분 20번 제한, 요청 64KB 상한(413) | pytest 220 | ✅ 로컬 · ⏳ 배포 |
+| 개발용 패키지 (A06) | `npm audit fix` — 취약점 0 | npm audit | ✅ |
+| 앱 토큰 · 키 암호화 저장 | shared_preferences → `flutter_secure_storage`(새 패키지, 동의 필요) | — | ⏳ |
+| 가입 · 로그인 횟수 제한을 DB 로 | 지금은 서버 인스턴스 메모리라 인스턴스가 바뀌면 초기화. DB 표 필요(마이그레이션 실행 필요) | — | ⏳ |
