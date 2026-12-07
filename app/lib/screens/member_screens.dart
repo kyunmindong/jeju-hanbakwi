@@ -20,11 +20,10 @@ void openAccount(BuildContext context) {
   ).push(MaterialPageRoute<void>(builder: (_) => member.loggedIn ? const MyInfoScreen() : const LoginScreen()));
 }
 
-/// 가입 · 로그인이 끝나면 쌓인 회원 화면을 닫고 첫 화면 위에 내 정보를 엽니다.
-void _showMyInfo(BuildContext context) {
-  Navigator.of(
-    context,
-  ).pushAndRemoveUntil(MaterialPageRoute<void>(builder: (_) => const MyInfoScreen()), (route) => route.isFirst);
+/// 가입 · 로그인이 끝나면 쌓인 회원 화면을 모두 닫고 첫 화면(첫 탭)으로 갑니다. 내 정보는 머리말 닉네임으로 엽니다(웹과 같음).
+void _goHome(BuildContext context) {
+  AppScope.of(context).shell.goTab(ShellController.mapTab);
+  Navigator.of(context).popUntil((route) => route.isFirst);
 }
 
 /// 서버가 준 이유(또는 연결 실패) 한 줄. 오류가 없으면 빈칸.
@@ -62,7 +61,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Future<void> _submit(MemberController member) async {
     final ok = await member.login(loginId: _id.text, password: _pw.text);
-    if (ok && mounted) _showMyInfo(context);
+    if (ok && mounted) _goHome(context);
   }
 
   @override
@@ -155,7 +154,7 @@ class _SignupScreenState extends State<SignupScreen> {
       over14: _over14,
       agreePrivacy: _agree,
     );
-    if (ok && mounted) _showMyInfo(context);
+    if (ok && mounted) _goHome(context);
   }
 
   /// 아직 아무것도 적지 않은 칸에는 오류를 보이지 않습니다(처음부터 빨간 글이 가득하지 않게).

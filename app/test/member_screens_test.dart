@@ -11,7 +11,7 @@ import 'package:jeju_hanbakwi/screens/my_info_screen.dart';
 
 import 'member_controller_test.dart' show MemberApi;
 
-/// 가짜 서버로 앱을 띄워 회원 화면 흐름을 확인합니다: 머리말 단추 → 로그인 → 가입(동의해야 버튼이 켜짐) → 내 정보.
+/// 가짜 서버로 앱을 띄워 회원 화면 흐름을 확인합니다: 머리말 단추 → 로그인 → 가입(동의해야 버튼이 켜짐) → 첫 화면 → 내 정보.
 void main() {
   Future<void> pumpApp(WidgetTester tester, MemberApi api, {MemoryStore? store}) async {
     tester.view.physicalSize = const Size(390 * 3, 844 * 3);
@@ -36,7 +36,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('가입: 칸이 맞아도 필수 동의 둘을 모두 골라야 버튼이 켜지고, 가입하면 내 정보와 머리말의 닉네임', (tester) async {
+  testWidgets('가입: 칸이 맞아도 필수 동의 둘을 모두 골라야 버튼이 켜지고, 가입하면 첫 화면과 머리말의 닉네임', (tester) async {
     final api = MemberApi();
     final store = MemoryStore();
     await pumpApp(tester, api, store: store);
@@ -69,16 +69,40 @@ void main() {
     expect(enabled(tester, 'signup-submit'), isTrue);
 
     await tapKey(tester, 'signup-submit');
+    // 가입하면 회원 화면이 모두 닫히고 첫 화면, 머리말에 닉네임
+    expect(find.byType(SignupScreen), findsNothing);
+    expect(find.byType(LoginScreen), findsNothing);
+    expect(find.byType(MyInfoScreen), findsNothing);
+    expect(find.descendant(of: find.byType(AppBar), matching: find.text('감귤러버')), findsOneWidget);
+    expect(MemberTokenStore(store).read(), isNotNull);
+
+    // 닉네임(머리말 단추)을 누르면 내 정보
+    await tester.tap(find.byKey(const Key('account-button')));
+    await tester.pumpAndSettle();
     expect(find.byType(MyInfoScreen), findsOneWidget);
     expect(find.text('감귤러버 님, 반가워요'), findsOneWidget);
     expect(find.text('jeju_fan'), findsOneWidget);
     expect(find.text('2026-12-04'), findsOneWidget); // 동의한 방침 버전
-    expect(MemberTokenStore(store).read(), isNotNull);
+  });
 
-    // 뒤로 가면 머리말에 닉네임
-    await tester.pageBack();
+  testWidgets('다른 탭에서 로그인해도 첫 화면(첫 탭)으로 돌아감', (tester) async {
+    final api = MemberApi()..members['jeju_fan'] = (nickname: '감귤', password: 'abcd1234');
+    await pumpApp(tester, api);
+    await tester.tap(find.byType(NavigationDestination).at(4)); // 퀴즈 탭
     await tester.pumpAndSettle();
-    expect(find.descendant(of: find.byType(AppBar), matching: find.text('감귤러버')), findsOneWidget);
+    expect(tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex, 4);
+
+    await tester.tap(find.byKey(const Key('account-button')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('login-id')), 'jeju_fan');
+    await tester.enterText(find.byKey(const Key('login-password')), 'abcd1234');
+    await tester.pumpAndSettle();
+    await tapKey(tester, 'login-submit');
+
+    expect(find.byType(LoginScreen), findsNothing);
+    expect(find.byType(MyInfoScreen), findsNothing);
+    expect(tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex, 0);
+    expect(find.descendant(of: find.byType(AppBar), matching: find.text('감귤')), findsOneWidget);
   });
 
   testWidgets('칸이 틀리면 칸 아래에 이유, 서버가 거절하면 서버의 한국어 설명', (tester) async {
@@ -118,6 +142,9 @@ void main() {
     await tester.enterText(find.byKey(const Key('login-password')), 'abcd1234');
     await tester.pumpAndSettle();
     await tapKey(tester, 'login-submit');
+    expect(find.byType(MyInfoScreen), findsNothing); // 로그인하면 첫 화면
+    await tester.tap(find.byKey(const Key('account-button')));
+    await tester.pumpAndSettle();
     expect(find.byType(MyInfoScreen), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('me-withdraw')));
