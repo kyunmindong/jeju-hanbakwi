@@ -25,9 +25,9 @@ export function SignupForm() {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
 
-  // 이미 로그인했으면 내 정보로
+  // 이미 로그인했거나 방금 가입하면 첫 화면으로
   useEffect(() => {
-    if (member.status === "member") router.replace("/account");
+    if (member.status === "member") router.replace("/");
   }, [member.status, router]);
 
   const problems = signupProblems(fields);
@@ -45,7 +45,7 @@ export function SignupForm() {
     setError("");
     try {
       await member.signUp({ ...fields, over14, agreePrivacy: agree, privacyVersion: version });
-      router.push("/account");
+      router.replace("/");
     } catch (err) {
       setError(errorMessage(err, lang, m.errors));
       setSending(false);

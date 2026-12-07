@@ -4,9 +4,9 @@
 // 넓은 화면(xl 이상): [메뉴 | 이름 | 학습용 표시 · 언어]  /  그보다 좁으면: [이름 · 언어] 아래에 옆으로 미는 메뉴 한 줄
 // (메뉴가 여섯 개라 1280px 보다 좁으면 한 줄에 넣을 때 서비스 이름을 밀어내서 xl 부터 한 줄로 둡니다)
 // (영어 등은 메뉴 글이 길어 휴대폰 한 줄에 다 들어가지 않으므로 메뉴를 둘째 줄로 내렸습니다)
-import { Globe, UserRound } from "lucide-react";
+import { Globe, LogOut, UserRound } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useLang } from "@/hooks/useLang";
 import { useMember } from "@/hooks/useMember";
@@ -52,14 +52,14 @@ export function SiteHeader() {
           <nav aria-label={t.nav.aria} className="hidden gap-4 text-sm xl:flex">
             {menu}
           </nav>
-          <Link href="/" className="font-serif text-lg font-semibold tracking-wide xl:text-center">
+          <Link href="/" className="whitespace-nowrap font-serif text-lg font-semibold tracking-wide xl:text-center">
             {t.brand.name}
           </Link>
-          <div className="flex items-center justify-end gap-3">
-            <p className="hidden text-xs text-sand/60 lg:block">{t.brand.sampleBadge}</p>
+          <div className="flex min-w-0 items-center justify-end gap-2 sm:gap-3">
+            <p className="hidden whitespace-nowrap text-xs text-sand/60 lg:block">{t.brand.sampleBadge}</p>
             <MemberLink />
             <label className="flex items-center gap-1.5 text-sm">
-              <Globe size={16} aria-hidden="true" className="text-sand/70" />
+              <Globe size={16} aria-hidden="true" className="hidden text-sand/70 sm:block" />
               <select
                 aria-label={t.nav.language}
                 value={lang}
@@ -85,10 +85,11 @@ export function SiteHeader() {
   );
 }
 
-/** 로그아웃 상태면 "로그인", 로그인했으면 닉네임(→ 내 정보). 확인 중에는 자리만 둡니다(글자가 바뀌며 깜빡이지 않게). */
+/** 로그아웃 상태면 "로그인", 로그인했으면 닉네임(→ 내 정보) · 로그아웃 단추. 확인 중에는 자리만 둡니다(글자가 바뀌며 깜빡이지 않게). */
 function MemberLink() {
   const { t } = useLang();
-  const { status, me } = useMember();
+  const { status, me, signOut } = useMember();
+  const router = useRouter();
   if (status === "checking") return null;
   if (status === "member" && me) {
     return (
@@ -103,6 +104,17 @@ function MemberLink() {
           {/* 닉네임은 12자까지라 휴대폰에서는 줄여 보여 줍니다 */}
           <span className="max-w-[6rem] truncate sm:max-w-[10rem]">{me.nickname}</span>
         </Link>
+        {/* 로그아웃: 자리가 좁은 휴대폰 · 넓은 화면(가운데 이름 때문에 오른쪽 칸이 1/3)에서는 아이콘만 */}
+        <button
+          type="button"
+          aria-label={t.member.logout}
+          title={t.member.logout}
+          onClick={() => void signOut().then(() => router.push("/"))}
+          className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded-pill border border-sand/30 px-2 py-0.5 text-sm hover:text-cat-fruit"
+        >
+          <LogOut size={14} aria-hidden="true" />
+          <span className="hidden sm:inline xl:hidden">{t.member.logout}</span>
+        </button>
       </>
     );
   }
