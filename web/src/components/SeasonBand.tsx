@@ -7,6 +7,7 @@ import { usePaged } from "@/hooks/usePaged";
 import { inSeason } from "@/lib/guide";
 import type { Region } from "@/lib/specialties";
 import { useLang } from "@/hooks/useLang";
+import { FRESH_TEXT } from "@/lib/freshText";
 
 /** thisMonth: 오늘의 달. month 가 그와 다르면(안내자가 다른 달을 고름) "지금이 제철" 대신 그 달 제목과 "이번 달로 돌아가기"를 보여 줍니다. */
 type Props = { regions: Region[]; month: number; onSelectSpecialty: (id: string) => void; thisMonth?: number; onBackToNow?: () => void };
@@ -23,6 +24,7 @@ export function SeasonBand({ regions, month, onSelectSpecialty, thisMonth = mont
           <p className="text-xs uppercase tracking-widest text-sand/60">{t.season.monthOf(month)}</p>
           <h2 className="font-serif text-3xl">{month === thisMonth ? t.season.title : t.season.pickedTitle(month)}</h2>
           <p className="text-sm text-sand/70">{month === thisMonth ? t.season.body : t.season.pickedBody}</p>
+          <p className="text-xs text-sand/60">{FRESH_TEXT[lang].season}</p>
           {month !== thisMonth && onBackToNow && (
             <button type="button" onClick={onBackToNow} className="border-b border-sand/60 text-sm hover:border-cat-fruit hover:text-cat-fruit">
               {t.season.backToNow}

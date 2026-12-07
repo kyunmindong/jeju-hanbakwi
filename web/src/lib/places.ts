@@ -35,6 +35,10 @@ export type Place = {
   access: PlaceAccess;
   /** 카카오맵에서 이 장소를 찾는 링크. 우리 지도는 그림이라 좌표 대신 검색 링크를 둡니다. 없으면 "" (버튼을 숨김) */
   mapUrl: string;
+  /** 자료 기준일 YYYY-MM-DD. 옛 서버(010 전)는 null */
+  checkedOn?: string | null;
+  /** 정보를 확인한 곳 (없으면 "") */
+  sourceUrl?: string;
 };
 
 /** 카카오맵 검색 링크. 검색어는 카카오맵에서 첫 결과가 그 장소인지 확인한 것만 씁니다(2026-12-02). */

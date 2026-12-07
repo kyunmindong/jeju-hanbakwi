@@ -2,6 +2,8 @@
 // 축제마다 날짜 · 장소 · 주제 특산물 · 체험 여부 · 공식 링크 · 확인한 날을 함께 적고,
 // 주제 특산물은 상세로, "지도에서 보기"는 지도의 지역(과 장소 핀)으로 이어집니다.
 // 축제는 4개씩, 체험은 6개씩 보이고 '더 보기'(ListMore)로 늘립니다.
+import { ChangeNote } from "./Freshness";
+import { asOfLabel, FRESH_TEXT } from "@/lib/freshText";
 import { CalendarDays, ExternalLink, MapPin } from "lucide-react";
 import { useEvents } from "@/hooks/useEvents";
 import { usePaged } from "@/hooks/usePaged";
@@ -69,6 +71,7 @@ export function FestivalCalendar({ regions, today, onSelectSpecialty, onShowOnMa
       <div className="grid gap-10 lg:grid-cols-12">
         <div className="space-y-4 lg:col-span-7">
           <h3 className="font-serif text-2xl">{t.calendar.festivals(cal.month)}</h3>
+          <ChangeNote kind="festival" />
           {cal.status === "loading" && <p className="text-sm text-muted" role="status">{t.load.wait}</p>}
           {cal.status === "error" && (
             <div className="space-y-2 rounded-card border border-line bg-surface p-4" role="alert">
@@ -97,11 +100,11 @@ export function FestivalCalendar({ regions, today, onSelectSpecialty, onShowOnMa
             <FestivalCard key={e.id} event={e} regions={regions} today={today} onSelectSpecialty={onSelectSpecialty} onShowOnMap={onShowOnMap} />
           ))}
           <ListMore shown={festivalPage.shown} total={festivalPage.total} size={festivalPage.size} onMore={festivalPage.more} />
-          {cal.status === "ready" && cal.events.length > 0 && <p className="text-xs text-muted">{t.calendar.changeNote}</p>}
         </div>
 
         <div className="space-y-4 lg:col-span-5">
           <h3 className="font-serif text-2xl">{t.calendar.experiences}</h3>
+          {experiences.length > 0 && <ChangeNote kind="experience" />}
           {experiences.length === 0 ? (
             <p className="text-sm text-muted">{t.calendar.noExperiences}</p>
           ) : (
@@ -114,6 +117,7 @@ export function FestivalCalendar({ regions, today, onSelectSpecialty, onShowOnMa
                     <span className="block text-xs text-muted">
                       {specialty.name} · {region.name} · {experience.duration} · {priceText(experience.price, lang)}
                     </span>
+                    <span className="block text-xs text-muted">{asOfLabel(FRESH_TEXT[lang], experience.checked_on)}</span>
                   </button>
                 </li>
               ))}

@@ -103,6 +103,8 @@ const PLACE: AdminRow = {
   olle: ["17", "18"],
   market_days: [],
   map_url: "https://map.kakao.com/x",
+  checked_on: "2026-12-02",
+  source_url: "",
   updated_at: null,
   updated_by: "",
 };
@@ -131,6 +133,21 @@ describe("특산물 폼", () => {
     const row: AdminRow = { id: "omegi", name: "오메기떡", category: "전통 음식", story: "차조 떡", history: "", season_months: [1, 2], updated_at: null, updated_by: "" };
     const f = specialtyToForm(row);
     expect(specialtyBody({ ...f, story: "새 소개" })).toEqual({ story: "새 소개", history: "", season_months: [1, 2] });
+  });
+
+  it("체험이 있으면 비용 · 기준일 · 확인한 곳을 같은 차례로 함께 보냅니다", () => {
+    const row: AdminRow = {
+      id: "omegi", name: "오메기떡", story: "차조 떡", history: "", season_months: [1], updated_at: null, updated_by: "",
+      experiences: [{ name: "오메기떡 빚기", price: 25000, duration: "1시간 30분", description: "", checked_on: "2026-12-02", source_url: "" }],
+    };
+    const f = specialtyToForm(row);
+    expect(f.experiences[0]).toEqual({ name: "오메기떡 빚기", duration: "1시간 30분", price: "25000", checkedOn: "2026-12-02", sourceUrl: "" });
+    const body = specialtyBody({ ...f, experiences: [{ ...f.experiences[0], price: "30000", checkedOn: "2026-12-08" }] });
+    expect(body.experiences).toEqual([{ price: 30000, checked_on: "2026-12-08", source_url: "" }]);
+  });
+
+  it("새 장소의 자료 기준일은 오늘", () => {
+    expect(emptyPlace(new Date(2026, 11, 8)).checkedOn).toBe("2026-12-08");
   });
 });
 

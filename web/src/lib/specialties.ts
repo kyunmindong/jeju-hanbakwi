@@ -25,6 +25,10 @@ export type Experience = {
   price: number; // 1인 참고 비용(예시)
   duration: string;
   description: string;
+  /** 자료 기준일 YYYY-MM-DD (옛 서버는 주지 않음) */
+  checked_on?: string | null;
+  /** 확인한 곳 (없으면 "") */
+  source_url?: string;
 };
 
 export type Specialty = {

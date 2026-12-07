@@ -135,9 +135,11 @@ export type PlaceForm = {
   olle: string; // "1, 1-1" 처럼 쉼표로
   marketDays: number[]; // 오일장 날의 끝자리 0~9
   mapUrl: string;
+  checkedOn: string; // 자료 기준일 YYYY-MM-DD
+  sourceUrl: string; // 확인한 곳
 };
 
-export function emptyPlace(): PlaceForm {
+export function emptyPlace(today: Date = new Date()): PlaceForm {
   return {
     id: "",
     name: "",
@@ -154,6 +156,8 @@ export function emptyPlace(): PlaceForm {
     olle: "",
     marketDays: [],
     mapUrl: "",
+    checkedOn: isoDay(today),
+    sourceUrl: "",
   };
 }
 
@@ -175,6 +179,8 @@ export function placeToForm(row: AdminRow): PlaceForm {
     olle: strs(row.olle).join(", "),
     marketDays: nums(row.market_days),
     mapUrl: str(row.map_url),
+    checkedOn: str(row.checked_on),
+    sourceUrl: str(row.source_url),
   };
 }
 
@@ -206,17 +212,39 @@ export function placeBody(f: PlaceForm): Record<string, unknown> {
       .filter(Boolean),
     market_days: f.marketDays,
     map_url: f.mapUrl,
+    checked_on: f.checkedOn,
+    source_url: f.sourceUrl,
   };
 }
 
 // ── 특산물 (소개 · 역사 · 제철 달만) ──
 
-export type SpecialtyForm = { id: string; name: string; story: string; history: string; seasonMonths: number[] };
+/** 체험은 비용 · 자료 기준일 · 확인한 곳만 고칩니다(이름 · 시간은 보기만). */
+export type ExperienceForm = { name: string; duration: string; price: string; checkedOn: string; sourceUrl: string };
+export type SpecialtyForm = { id: string; name: string; story: string; history: string; seasonMonths: number[]; experiences: ExperienceForm[] };
 
 export function specialtyToForm(row: AdminRow): SpecialtyForm {
-  return { id: row.id, name: str(row.name), story: str(row.story), history: str(row.history), seasonMonths: nums(row.season_months) };
+  const list = Array.isArray(row.experiences) ? (row.experiences as Record<string, unknown>[]) : [];
+  return {
+    id: row.id,
+    name: str(row.name),
+    story: str(row.story),
+    history: str(row.history),
+    seasonMonths: nums(row.season_months),
+    experiences: list.map((e) => ({
+      name: str(e.name),
+      duration: str(e.duration),
+      price: typeof e.price === "number" ? String(e.price) : "",
+      checkedOn: str(e.checked_on),
+      sourceUrl: str(e.source_url),
+    })),
+  };
 }
 
 export function specialtyBody(f: SpecialtyForm): Record<string, unknown> {
-  return { story: f.story, history: f.history, season_months: f.seasonMonths };
+  const body: Record<string, unknown> = { story: f.story, history: f.history, season_months: f.seasonMonths };
+  if (f.experiences.length > 0) {
+    body.experiences = f.experiences.map((e) => ({ price: numberOrRaw(e.price), checked_on: e.checkedOn, source_url: e.sourceUrl }));
+  }
+  return body;
 }

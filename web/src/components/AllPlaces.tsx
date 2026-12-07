@@ -4,6 +4,7 @@
 import { ListMore } from "./ListMore";
 import { MapLegend } from "./MapLegend";
 import { usePaged } from "@/hooks/usePaged";
+import { AsOf } from "./Freshness";
 import { PlaceAccess } from "./PlaceAccess";
 import { PIN } from "./placeStyle";
 import { placesOfKind } from "@/lib/guide";
@@ -58,6 +59,7 @@ export function AllPlaces({ places, regions, kind, onChangeKind, carFreeOnly, on
               <span className="block text-sm text-muted">{p.description}</span>
               <span className="block text-xs text-secondary">{p.specialtyIds.map(nameOf).join(" · ")}</span>
               <PlaceAccess access={p.access} today={today} compact />
+              <AsOf date={p.checkedOn} sourceUrl={p.sourceUrl} />
             </button>
           </li>
         ))}

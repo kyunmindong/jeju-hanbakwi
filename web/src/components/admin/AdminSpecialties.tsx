@@ -83,6 +83,32 @@ export function AdminSpecialties({ onChanged }: { onChanged: () => void }) {
           <Field label="제철 달">
             <MonthPicker label="제철 달" value={form.seasonMonths} onToggle={(m) => set({ seasonMonths: toggle(form.seasonMonths, m) })} />
           </Field>
+          {form.experiences.length > 0 && (
+            <fieldset className="space-y-3">
+              <legend className="text-sm font-medium">체험 비용 · 자료 기준일</legend>
+              {form.experiences.map((x, n) => {
+                const setExp = (patch: Partial<typeof x>) => set({ experiences: form.experiences.map((e, i) => (i === n ? { ...e, ...patch } : e)) });
+                return (
+                  <div key={n} className="space-y-2 rounded-card border border-line p-3">
+                    <p className="text-sm">
+                      {x.name} <span className="text-xs text-muted">· {x.duration}</span>
+                    </p>
+                    <div className="grid gap-2 sm:grid-cols-3">
+                      <Field label="1인 비용 (원)">
+                        <input inputMode="numeric" className={adminUi.input} value={x.price} onChange={(e) => setExp({ price: e.target.value })} />
+                      </Field>
+                      <Field label="자료 기준일">
+                        <input type="date" className={adminUi.input} value={x.checkedOn} onChange={(e) => setExp({ checkedOn: e.target.value })} />
+                      </Field>
+                      <Field label="확인한 곳">
+                        <input type="url" className={adminUi.input} value={x.sourceUrl} onChange={(e) => setExp({ sourceUrl: e.target.value })} placeholder="https://" />
+                      </Field>
+                    </div>
+                  </div>
+                );
+              })}
+            </fieldset>
+          )}
           <p className="text-xs text-muted">한국어만 고쳐요. 바꾼 글 칸의 영어 · 일본어 · 중국어 번역은 지워지고, 그 언어 화면에도 새 한국어가 나와요.</p>
           {error && <Notice kind="error">{error}</Notice>}
           <div className="flex gap-3">

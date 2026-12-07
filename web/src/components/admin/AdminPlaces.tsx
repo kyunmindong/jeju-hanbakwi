@@ -170,6 +170,14 @@ export function AdminPlaces({ options, onChanged }: { options: AdminOptions; onC
               <input type="url" className={adminUi.input} value={f.mapUrl} onChange={(e) => set({ mapUrl: e.target.value })} placeholder="https://" />
             </Field>
           </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="자료 기준일" hint="장소 · 가는 길을 확인한 날. 화면에 함께 보여요.">
+              <input type="date" className={adminUi.input} value={f.checkedOn} onChange={(e) => set({ checkedOn: e.target.value })} />
+            </Field>
+            <Field label="확인한 곳 (없으면 비움)" hint="공식 안내 · 누리집 주소">
+              <input type="url" className={adminUi.input} value={f.sourceUrl} onChange={(e) => set({ sourceUrl: e.target.value })} placeholder="https://" />
+            </Field>
+          </div>
           <Field label="오일장 날 (오일장일 때만)" hint="날짜의 끝자리. 2일 · 7일 장이면 2 와 7">
             <div className="flex flex-wrap gap-1.5" role="group" aria-label="오일장 날">
               {Array.from({ length: 10 }, (_, d) => d).map((d) => (

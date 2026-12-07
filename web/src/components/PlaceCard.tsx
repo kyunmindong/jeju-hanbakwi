@@ -1,6 +1,7 @@
 // 지도에서 핀을 누르면 나오는 장소 안내. 여기서 만날 수 있는 특산물을 누르면 상세로 갑니다.
 // 우리 지도는 그림이라, 정확한 자리는 "카카오맵에서 보기"로 카카오맵 검색을 새 창에 엽니다.
 import { ExternalLink, MapPin, X } from "lucide-react";
+import { AsOf, ChangeNote } from "./Freshness";
 import { PlaceAccess } from "./PlaceAccess";
 import { PIN } from "./placeStyle";
 import type { Place } from "@/lib/places";
@@ -63,6 +64,8 @@ export function PlaceCard({ place, regions, today, onSelectSpecialty, onClose }:
         ))}
       </div>
       <PlaceAccess access={place.access} today={today} />
+      <AsOf date={place.checkedOn} sourceUrl={place.sourceUrl} />
+      <ChangeNote kind="place" />
     </div>
   );
 }

@@ -8,6 +8,7 @@ import type { ReactNode } from "react";
 import { ProductPhoto } from "./ProductPhoto";
 import { EnvironmentList } from "./RegionLife";
 import { PIN } from "./placeStyle";
+import { AsOf, ChangeNote } from "./Freshness";
 import { SeasonBar, SeasonTag } from "./SeasonTag";
 import { SpecialtyPhoto } from "./SpecialtyPhoto";
 import { environmentFor } from "@/lib/guide";
@@ -103,6 +104,9 @@ export function SpecialtyDetail({ region, specialty, places, month, onSelectPlac
               <dd>
                 <SeasonBar months={specialty.seasonMonths} month={month} />
               </dd>
+              <dd>
+                <ChangeNote kind="season" />
+              </dd>
             </div>
           </dl>
         </Step>
@@ -180,11 +184,15 @@ export function SpecialtyDetail({ region, specialty, places, month, onSelectPlac
                           <Clock size={14} aria-hidden="true" />
                           {e.duration}
                         </p>
+                        <div className="sm:flex sm:justify-end">
+                          <AsOf date={e.checked_on} sourceUrl={e.source_url} />
+                        </div>
                       </div>
                     </li>
                   ))}
                 </ul>
               )}
+              {specialty.experiences.length > 0 && <ChangeNote kind="experience" />}
             </section>
 
             {/* 직접 만나 보는 곳: 배운 재료를 실제로 보고 맛보는 방법 */}
