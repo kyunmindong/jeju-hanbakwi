@@ -16,7 +16,11 @@
 | cat-fruit·veg·sea·made·forest·meat | 분류별 옅은 색 | 사진 대신 쓰는 그림 바탕 |
 | pin-market / pin-food / pin-cafe / pin-visit | `#B4532A` / `#7B4F8A` / `#3F6F86` / `#4F7A45` | 지도 핀: 시장 · 식당 · 카페 · 체험·전시 |
 | region-(지역 id) 10가지 | 제주시내 `#A3412A` · 구좌 `#B4531F` · 성산 `#2B6A8A` · 표선 `#6A5590` · 남원 `#9A5A0C` · 서귀포 `#A33F5C` · 안덕 `#2F7357` · 대정 `#7A3D6E` · 애월 `#566F24` · 한라산 `#4C5A3A` | 지역을 고르면 이름 버튼과 지도 구역을 그 지역 색으로. 대표 특산물에서 따온 색, 흰 글자 대비 5:1 이상 |
-| 카드 모서리 | 6px | 각진 편집 느낌 |
+| 사계절 spring · summer · autumn · winter (각각 -tint · -deep) | 봄 `#C9A227` · 여름 `#2B6A8A` · 가을 `#6A5590` · 겨울 `#D0741F` | 디자인 컨셉 "열두 달 곳간"(2026-12-07). 계절 대표 특산물에서 딴 색. tint 바탕 · deep 글자(대비 4.5:1 이상) |
+| season (-tint · -deep) | 오늘(한국 시간) 달의 계절색 | 웹은 `<html data-season>`(SiteHeader), 앱은 `SeasonColors.now`. 제철 표시 · 첫 화면 띠 · 퀴즈 도장 |
+| gam / moss / linen / onggi | `#A0643A` / `#6E7A54` / `#ECE3D2` / `#5C3B2A` | 갈옷 감물 · 밭담 이끼 · 무명 · 옹기: 전통 음식 · 자연 이야기 · 풀이 상자 · 퀴즈 도장 |
+| 카드 모서리 | 10px (전 6px) | 곳간 선반 칸 |
+| 모양 | 이름표 칩(`.nametag`) · 밭담 띠(`.batdam`) | 분류 칩은 항아리 이름표, 구역 사이는 돌 쌓은 띠 |
 | 제목 글꼴 | Noto Serif KR (`font-serif`) | 본문은 Pretendard |
 
 머리말은 현무암색(basalt) 바탕에 밝은 글자(sand)로 본문과 구분합니다. 첫 화면 인사말은 화면 끝까지 귤나무 사진(퍼블릭 도메인, `web/public/photos/hero/`)을 깔고 아주 천천히 당기고 옮기는 움직임(`animate-hero-drift`, 24초 왕복)을 주어 영화 첫 장면처럼 보이게 합니다. 글이 놓이는 쪽은 basalt 그라데이션으로 덮어 읽히게 합니다. 멈춤 버튼이 있고, "동작 줄이기"를 켠 사람에게는 움직이지 않습니다.

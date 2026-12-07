@@ -50,6 +50,12 @@ class AppColors {
     'halla': Color(0xFF4C5A3A), // 한라산 중산간 — 짙은 숲 초록
   };
 
+  // 갈옷 · 밭담 (디자인 컨셉 "열두 달 곳간", 2026-12-07): 제주 사람들이 입고 쓰던 물건의 색
+  static const gam = Color(0xFFA0643A); // 감물 들인 갈옷 — 전통 음식
+  static const moss = Color(0xFF6E7A54); // 밭담 이끼 — 자연 이야기
+  static const linen = Color(0xFFECE3D2); // 무명 — 풀이 · 안내 상자
+  static const onggi = Color(0xFF5C3B2A); // 옹기 — 퀴즈 도장
+
   /// 핀 색. 모르는 종류는 보조 글자색.
   static Color pin(String kind) => pins[kind] ?? muted;
 
@@ -57,8 +63,48 @@ class AppColors {
   static Color region(String id) => regions[id] ?? primary;
 }
 
+enum Season { spring, summer, autumn, winter }
+
+/// 달 → 계절. 3~5월 봄, 6~8월 여름, 9~11월 가을, 12~2월 겨울. 범위를 벗어난 값은 12로 나눈 나머지로.
+Season seasonOf(int month) {
+  final m = ((month - 1) % 12 + 12) % 12 + 1;
+  if (m >= 3 && m <= 5) return Season.spring;
+  if (m >= 6 && m <= 8) return Season.summer;
+  if (m >= 9 && m <= 11) return Season.autumn;
+  return Season.winter;
+}
+
+/// 한국 시간 기준 오늘의 달. 해외에서 열어도 제주의 철을 따릅니다.
+int kstMonth([DateTime? now]) => (now ?? DateTime.now()).toUtc().add(const Duration(hours: 9)).month;
+
+/// 사계절 색: 계절을 대표하는 특산물에서 딴 색. [tint] 바탕 · [accent] 강조 · [deep] 글자(tint 위 대비 4.5:1 이상). 웹 globals.css 와 같은 값.
+class SeasonColors {
+  const SeasonColors(this.tint, this.accent, this.deep);
+  final Color tint;
+  final Color accent;
+  final Color deep;
+
+  static const spring = SeasonColors(Color(0xFFF5ECC8), Color(0xFFC9A227), Color(0xFF6B5710)); // 유채 · 고사리
+  static const summer = SeasonColors(Color(0xFFD9E8EF), Color(0xFF2B6A8A), Color(0xFF1E4E66)); // 바다 쪽빛 · 은갈치
+  static const autumn = SeasonColors(Color(0xFFE7E1F0), Color(0xFF6A5590), Color(0xFF4E3D6E)); // 메밀꽃 보랏빛
+  static const winter = SeasonColors(Color(0xFFF8E3CC), Color(0xFFD0741F), Color(0xFF8A4510)); // 감귤 귤빛
+
+  static SeasonColors of(Season s) => switch (s) {
+        Season.spring => spring,
+        Season.summer => summer,
+        Season.autumn => autumn,
+        Season.winter => winter,
+      };
+
+  /// 그 달의 계절색.
+  static SeasonColors forMonth(int month) => of(seasonOf(month));
+
+  /// 오늘(한국 시간)의 계절색.
+  static SeasonColors get now => forMonth(kstMonth());
+}
+
 class AppRadius {
-  static const double card = 6; // 각진 편집 느낌
+  static const double card = 10; // 선반 칸 (6 → 10, 2026-12-07)
   static const double pill = 999;
 }
 

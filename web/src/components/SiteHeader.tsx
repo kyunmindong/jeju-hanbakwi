@@ -12,6 +12,7 @@ import { useLang } from "@/hooks/useLang";
 import { useMember } from "@/hooks/useMember";
 import { useTab } from "@/hooks/useTab";
 import { LANGS, isLang } from "@/lib/i18n";
+import { kstMonth, seasonOf } from "@/lib/season";
 import { TAB_ANCHOR } from "@/lib/tabs";
 
 export function SiteHeader() {
@@ -31,6 +32,11 @@ export function SiteHeader() {
   useEffect(() => {
     document.documentElement.lang = t.htmlLang;
   }, [t]);
+
+  // 지금 달의 계절색(--color-season)을 고릅니다. globals.css 의 html[data-season] 참고.
+  useEffect(() => {
+    document.documentElement.dataset.season = seasonOf(kstMonth());
+  }, []);
 
   const menu = nav.map((item) => (
     <a

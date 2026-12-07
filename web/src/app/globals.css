@@ -48,7 +48,32 @@
   --color-region-west: #566f24; /* 애월·한림·한경 — 브로콜리 올리브 초록 */
   --color-region-halla: #4c5a3a; /* 한라산 중산간 — 짙은 숲 초록 */
 
-  --radius-card: 6px;
+  /* 사계절 색 (디자인 컨셉 "열두 달 곳간", 2026-12-07): 계절을 대표하는 특산물에서 딴 색.
+     tint 바탕 · 기본 강조 · deep 글자(tint 위 대비 4.5:1 이상) */
+  --color-spring: #c9a227; /* 봄 3~5월 — 유채 · 고사리 */
+  --color-spring-tint: #f5ecc8;
+  --color-spring-deep: #6b5710;
+  --color-summer: #2b6a8a; /* 여름 6~8월 — 바다 쪽빛 · 은갈치 */
+  --color-summer-tint: #d9e8ef;
+  --color-summer-deep: #1e4e66;
+  --color-autumn: #6a5590; /* 가을 9~11월 — 메밀꽃 보랏빛 */
+  --color-autumn-tint: #e7e1f0;
+  --color-autumn-deep: #4e3d6e;
+  --color-winter: #d0741f; /* 겨울 12~2월 — 감귤 귤빛 */
+  --color-winter-tint: #f8e3cc;
+  --color-winter-deep: #8a4510;
+  /* 지금 달의 계절. <html data-season> 에 따라 아래(@theme 밖)에서 바뀝니다. 기본은 겨울 */
+  --color-season: var(--color-winter);
+  --color-season-tint: var(--color-winter-tint);
+  --color-season-deep: var(--color-winter-deep);
+
+  /* 갈옷 · 밭담: 제주 사람들이 입고 쓰던 물건의 색 */
+  --color-gam: #a0643a; /* 감물 들인 갈옷 — 전통 음식 */
+  --color-moss: #6e7a54; /* 밭담 이끼 — 자연 이야기 */
+  --color-linen: #ece3d2; /* 무명 — 풀이 · 안내 상자 */
+  --color-onggi: #5c3b2a; /* 옹기 — 퀴즈 도장 */
+
+  --radius-card: 10px; /* 선반 칸 (6px → 10px, 2026-12-07) */
   --radius-pill: 999px;
 
   --font-sans: "Pretendard Variable", Pretendard, system-ui, -apple-system, "Segoe UI",
@@ -78,6 +103,35 @@
       transform: scale(1);
     }
   }
+}
+
+/* 지금 달의 계절색: SiteHeader 가 <html data-season="spring|summer|autumn|winter"> 를 붙입니다. */
+html[data-season="spring"] { --color-season: var(--color-spring); --color-season-tint: var(--color-spring-tint); --color-season-deep: var(--color-spring-deep); }
+html[data-season="summer"] { --color-season: var(--color-summer); --color-season-tint: var(--color-summer-tint); --color-season-deep: var(--color-summer-deep); }
+html[data-season="autumn"] { --color-season: var(--color-autumn); --color-season-tint: var(--color-autumn-tint); --color-season-deep: var(--color-autumn-deep); }
+html[data-season="winter"] { --color-season: var(--color-winter); --color-season-tint: var(--color-winter-tint); --color-season-deep: var(--color-winter-deep); }
+
+/* 밭담 띠: 크기가 다른 현무암을 쌓은 듯한 구역 나눔 (className="batdam") */
+.batdam {
+  height: 18px;
+  background:
+    radial-gradient(ellipse 14px 7px at 10px 9px, var(--color-basalt) 96%, transparent) 0 0 / 34px 18px repeat-x,
+    radial-gradient(ellipse 9px 6px at 27px 10px, var(--color-muted) 96%, transparent) 0 0 / 34px 18px repeat-x;
+  opacity: 0.45;
+}
+
+/* 이름표 칩: 곳간 항아리에 걸어 둔 이름표 — 왼쪽 끈 구멍 + 오른쪽 둥근 끝 (className="nametag") */
+.nametag {
+  border-radius: 4px 999px 999px 4px;
+}
+.nametag::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  flex: none;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  margin-right: 5px;
 }
 
 body {
