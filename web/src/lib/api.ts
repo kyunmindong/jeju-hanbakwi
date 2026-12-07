@@ -363,7 +363,7 @@ export const ADMIN_PAGE_SIZE = 10;
 
 export type AdminPage = { items: AdminRow[]; nextCursor: string | null; total: number };
 
-export async function adminList(kind: AdminKind, token: string, q = "", cursor: string | null = null, limit = ADMIN_PAGE_SIZE): Promise<AdminPage> {
+export async function adminList(kind: AdminListKind, token: string, q = "", cursor: string | null = null, limit = ADMIN_PAGE_SIZE): Promise<AdminPage> {
   const params = new URLSearchParams({ limit: String(limit) });
   if (q.trim()) params.set("q", q.trim());
   if (cursor) params.set("cursor", cursor);
@@ -384,6 +384,17 @@ export async function adminUpdate(kind: AdminKind, token: string, id: string, bo
 
 export async function adminDelete(kind: Exclude<AdminKind, "specialties">, token: string, id: string): Promise<void> {
   await memberCall(`/admin/${kind}/${encodeURIComponent(id)}`, { method: "DELETE", token });
+}
+
+// ── 회원 관리 (docs/api.md "GET /admin/members") ──
+// 목록은 adminList("members", …) 로 받습니다. 지우기는 탈퇴와 같은 완전 삭제라 되돌릴 수 없습니다.
+
+/** 관리 목록 주소: 축제 · 만날 곳 · 특산물 · 회원 */
+export type AdminListKind = AdminKind | "members";
+export type AdminMember = { id: string; login_id: string; nickname: string; joined_at: string; privacy_version: string; privacy_agreed_at: string; is_admin: boolean };
+
+export async function adminDeleteMember(token: string, id: string): Promise<void> {
+  await memberCall(`/admin/members/${encodeURIComponent(id)}`, { method: "DELETE", token });
 }
 
 // ── 관리자 AI 도우미 (docs/api.md "POST /admin/assist") ──

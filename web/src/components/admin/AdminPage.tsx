@@ -1,13 +1,14 @@
 "use client";
 
 // 관리 화면: 관리자(members.is_admin)만 들어옵니다. 서버도 다시 확인하므로(401 · 403) 이 화면의 확인은 안내용입니다.
-// 탭: 축제(추가 · 수정 · 삭제) · 만날 곳(추가 · 수정 · 삭제) · 특산물(소개 · 역사 · 제철 달 수정). 모두 검색이 됩니다.
+// 탭: 축제(추가 · 수정 · 삭제) · 만날 곳(추가 · 수정 · 삭제) · 특산물(소개 · 역사 · 제철 달 수정) · 회원(목록 · 완전 삭제). 모두 검색이 됩니다.
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useMember } from "@/hooks/useMember";
 import { fetchGuideData } from "@/lib/api";
 import { AdminAssist } from "./AdminAssist";
 import { AdminEvents } from "./AdminEvents";
+import { AdminMembers } from "./AdminMembers";
 import { adminUi, Notice } from "./AdminParts";
 import { AdminPlaces } from "./AdminPlaces";
 import { AdminSpecialties } from "./AdminSpecialties";
@@ -20,6 +21,7 @@ const TABS = [
   { id: "events", label: "축제" },
   { id: "places", label: "만날 곳" },
   { id: "specialties", label: "특산물" },
+  { id: "members", label: "회원" },
 ] as const;
 type Tab = (typeof TABS)[number]["id"];
 
@@ -127,6 +129,7 @@ export function AdminPage() {
         {tab === "events" && <AdminEvents options={options} onChanged={loadOptions} />}
         {tab === "places" && <AdminPlaces options={options} onChanged={loadOptions} />}
         {tab === "specialties" && <AdminSpecialties onChanged={loadOptions} />}
+        {tab === "members" && <AdminMembers myLoginId={member.me.loginId} />}
       </div>
     </div>
   );

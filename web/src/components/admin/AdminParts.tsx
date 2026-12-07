@@ -3,7 +3,7 @@
 // 관리 화면이 함께 쓰는 조각: 검색 칸 · 목록 · 폼 칸 · 알림. 관리 화면은 관리자만 보는 도구라 한국어로만 둡니다.
 import { Search } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
-import { ADMIN_PAGE_SIZE, adminList, ApiError, type AdminKind, type AdminRow } from "@/lib/api";
+import { ADMIN_PAGE_SIZE, adminList, ApiError, type AdminListKind, type AdminRow } from "@/lib/api";
 import { LIST_TEXT } from "@/lib/paging";
 import { ListMore } from "../ListMore";
 import { editedLabel } from "@/lib/adminForm";
@@ -30,7 +30,7 @@ export function adminError(err: unknown): string {
 
 /** 검색어로 관리 목록의 첫 쪽을 서버에서 받습니다(입력을 멈추고 0.3초 뒤). reload() 는 첫 쪽부터 다시.
  *  more() 는 서버가 준 커서(next)로 다음 쪽을 받아 뒤에 붙입니다(커서 방식 쪽 나눔). */
-export function useAdminList(kind: AdminKind) {
+export function useAdminList(kind: AdminListKind) {
   const [q, setQ] = useState("");
   const [rows, setRows] = useState<AdminRow[] | null>(null);
   const [next, setNext] = useState<string | null>(null);
