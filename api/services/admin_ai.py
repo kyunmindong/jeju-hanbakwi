@@ -47,7 +47,7 @@ FIELDS_HELP = """축제(events) 칸:
 만날 곳(places) 칸:
 - name, kind("시장" · "식당" · "카페" · "체험·전시" 중 하나), area 동네(예: "제주시 일도1동"), description 소개
 - specialty_ids 만날 수 있는 특산물 id 목록(하나 이상), modes 가는 방법 목록("버스" · "도보" · "배" · "차"), car_free 차 없이 갈 수 있음
-- how_to_get 가는 길, walk_tip 걸어서 이어 가기, olle 올레 코스 목록(예: ["1", "1-1"]), market_days 오일장 날의 끝자리 목록(0~9), map_url 카카오맵 링크
+- how_to_get 가는 길, walk_tip 걸어서 이어 가기, olle 올레 코스 목록(예: ["1", "1-1"]), market_days 오일장 날의 끝자리 목록(0~9), map_url 카카오맵 링크, checked_on 자료 기준일(YYYY-MM-DD), source_url 확인한 곳(http(s):// 또는 "")
 - map_angle 그린 지도 위 각도(정수 0~359, 한라산에서 본 방향: 0 동쪽 · 90 남쪽 · 180 서쪽 · 270 북쪽), map_distance 거리(0 가운데 ~ 1 해안, 섬은 1.1 쯤)
 특산물(specialties): 추가 · 삭제는 할 수 없고, update 로 story 한 줄 소개(1~300자) · history 역사(1000자까지) · season_months 제철 달 목록만 고칠 수 있음"""
 
@@ -151,7 +151,7 @@ def review(repo, raw: dict, today: str) -> dict:
                 raise BadInput("id 는 영문 소문자 · 숫자 · - 로 3~40자여야 해요.")
             if old:
                 raise BadInput(f"이미 있는 id 예요: {row_id}")
-            if kind == "events" and not fields.get("checked_on"):
+            if kind in ("events", "places") and not fields.get("checked_on"):
                 fields["checked_on"] = today
             out["name"] = str(fields.get("name") or "")
             out["body"] = {"id": row_id, **fields}

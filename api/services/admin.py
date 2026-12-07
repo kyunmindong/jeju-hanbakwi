@@ -272,6 +272,8 @@ OLLE = re.compile(r"\d{1,2}(-\d)?")
 
 def _admin_place(row: dict) -> dict:
     place = {k: v for k, v in row.items() if k not in ("translations", "updated_at", "updated_by", "sort_order")}
+    if place.get("checked_on") is not None:
+        place["checked_on"] = str(place["checked_on"])[:10]
     return {**place, **_edited(row)}
 
 
@@ -315,6 +317,8 @@ def clean_place(repo, body: dict) -> dict:
         "olle": list(dict.fromkeys(o.strip() for o in olle)),
         "market_days": sorted(set(days)),
         "map_url": _url(body, "map_url", "카카오맵 링크"),
+        "checked_on": _day(body, "checked_on", "자료 기준일", required=True),
+        "source_url": _url(body, "source_url", "확인한 곳"),
     }
 
 
@@ -354,7 +358,7 @@ def delete_place(repo, place_id: str) -> None:
 # ── 특산물 (수정만: 사진 · 퀴즈 · 지도가 특산물 id 에 엮여 있어 추가 · 삭제는 막음) ──
 
 SPECIALTY_SEARCH = ("name", "category", "region_id", "story")
-SPECIALTY_FIELDS = ("id", "name", "category", "region_id", "season_months", "story", "history")
+SPECIALTY_FIELDS = ("id", "name", "category", "region_id", "season_months", "story", "history", "experiences")
 
 
 def _admin_specialty(row: dict) -> dict:
@@ -376,11 +380,34 @@ def clean_specialty(body: dict) -> dict:
     }
 
 
+def clean_experiences(old: dict, body: dict) -> list[dict]:
+    """체험은 비용 · 기준일 · 확인한 곳만 고칩니다(이름 · 설명은 번역과 묶여 있어 그대로). 몸통에 없으면 지금 그대로."""
+    current = old.get("experiences") or []
+    given = body.get("experiences")
+    if given is None:
+        return current
+    if not isinstance(given, list) or len(given) != len(current) or not all(isinstance(g, dict) for g in given):
+        raise BadInput("체험은 지금 있는 체험마다 하나씩, 같은 차례로 보내 주세요.")
+    out = []
+    for n, (now, g) in enumerate(zip(current, given), start=1):
+        price = g.get("price")
+        if not isinstance(price, int) or isinstance(price, bool) or not 0 <= price <= 1_000_000:
+            raise BadInput(f"{n}번째 체험 비용은 0~1,000,000 사이 정수(원)로 적어 주세요.")
+        out.append({
+            **now,
+            "price": price,
+            "checked_on": _day(g, "checked_on", f"{n}번째 체험의 자료 기준일", required=True),
+            "source_url": _url(g, "source_url", f"{n}번째 체험의 확인한 곳"),
+        })
+    return out
+
+
 def update_specialty(repo, specialty_id: str, body: dict, admin: dict) -> dict:
     old = repo.get_specialty(specialty_id)
     if not old:
         raise NotFound()
     row = clean_specialty(body)
+    row["experiences"] = clean_experiences(old, body)
     row["translations"] = drop_changed_translations(old, row, ("story", "history"))
     saved = repo.update_specialty(specialty_id, {**row, "updated_at": _now(), "updated_by": admin["login_id"]})
     if saved is None:

@@ -224,12 +224,14 @@
   "history": "제주의 역사와의 관련",
   "nutrients": [{ "name": "식이섬유 (차조)", "effect": "성분이 하는 일" }],
   "products": [{ "id": "omegi-sul", "name": "오메기술", "description": "…", "history": "…", "nutrients": [ … ] }],
-  "experiences": [{ "name": "오메기떡 빚기", "price": 25000, "duration": "1시간 30분", "description": "…" }]
+  "experiences": [{ "name": "오메기떡 빚기", "price": 25000, "duration": "1시간 30분", "description": "…",
+                    "checked_on": "2026-12-02", "source_url": "" }]
 }
 ```
 
 - `category`: 과일 · 채소 · 곡물 · 수산물 · 축산물 · 임산물 · 차 · 전통 음식
-- `season_months`: 제철 달(1~12). `experiences` 는 빈 목록일 수 있습니다.
+- `season_months`: 제철 달(1~12). 해마다 날씨에 따라 앞뒤로 달라질 수 있어 화면이 그 안내를 함께 보여 줍니다.
+- `experiences` 는 빈 목록일 수 있습니다. `price` 는 1인 참고 비용(원). `checked_on`: 비용 · 내용의 **자료 기준일**(`YYYY-MM-DD`, `010_freshness.sql` 전 DB 는 `null`). `source_url`: 확인한 곳(없으면 `""`). 화면은 "기준일 · 해마다 바뀔 수 있어요"를 함께 보여 줍니다.
 
 ### Region (지역)
 
@@ -277,7 +279,9 @@
   "walk_tip": "산지천을 따라 걸으면 흑돼지 거리까지 10분쯤이에요.",
   "olle": ["17", "18"],
   "market_days": [],
-  "map_url": "https://map.kakao.com/link/search/제주%20동문재래시장"
+  "map_url": "https://map.kakao.com/link/search/제주%20동문재래시장",
+  "checked_on": "2026-12-02",
+  "source_url": ""
 }
 ```
 
@@ -289,6 +293,7 @@
 - `olle`: 근처를 지나는 제주올레 코스 번호(예: `"1-1"`). 없으면 `[]`.
 - `market_days`: 오일장이면 장이 서는 날의 끝자리(예: `[2, 7]` → 2·7·12·17·22·27일). 오일장이 아니면 `[]`.
 - 버스 노선·시간은 바뀔 수 있어, 정류장 이름과 큰 줄기만 적고 화면에 "방문 전 확인" 안내를 함께 보여 줍니다.
+- `checked_on`: 장소 · 가는 길 정보의 **자료 기준일**(`YYYY-MM-DD`). `010_freshness.sql` 전 DB 는 `null`. `source_url`: 확인한 곳(공식 안내 등, 없으면 `""`).
 - `map_url`: 카카오맵에서 이 장소를 찾는 링크(`https://map.kakao.com/link/search/검색어`). 우리 지도는 그림이라 정확한 좌표가 없어, 카카오맵 검색 첫 결과가 그 장소인 검색어를 사람이 확인해 넣었습니다. 없으면 `""`(화면은 버튼을 숨김).
 
 ### Event (축제)
@@ -572,12 +577,13 @@
 ### GET /admin/places · POST /admin/places · PUT /admin/places/{id} · DELETE /admin/places/{id}
 
 - 몸통: Place 모양(`at` 대신 `map_angle` 정수 0~359, `map_distance` 0~1.2). 지울 때 그 장소를 쓰던 축제의 `place_id` 는 비웁니다.
-- 검사: `kind` 는 시장 · 식당 · 카페 · 체험·전시 / `specialty_ids` 하나 이상, 있는 것만 / `modes` 는 버스 · 도보 · 배 · 차 / `market_days` 는 오일장 날의 끝자리 0~9 / `map_url` 은 `http(s)://` 또는 `""`.
+- 검사: `kind` 는 시장 · 식당 · 카페 · 체험·전시 / `specialty_ids` 하나 이상, 있는 것만 / `modes` 는 버스 · 도보 · 배 · 차 / `market_days` 는 오일장 날의 끝자리 0~9 / `map_url` · `source_url` 은 `http(s)://` 또는 `""` / `checked_on`(자료 기준일) 필수.
 
 ### GET /admin/specialties · PUT /admin/specialties/{id}
 
 - 추가 · 삭제는 없습니다(사진 · 퀴즈 · 지도가 특산물 id 에 엮여 있음).
 - `PUT` 몸통은 고칠 칸만: `{ "story": "…", "history": "…", "season_months": [12, 1, 2] }`. `story` 1~300자, `history` 0~1000자, `season_months` 1~12 중 하나 이상.
+- 체험도 고치려면 `"experiences": [{ "price": 25000, "checked_on": "2026-12-08", "source_url": "https://…" }]` 를 **지금 있는 체험마다 같은 차례로** 보냅니다(비용 0~1,000,000 원 정수, 기준일 필수). 이름 · 설명은 번역과 묶여 있어 고치지 않습니다. 빼면 체험은 그대로.
 
 ### GET /admin/members · DELETE /admin/members/{id} (회원 관리)
 

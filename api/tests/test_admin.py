@@ -191,6 +191,8 @@ NEW_PLACE = {
     "olle": ["20"],
     "market_days": [5, 0],
     "map_url": "https://map.kakao.com/link/search/carrot",
+    "checked_on": "2026-12-07",
+    "source_url": "",
 }
 
 
@@ -452,3 +454,37 @@ def test_admin_cannot_delete_self_or_other_admin(client, repo, three_members):
     res = client.delete(f"/admin/members/{_member_id(repo, 'tangerine')}", headers=three_members)
     assert res.status_code == 409 and "SQL Editor" in res.json()["detail"]
     assert len(repo.members) == 4
+
+
+# ── 자료 기준일 (010_freshness.sql) ──
+
+
+def test_public_place_shows_checked_on_as_text(client):
+    places = {p["id"]: p for p in client.get("/places").json()["items"]}
+    assert places["dongmun-market"]["checked_on"] == "2026-12-02"
+    # 010 전 DB 처럼 칸이 없으면 None · ""
+    assert places["black-pork-street"]["checked_on"] is None and places["black-pork-street"]["source_url"] == ""
+
+
+def test_place_needs_checked_on(client, admin_h):
+    res = client.post("/admin/places", headers=admin_h, json={**NEW_PLACE, "checked_on": ""})
+    assert res.status_code == 400 and "자료 기준일" in res.json()["detail"]
+    res = client.post("/admin/places", headers=admin_h, json={**NEW_PLACE, "source_url": "ftp://x"})
+    assert res.status_code == 400
+
+
+def test_specialty_experience_price_and_checked_on(client, repo, admin_h):
+    body = {"story": "쫀득한 떡", "history": "", "season_months": [1]}
+    exp = [{"price": 30000, "checked_on": "2026-12-08", "source_url": "https://example.org/omegi"}]
+    res = client.put("/admin/specialties/omegi", headers=admin_h, json={**body, "experiences": exp})
+    assert res.status_code == 200
+    saved = res.json()["experiences"][0]
+    assert saved["price"] == 30000 and saved["checked_on"] == "2026-12-08" and saved["name"] == "오메기떡 빚기"
+    # 공개 주소에도 그대로, 영어 화면은 이름만 번역
+    en = client.get("/specialties/omegi", params={"lang": "en"}).json()["experiences"][0]
+    assert en["name"] == "Make omegi-tteok" and en["price"] == 30000 and en["checked_on"] == "2026-12-08"
+    # 체험 수가 다르거나 비용이 틀리면 400, experiences 가 없으면 그대로
+    assert client.put("/admin/specialties/omegi", headers=admin_h, json={**body, "experiences": []}).status_code == 400
+    bad = [{**exp[0], "price": -1}]
+    assert client.put("/admin/specialties/omegi", headers=admin_h, json={**body, "experiences": bad}).status_code == 400
+    assert client.put("/admin/specialties/omegi", headers=admin_h, json=body).json()["experiences"][0]["price"] == 30000

@@ -59,7 +59,7 @@ def test_regions_in_english_translate_text_but_keep_ids_and_numbers(client):
     assert omegi["products"][0]["id"] == "omegi-1" and omegi["products"][0]["name"] == "Omegi product"
     # 체험: 글은 영어로, 가격은 숫자 그대로
     assert omegi["experiences"] == [{"name": "Make omegi-tteok", "price": 25000, "duration": "1 hr 30 min",
-                                     "description": "Make it yourself."}]
+                                     "description": "Make it yourself.", "checked_on": None, "source_url": ""}]
     # 번역이 없는 줄은 한국어 그대로
     assert items[1]["name"] == "한라산"
     # 번역 묶음 자체는 화면에 보내지 않습니다

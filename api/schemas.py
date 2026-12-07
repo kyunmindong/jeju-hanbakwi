@@ -56,6 +56,8 @@ class Experience(BaseModel):
     price: int            # 1인 참고 비용(예시)
     duration: str
     description: str = ""
+    checked_on: str | None = None  # 자료 기준일 'YYYY-MM-DD' (010_freshness.sql 전 DB 는 None)
+    source_url: str = ""           # 비용 · 내용을 확인한 곳 (없으면 "")
 
 
 class Specialty(BaseModel):
@@ -123,6 +125,8 @@ class Place(BaseModel):
     olle: list[str] = []                  # 제주올레 코스 번호
     market_days: list[int] = []           # 오일장 날의 끝자리 (예: [2, 7])
     map_url: str = ""                     # 카카오맵에서 이 장소를 찾는 링크 (없으면 "")
+    checked_on: str | None = None         # 자료 기준일 'YYYY-MM-DD' (010_freshness.sql 전 DB 는 None)
+    source_url: str = ""                  # 정보를 확인한 곳 (없으면 "")
 
 
 class PlaceList(BaseModel):
@@ -189,6 +193,8 @@ class AdminPlace(Edited):
     olle: list[str] = []
     market_days: list[int] = []
     map_url: str = ""
+    checked_on: str | None = None
+    source_url: str = ""
 
 
 class AdminPlaceList(BaseModel):
@@ -206,6 +212,7 @@ class AdminSpecialty(Edited):
     season_months: list[int] = []
     story: str = ""
     history: str = ""
+    experiences: list[Experience] = []  # 비용 · 기준일 · 확인한 곳만 고침 (한국어)
 
 
 class AdminSpecialtyList(BaseModel):

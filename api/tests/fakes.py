@@ -88,7 +88,7 @@ SPECIALTIES = [
 
 PLACES = [
     {"id": "dongmun-market", "sort_order": 1, "name": "동문재래시장", "kind": "시장", "area": "제주시 이도1동",
-     "description": "오래된 시장.", "specialty_ids": ["omegi", "bracken"], "map_angle": 270, "map_distance": 0.9,
+     "description": "오래된 시장.", "specialty_ids": ["omegi", "bracken"], "map_angle": 270, "map_distance": 0.9, "checked_on": date(2026, 12, 2), "source_url": "",
      "modes": ["버스", "도보"], "car_free": True, "how_to_get": "정류장에서 걸어서 3분.", "walk_tip": "산지천을 따라 10분.",
      "olle": ["17", "18"], "market_days": [],
      "map_url": "https://map.kakao.com/link/search/%EB%8F%99%EB%AC%B8",

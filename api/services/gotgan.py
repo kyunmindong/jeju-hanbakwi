@@ -103,6 +103,7 @@ def to_place(row: dict) -> dict:
     """DB 의 지도 자리 두 칸(map_angle, map_distance)을 화면이 쓰던 at: [각도, 거리] 하나로 합칩니다."""
     place = {k: v for k, v in row.items() if k not in ("map_angle", "map_distance")}
     place["at"] = [row["map_angle"], row["map_distance"]]
+    place["checked_on"] = _iso_date(row.get("checked_on"))
     return place
 
 
