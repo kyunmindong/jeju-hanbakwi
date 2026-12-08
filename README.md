@@ -6,6 +6,7 @@
 
 - 만든 사람: 견민준 · 제작 기간: 2026.11.30 ~ 12.9
 - **바로 보기: <https://jeju-gotgan-web.vercel.app>** (휴대폰 · PC)
+- **한 장 요약 (노션): <https://gabby-utahraptor-09b.notion.site/4307f9a0a038803abf25ed1edc09c826>** (왜 → 무엇 → 어떻게 → 결과 → 배운 점)
 - 10개 지역 · 특산물 20가지 · 가공 특산품 40가지 · 만날 곳 13곳 · 축제 11개 · 4개 언어(한국어 · 영어 · 일본어 · 중국어)
 
 ```
@@ -37,6 +38,7 @@
 | 2 | 포트폴리오 소개 영상 (2분 45초, 한국어 음성 안내 + 자막: 표지 · 목적 · 디자인 컨셉 "열두 달 곳간" · 7단계 둘러보기(지도 · 제철과 축제 · 만날 곳 · 퀴즈와 기록 · 곳간이 · 회원 · 검색 · 관리자 · 앱) · 보안 점검 · 테스트와 품질) | [portfolio/jeju_intro.mp4](portfolio/jeju_intro.mp4) |
 | 3 | Vercel 배포 주소 | 웹 <https://jeju-gotgan-web.vercel.app> · 서버 <https://jeju-gotgan-api.vercel.app/health> (배포 서버는 보안 때문에 `/docs` 를 닫아 둠) |
 | 4 | 웹 주소 QR 코드 | [portfolio/qr_web.png](portfolio/qr_web.png) |
+| 5 | 노션 한 장 요약 (왜 → 무엇 → 어떻게 → 결과 → 배운 점) | <https://gabby-utahraptor-09b.notion.site/4307f9a0a038803abf25ed1edc09c826> |
 
 <img src="portfolio/qr_web.png" alt="제주 곳간 웹으로 가는 QR 코드" width="180">
 
