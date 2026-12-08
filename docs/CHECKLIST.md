@@ -432,7 +432,7 @@ VS Code 에서는 `Ctrl+Shift+P` → `Tasks: Run Task` 의 "검사: …" 작업�
 |---|---|---|---|
 | 1. 한 줄 실행 명령 | `dev.cmd` / `dev.ps1`: `setup`(가상환경 · pip · npm · flutter pub get · 설정 파일 복사) · `start`(서버 8000 + 웹 3000 을 뒤에서) · `start -LocalDb`(Docker 로컬 DB) · `status` · `stop` · `app`. 기록은 `.dev/logs`(git 제외). 다시 열 때 보는 `docs/start.md` | 사용자 폴더(`C:\work\jeju\jeju-hanbakwi`)를 my-jeju 최신으로 받은 뒤: setup 끝까지 → start → 서버 `/health` 200 · `/regions` 진짜 Supabase 자료 · 웹 `/` · `/privacy` 200 → stop 후 둘 다 꺼짐 → `start -LocalDb` → 로컬 DB healthy · `/members/privacy` 200 → stop 후 로컬 DB 도 멈춤 | ✅ (2026-12-04) |
 | 2. 스토어 출시 준비 (2026-12-04 출시 취소, app-bundle 자동 빌드 끔) | 업로드 키(저장소 밖 `C:\Users\user\.jeju-gotgan-keys`), `build.gradle.kts` 는 `key.properties` 가 있으면 출시용 서명. 이 PC 는 스마트 앱 컨트롤이 `gen_snapshot` 을 막아 로컬 릴리스 빌드 불가 → `.github/workflows/app-bundle.yml`(앱 버전을 올려 푸시하면 .aab) + `dev/sign_aab.py`(내 PC 에서 업로드 키로 다시 서명, 키는 GitHub 에 안 올림). 안내 `docs/store-release.md` | GitHub 에서 .aab 빌드 성공 → 내려받아 서명 → `jarsigner -verify` 성공 · 서명자 `CN=Jeju Gotgan` → `C:\gotgan\jeju-gotgan-1.0.0-1.aab`. 대상 API 36(Flutter 기본값) | ✅ (2026-12-04) · ⏳ 실제 폰 · 플레이 콘솔 |
-| 3. GitHub Actions 앱 테스트가 멈추던 것 | 원인: 퀴즈 탭(IndexedStack 이라 늘 그려짐)이 문제은행 파일을 읽는 동안 도는 표시가 가짜 시계 안에서 끝나지 않아 `pumpAndSettle` 시간 초과(5653901 부터 18~24개 실패). 에뮬레이터 테스트는 진짜 시간이라 통과해서 몰랐음. 고침: 문제은행을 한 번만 읽어 목록을 남겨 두고, 이미 있으면 화면이 기다리지 않음 + 앱 전체를 띄우는 테스트는 먼저 `runAsync` 로 읽어 둠 | 에뮬레이터에서 GitHub 과 같은 가짜 시계 바인딩(AutomatedTestWidgetsFlutterBinding)으로 재현 → 고친 뒤 GitHub Actions 앱 테스트 160개 모두 통과(a3384e9) | ✅ (2026-12-04) |
+| 3. GitHub Actions 앱 테스트가 멈추던 것 | 원인: 퀴즈 탭(IndexedStack 이라 늘 그려짐)이 문제은행 파일을 읽는 동안 도는 표시가 가짜 시계 안에서 끝나지 않아 `pumpAndSettle` 시간 초과(f828a59 부터 18~24개 실패). 에뮬레이터 테스트는 진짜 시간이라 통과해서 몰랐음. 고침: 문제은행을 한 번만 읽어 목록을 남겨 두고, 이미 있으면 화면이 기다리지 않음 + 앱 전체를 띄우는 테스트는 먼저 `runAsync` 로 읽어 둠 | 에뮬레이터에서 GitHub 과 같은 가짜 시계 바인딩(AutomatedTestWidgetsFlutterBinding)으로 재현 → 고친 뒤 GitHub Actions 앱 테스트 160개 모두 통과(c95d209) | ✅ (2026-12-04) |
 
 ### 제주 곳간 — 퀴즈 기록 · 배지 (2026-12-04, 중간 평가 2 "사용자에게 편리함 · 행복감")
 
@@ -556,7 +556,7 @@ VS Code 에서는 `Ctrl+Shift+P` → `Tasks: Run Task` 의 "검사: …" 작업�
 |---|---|---|---|
 | `portfolio/jeju_portfolio.pptx` | "열두 달 곳간" 디자인으로 바뀐 웹 · 앱 화면을 다시 찍어 화면 사진 7장 교체(웹: 헤드리스 크롬 · 앱: 에뮬레이터). 숫자 갱신(자동 테스트 673 = 서버 220 · 웹 241 · 앱 212, 커밋 190, 마이그레이션 13), "18 · 디자인 컨셉" · "21 · 보안 점검(OWASP)" 장 추가, 목차 24항목 · 쪽 번호 다시 매김, `[deploy]` 배포 규칙 · 토큰 암호화 저장 반영. 모두 27장 | pptx 검사 통과, PowerPoint 로 27장 모두 그림으로 뽑아 글 넘침 · 겹침 없음 확인 | ✅ |
 | `portfolio/jeju_intro.mp4` | 바뀐 포트폴리오 · 화면으로 16장면 다시 그림(표지 · 공식 · 디자인 컨셉 · 7단계 둘러보기 · 보안 · 결과 · 끝). Windows 기본 한국어 음성(Heami), ffmpeg 로 합침 | 길이 2분 45초 · 1920×1080 · 30fps · 소리 있음(평균 -25dB) · 7.6MB, 20초마다 뽑은 프레임으로 장면 · 자막 확인 | ✅ |
-| 최종 배포 | 커밋 `ba2191d`(`[deploy]`)로 Vercel 세 프로젝트(jeju-gotgan-web · jeju-gotgan-api · jeju-hanbakwi) 배포. 앞서 "⏳ 배포"로 남긴 디자인 컨셉 · 보안 헤더 · 서버 설정 · 리뷰 제안 4가지도 이 배포에 들어감 | GitHub 상태 세 개 모두 "Deployment has completed", 웹 200 · API `/health` 200, 웹 응답에 CSP · X-Frame-Options 있음, 배포된 웹에서 지도 10개 지역이 API 에서 불러와짐 | ✅ · ⏳ `010` · `011` 마이그레이션은 Supabase 에서 실행 여부를 확인하지 못함 |
+| 최종 배포 | 커밋 `f8a1edb`(`[deploy]`)로 Vercel 세 프로젝트(jeju-gotgan-web · jeju-gotgan-api · jeju-hanbakwi) 배포. 앞서 "⏳ 배포"로 남긴 디자인 컨셉 · 보안 헤더 · 서버 설정 · 리뷰 제안 4가지도 이 배포에 들어감 | GitHub 상태 세 개 모두 "Deployment has completed", 웹 200 · API `/health` 200, 웹 응답에 CSP · X-Frame-Options 있음, 배포된 웹에서 지도 10개 지역이 API 에서 불러와짐 | ✅ · ⏳ `010` · `011` 마이그레이션은 Supabase 에서 실행 여부를 확인하지 못함 |
 
 ### 제주 곳간 — 앱을 처음 열면 한국어로 (2026-12-08)
 
@@ -569,14 +569,14 @@ VS Code 에서는 `Ctrl+Shift+P` → `Tasks: Run Task` 의 "검사: …" 작업�
 | 할 일 | 내용 | 확인 | 상태 |
 |---|---|---|---|
 | 규칙(순수 계산) | 맨 위 근처는 늘 보임, 아래로 12px 넘게 내리면 사라지고 위로 12px 넘게 올리면 다시 보임(방향이 바뀐 자리부터 재서 손떨림에 깜빡이지 않음). 웹 `lib/headerFade.ts` · 앱 `lib/header_fade.dart` 같은 규칙 | vitest `headerFade.test.ts` 5건 · flutter `header_fade_test.dart` 5건 | ✅ |
-| 웹 | `useHeaderVisible`(스크롤 → 한 화면에 한 번 계산) → 머리말 `opacity` 0.3초 전환, 사라진 동안 눌리지 않음, 키보드로 머리말에 들어오면 다시 보임(focus-within), "동작 줄이기"면 바로 바뀜 | lint · tsc · vitest 246 · build. 로컬 `npm start` + 내장 브라우저(휴대폰 폭): 내리면 opacity 0 · pointer-events none → 본문이 그 자리로 보임, 올리면 1, 맨 위 1, 숨은 상태에서 머리말 링크에 포커스 → 1 | ✅ 로컬 · ✅ 배포(4ed2f5e, 배포된 사이트에서 내리면 0 · 올리면 1 · 맨 위 1) |
+| 웹 | `useHeaderVisible`(스크롤 → 한 화면에 한 번 계산) → 머리말 `opacity` 0.3초 전환, 사라진 동안 눌리지 않음, 키보드로 머리말에 들어오면 다시 보임(focus-within), "동작 줄이기"면 바로 바뀜 | lint · tsc · vitest 246 · build. 로컬 `npm start` + 내장 브라우저(휴대폰 폭): 내리면 opacity 0 · pointer-events none → 본문이 그 자리로 보임, 올리면 1, 맨 위 1, 숨은 상태에서 머리말 링크에 포커스 → 1 | ✅ 로컬 · ✅ 배포(10cec9c, 배포된 사이트에서 내리면 0 · 올리면 1 · 맨 위 1) |
 | 앱 | 본문을 머리말 뒤까지 펴고(`extendBodyBehindAppBar`) 탭 화면은 머리말 높이만큼 띄워 시작, 탭 화면 세로 스크롤로 머리말 0.25초 흐려짐 · 사라진 동안 눌리지 않음, 상태 표시줄 자리는 늘 현무암색, 탭을 바꾸면 다시 보임, TalkBack 사용 중이면 늘 보임 · 애니메이션 줄이기면 바로 바뀜. 위젯 테스트의 "눌러 보기" 도우미는 대상을 화면 가운데로 옮겨 누르게 바꿈(맨 위 가장자리는 다시 나타난 머리말에 가려질 수 있어서) | flutter analyze 0 · test 220(위젯: 내리면 opacity 0 · 검색 단추 안 눌림, 올리면 1). 에뮬레이터: 지도 탭에서 위로 밀면 머리말이 사라지고 본문이 보임, 아래로 밀면 다시 보임, 제철 · 모든 특산물 · 만날 곳 · 퀴즈 탭 첫 줄이 머리말에 가리지 않음 | ✅ 로컬 (앱은 스토어 출시 전이라 배포 없음) |
 
 ### 제주 곳간 — 머리말 서비스 이름을 가운데로 · 웹 · 앱 (2026-12-08)
 
 | 할 일 | 내용 | 확인 | 상태 |
 |---|---|---|---|
-| 웹 | 넓은 화면(1280px 이상)에서만 가운데였던 이름을 모든 폭에서 가운데로. 양옆 칸을 같은 너비(`minmax(0,1fr) auto minmax(0,1fr)`)로 두고, 좁은 화면은 [언어 \| 이름 \| 회원] — 언어 고르기를 왼쪽으로 옮김(넓은 화면은 예전처럼 오른쪽, 안 쓰는 쪽은 display:none) | tsc · lint · vitest 246 · build. 로컬 `npm start` + 내장 브라우저: 375px(한국어 · 영어) · 768px · 1440px 에서 이름 가운데(스크롤바 폭 빼면 차이 0), 언어 상자는 화면에 하나만 읽힘 | ✅ 로컬 · ✅ 배포(4beceb2, 배포된 사이트 375px 에서 이름 가운데) |
+| 웹 | 넓은 화면(1280px 이상)에서만 가운데였던 이름을 모든 폭에서 가운데로. 양옆 칸을 같은 너비(`minmax(0,1fr) auto minmax(0,1fr)`)로 두고, 좁은 화면은 [언어 \| 이름 \| 회원] — 언어 고르기를 왼쪽으로 옮김(넓은 화면은 예전처럼 오른쪽, 안 쓰는 쪽은 display:none) | tsc · lint · vitest 246 · build. 로컬 `npm start` + 내장 브라우저: 375px(한국어 · 영어) · 768px · 1440px 에서 이름 가운데(스크롤바 폭 빼면 차이 0), 언어 상자는 화면에 하나만 읽힘 | ✅ 로컬 · ✅ 배포(8e01b03, 배포된 사이트 375px 에서 이름 가운데) |
 | 앱 | `centerTitle`, 언어 고르기는 왼쪽(`leading`, 폭 136), 검색 · 회원은 오른쪽. 글자가 큰 기기에서는 언어 이름을 말줄임표로 | flutter analyze 0 · test 221(새 위젯 테스트: 이름 가운데 · 언어 왼쪽 · 검색 · 회원 오른쪽). 에뮬레이터: 이름 가운데(가로 1080 중 453~627), 언어 메뉴 열림 | ✅ 로컬 (앱은 스토어 출시 전이라 배포 없음) |
 
 ### 제주 곳간 — GitHub 제출 체크리스트에 맞춰 README 보강 (2026-12-08)
@@ -592,5 +592,5 @@ VS Code 에서는 `Ctrl+Shift+P` → `Tasks: Run Task` 의 "검사: …" 작업�
 | 할 일 | 내용 | 확인 | 상태 |
 |---|---|---|---|
 | 원인 | 2026-11-30 첫 커밋부터 `kyunmj` 커밋 174개가 다른 사람 계정(prsidntee)에 등록된 이메일로 만들어져, GitHub 이 그 계정의 활동으로 표시함(내 프로필 기여 2개). 수업 PC 에 남은 git 설정으로 보이고, 이후 커밋도 직전 커밋의 이메일을 따라 씀. 푸시는 모두 kyunmindong 로그인이라 저장소 권한과는 상관없음 | `git log` 작성자 이메일 집계 · GitHub 커밋 API 의 연결 계정 | ✅ |
-| 앞으로의 커밋 | 이 저장소에만 `user.name kyunmj` · `user.email` = kyunmindong 의 noreply 주소. [시작하는 방법](start.md) "받기와 설치"에 PC 마다 한 번 설정하도록 적음 | GitHub 커밋 API: `c81f946` 의 작성자 · 커미터가 kyunmindong 으로 연결됨 | ✅ |
-| 지난 174개 | 바꾸지 않음 — 기록을 다시 쓰고 강제 푸시하면 커밋 번호가 모두 바뀌어 문서 · 포트폴리오의 번호와 어긋나서 | 사용자와 정함 | — |
+| 앞으로의 커밋 | 이 저장소에만 `user.name kyunmj` · `user.email` = kyunmindong 의 noreply 주소. [시작하는 방법](start.md) "받기와 설치"에 PC 마다 한 번 설정하도록 적음 | GitHub 커밋 API: `f28f50a` 의 작성자 · 커미터가 kyunmindong 으로 연결됨 | ✅ |
+| 지난 174개 | 사용자 요청으로 작성자 · 커미터를 처음부터 kyunmj(noreply 주소)로 다시 씀(`git filter-branch`, 내용 · 날짜 · 제목은 그대로). 뒤따르는 커밋까지 176개의 번호가 바뀌어, 메시지와 이 문서 속 커밋 번호도 새 번호로 바꿈. 강제 푸시 전 상태는 로컬 `backup/before-author-fix` 브랜치에만 남김 | 176개 커밋의 파일 내용(tree) · 날짜 · 제목이 전과 모두 같음, 작성자 집계에 prsidntee 0, 메시지 속 옛 번호 0, 강제 푸시 뒤 GitHub 커밋 API 연결 계정 | ✅ |
