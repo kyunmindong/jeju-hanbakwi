@@ -31,6 +31,16 @@ git checkout my-jeju
 .\dev.cmd setup
 ```
 
+**커밋 작성자 정하기 (PC 마다 한 번):** 커밋에 적히는 이메일로 GitHub 이 "누구의 활동"인지 정합니다.
+수업 PC 에 남아 있던 다른 사람의 git 설정을 그대로 쓰면 내 커밋이 그 사람 계정의 활동으로 보입니다(2026-11-30 ~ 12-08 의 커밋이 그렇게 됨).
+이 저장소에만 내 GitHub 계정의 noreply 주소를 넣습니다(실제 이메일을 드러내지 않음).
+
+```powershell
+git config --local user.name kyunmj
+git config --local user.email 362883342+kyunmindong@users.noreply.github.com
+git config user.email                      # 확인: 위 주소가 나와야 함
+```
+
 `setup` 이 하는 일: 서버 가상환경(`api\.venv`)과 패키지, 웹 패키지(`npm install`), 앱 패키지(`flutter pub get`), 그리고 아래 설정 파일이 없으면 예시에서 복사.
 
 | 설정 파일 | 넣을 것 | git |
