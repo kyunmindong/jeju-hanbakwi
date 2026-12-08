@@ -50,6 +50,11 @@ class HomeShell extends StatelessWidget {
         ];
         final appBar = AppBar(
           primary: false, // 상태 표시줄 자리는 아래 _FadingHeader 가 따로 칠합니다.
+          // 서비스 이름은 가운데(웹과 같음). 가운데에 두려면 양쪽에 자리가 있어야 해서
+          // 언어 고르기는 왼쪽, 검색 · 회원은 오른쪽에 나눠 둡니다.
+          centerTitle: true,
+          leading: _LangMenu(current: guide.lang, label: t.nav.language, onChanged: guide.setLang),
+          leadingWidth: 136,
           title: Text(t.brand.name, style: titleStyle(18, color: AppColors.sand)),
           actions: [
             IconButton(
@@ -58,7 +63,6 @@ class HomeShell extends StatelessWidget {
               icon: const Icon(Icons.search),
               onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SearchScreen())),
             ),
-            _LangMenu(current: guide.lang, label: t.nav.language, onChanged: guide.setLang),
             const _AccountButton(),
           ],
           bottom: reloadBar == null
@@ -216,7 +220,7 @@ class _AccountButton extends StatelessWidget {
   }
 }
 
-/// 머리말 오른쪽 언어 고르기(지구 모양 + 지금 언어 이름).
+/// 머리말 왼쪽 언어 고르기(지구 모양 + 지금 언어 이름).
 class _LangMenu extends StatelessWidget {
   const _LangMenu({required this.current, required this.label, required this.onChanged});
   final Lang current;
@@ -231,13 +235,20 @@ class _LangMenu extends StatelessWidget {
       onSelected: onChanged,
       itemBuilder: (context) => [for (final l in Lang.values) PopupMenuItem(value: l, child: Text(l.label))],
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.only(left: 16, right: 4),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.language, size: 18, color: AppColors.sand.withValues(alpha: 0.75)),
             const SizedBox(width: 6),
-            Text(current.label, style: const TextStyle(color: AppColors.sand, fontSize: 14)),
+            // 왼쪽 칸 너비(leadingWidth)가 정해져 있어, 글자를 크게 키운 기기에서는 말줄임표로 줄입니다.
+            Flexible(
+              child: Text(
+                current.label,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: AppColors.sand, fontSize: 14),
+              ),
+            ),
             const Icon(Icons.arrow_drop_down, color: AppColors.sand),
           ],
         ),

@@ -1,7 +1,9 @@
 "use client";
 
 // 머리말: 메뉴 · 서비스 이름 · 언어 고르기. 현무암색(basalt) 바탕에 밝은 글자라 본문과 확실히 구분됩니다.
-// 넓은 화면(xl 이상): [메뉴 | 이름 | 학습용 표시 · 언어]  /  그보다 좁으면: [이름 · 언어] 아래에 옆으로 미는 메뉴 한 줄
+// 서비스 이름은 어느 폭에서나 가운데에 둡니다(양옆 칸을 같은 너비로).
+// 넓은 화면(xl 이상): [메뉴 | 이름 | 학습용 표시 · 회원 · 언어]  /  그보다 좁으면: [언어 | 이름 | 회원] 아래에 옆으로 미는 메뉴 한 줄
+// (좁은 화면에서 언어 · 회원을 모두 오른쪽에 두면 칸이 모자라 이름이 가운데에서 밀려나므로 언어를 왼쪽으로 옮깁니다)
 // (메뉴가 여섯 개라 1280px 보다 좁으면 한 줄에 넣을 때 서비스 이름을 밀어내서 xl 부터 한 줄로 둡니다)
 // (영어 등은 메뉴 글이 길어 휴대폰 한 줄에 다 들어가지 않으므로 메뉴를 둘째 줄로 내렸습니다)
 import { Globe, LogOut, UserRound } from "lucide-react";
@@ -17,7 +19,7 @@ import { kstMonth, seasonOf } from "@/lib/season";
 import { TAB_ANCHOR } from "@/lib/tabs";
 
 export function SiteHeader() {
-  const { lang, t, setLang } = useLang();
+  const { t } = useLang();
   const { tab } = useTab();
   const onHome = usePathname() === "/";
   const headerVisible = useHeaderVisible();
@@ -64,33 +66,23 @@ export function SiteHeader() {
           headerVisible ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
       >
-        <div className="mx-auto grid h-14 max-w-6xl grid-cols-[1fr_auto] items-center gap-4 px-4 xl:grid-cols-3">
+        <div className="mx-auto grid h-14 max-w-6xl grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 px-4 xl:gap-4">
           <nav aria-label={t.nav.aria} className="hidden gap-4 text-sm xl:flex">
             {menu}
           </nav>
-          <Link href="/" className="whitespace-nowrap font-serif text-lg font-semibold tracking-wide xl:text-center">
+          {/* 좁은 화면의 언어 고르기(왼쪽 칸). 넓은 화면에서는 숨기고 오른쪽 것을 씁니다(display:none 이라 둘이 한꺼번에 읽히거나 눌리지 않음). */}
+          <div className="flex justify-start xl:hidden">
+            <LangSelect />
+          </div>
+          <Link href="/" className="whitespace-nowrap text-center font-serif text-lg font-semibold tracking-wide">
             {t.brand.name}
           </Link>
           <div className="flex min-w-0 items-center justify-end gap-2 sm:gap-3">
             <p className="hidden whitespace-nowrap text-xs text-sand/60 lg:block">{t.brand.sampleBadge}</p>
             <MemberLink />
-            <label className="flex items-center gap-1.5 text-sm">
-              <Globe size={16} aria-hidden="true" className="hidden text-sand/70 sm:block" />
-              <select
-                aria-label={t.nav.language}
-                value={lang}
-                onChange={(e) => {
-                  if (isLang(e.target.value)) setLang(e.target.value);
-                }}
-                className="rounded-pill border border-sand/30 bg-basalt px-2 py-1 text-sm text-sand hover:border-cat-fruit"
-              >
-                {LANGS.map((l) => (
-                  <option key={l.code} value={l.code} lang={l.code}>
-                    {l.label}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <div className="hidden xl:flex">
+              <LangSelect />
+            </div>
           </div>
         </div>
         <nav aria-label={t.nav.aria} className="no-scrollbar flex gap-5 overflow-x-auto border-t border-sand/10 px-4 py-2 text-sm xl:hidden">
@@ -98,6 +90,30 @@ export function SiteHeader() {
         </nav>
       </header>
     </>
+  );
+}
+
+/** 언어 고르기(지구 모양 + 고르기 상자). 머리말이 폭에 따라 왼쪽 · 오른쪽에 하나씩 둡니다. */
+function LangSelect() {
+  const { lang, t, setLang } = useLang();
+  return (
+    <label className="flex items-center gap-1.5 text-sm">
+      <Globe size={16} aria-hidden="true" className="hidden text-sand/70 sm:block" />
+      <select
+        aria-label={t.nav.language}
+        value={lang}
+        onChange={(e) => {
+          if (isLang(e.target.value)) setLang(e.target.value);
+        }}
+        className="rounded-pill border border-sand/30 bg-basalt px-2 py-1 text-sm text-sand hover:border-cat-fruit"
+      >
+        {LANGS.map((l) => (
+          <option key={l.code} value={l.code} lang={l.code}>
+            {l.label}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }
 

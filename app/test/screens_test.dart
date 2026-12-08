@@ -350,6 +350,15 @@ void main() {
     expect(find.text('旬・祭り'), findsOneWidget);
   });
 
+  testWidgets('머리말: 서비스 이름은 가운데, 언어는 왼쪽 · 검색 · 회원은 오른쪽', (tester) async {
+    await pumpApp(tester, FakeApi());
+    final title = find.descendant(of: find.byType(AppBar), matching: find.text('제주 곳간'));
+    expect(tester.getCenter(title).dx, closeTo(390 / 2, 4)); // 글꼴 여백 몇 px 은 봐줍니다
+    expect(tester.getCenter(find.text('한국어')).dx, lessThan(390 / 2));
+    expect(tester.getCenter(find.byKey(const Key('search-button'))).dx, greaterThan(390 / 2));
+    expect(tester.getCenter(find.byKey(const Key('account-button'))).dx, greaterThan(390 / 2));
+  });
+
   testWidgets('언어를 English 로 바꾸면 메뉴와 내용이 영어로', (tester) async {
     final api = FakeApi();
     await pumpApp(tester, api);
