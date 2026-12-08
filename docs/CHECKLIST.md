@@ -546,6 +546,6 @@ VS Code 에서는 `Ctrl+Shift+P` → `Tasks: Run Task` 의 "검사: …" 작업�
 | 새 PC 준비 | 저장소 클론(`my-jeju`), JDK 17 · Flutter 3.50.2 · Android SDK(36) · 에뮬레이터(`jeju_pixel`, Pixel 7 · Android 36) 설치, VS Code 확장(ESLint · Tailwind · Flutter) | `flutter analyze` 문제 0 | ✅ |
 | 검사 다시 돌리기 | 서버 · 웹 · 앱 테스트를 새 PC 에서 다시 실행 | pytest 220 · vitest 241 · lint · tsc · `next build` · **`flutter test` 206 (이 PC 는 스마트 앱 컨트롤이 막지 않아 PC 에서 직접 통과)** | ✅ |
 | 로컬 웹 실측 | 로컬 웹(3000) → 배포 서버(API) 로 실제 데이터: 지도 남원 → 노지 감귤 상세("지금 제철" 이름표) · 검색 "동문" → 동문재래시장 · 퀴즈 1문제 풀이 | 내장 브라우저, 콘솔 오류 0. 배포 서버 첫 응답 1.2~2.6초(차가운 시작) | ✅ |
-| 배포 횟수 줄이기 | `api/vercel.json` · `web/vercel.json` 에 `ignoreCommand` — 마지막 커밋 메시지에 `[deploy]` 가 있을 때만 Vercel 빌드. `docs/deploy.md` · `start.md` 갱신(서버 지역 표기 `icn1` → 실제 값 `sin1` 로 바로잡음) | 명령의 종료 코드를 로컬에서 확인(일반 커밋 0 = 건너뜀, `[deploy]` 1 = 빌드) | ✅ 로컬 · ⏳ Vercel 에서 "Ignored Build Step" 으로 건너뛰는지 다음 푸시에서 확인 |
+| 배포 횟수 줄이기 | `api/vercel.json` · `web/vercel.json` 에 `ignoreCommand` — 마지막 커밋 메시지에 `[deploy]` 가 있을 때만 Vercel 빌드. `docs/deploy.md` · `start.md` 갱신(서버 지역 표기 `icn1` → 실제 값 `sin1` 로 바로잡음) | 명령의 종료 코드를 로컬에서 확인(일반 커밋 0 = 건너뜀, `[deploy]` 1 = 빌드) | ✅ 로컬 · ✅ Vercel 빌드 기록에 명령이 실행됨(세 프로젝트 모두 root 가 web · api). 첫 푸시는 커밋 제목에 그 글자가 들어 있어 배포됨 — 다음 푸시로 건너뜀 확인 |
 | 에뮬레이터 실측 | 디버그 APK 를 `jeju_pixel` 에 설치(`env.json` 의 API_URL 을 배포 서버로) → 첫 화면 · 전체 특산물 20가지 · 12월 제철 이름표가 계절색으로 나옴 | adb 화면 캡처 | ✅ |
 | ⏳ 키 없는 로컬 서버 | 이 PC 에는 `api\.env`(Supabase 키)와 Docker 가 없어 로컬 서버(8000)는 테스트로만 확인. 화면은 배포 서버에 붙여 확인 | — | ⏳ |
