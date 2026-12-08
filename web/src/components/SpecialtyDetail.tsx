@@ -39,6 +39,10 @@ function NutrientList({ items, compact = false }: { items: Nutrient[]; compact?:
   );
 }
 
+/** 단계 번호 테두리 색: 어디서 · 왜(자연) = 밭담 이끼, 어떻게 써 왔나(전통) = 갈옷 감물, 요즘 = 이번 달 계절색.
+ *  작은 숫자는 대비를 지키려고 먹색 그대로 둡니다. */
+const STEP_TONE: Record<number, string> = { 1: "border-moss", 2: "border-moss", 3: "border-gam", 4: "border-season" };
+
 /** 배우는 단계 하나: 번호 · 질문 제목 · 내용. 화면 읽기 프로그램도 "1 어디서 날까" 처럼 차례를 읽습니다. */
 function Step({ n, title, aside, children }: { n: number; title: string; aside?: ReactNode; children: ReactNode }) {
   const id = `step-${n}-title`;
@@ -47,7 +51,7 @@ function Step({ n, title, aside, children }: { n: number; title: string; aside?:
       <section className="space-y-5" aria-labelledby={id}>
         <div className="flex items-baseline justify-between gap-4 border-b border-line pb-2">
           <h4 id={id} className="flex scroll-mt-28 items-baseline gap-3 font-serif text-2xl xl:scroll-mt-20">
-            <span className="flex h-7 w-7 shrink-0 translate-y-[-2px] items-center justify-center self-center rounded-pill border border-ink font-sans text-sm font-semibold">
+            <span className={`flex h-7 w-7 shrink-0 translate-y-[-2px] items-center justify-center self-center rounded-pill border-2 font-sans text-sm font-semibold ${STEP_TONE[n] ?? "border-ink"}`}>
               {n}
             </span>
             {title}
@@ -154,7 +158,7 @@ export function SpecialtyDetail({ region, specialty, places, month, onSelectPlac
                   <ProductPhoto productId={p.id} category={specialty.category} />
                   <p className="font-serif text-xl">{p.name}</p>
                   <p className="text-sm leading-relaxed">{p.description}</p>
-                  <p className="border-l-2 border-line pl-3 text-sm leading-relaxed text-muted">{p.history}</p>
+                  <p className="border-l-2 border-gam/50 pl-3 text-sm leading-relaxed text-muted">{p.history}</p>
                 </li>
               ))}
             </ul>

@@ -27,8 +27,8 @@ export function AsOf({ date, sourceUrl }: { date: string | null | undefined; sou
 export function ChangeNote({ kind }: { kind: "place" | "experience" | "season" | "festival" }) {
   const { lang } = useLang();
   return (
-    <p role="note" className="flex items-start gap-2 rounded-card border border-cat-fruit/40 bg-cat-fruit/10 px-3 py-2 text-xs leading-relaxed text-ink">
-      <Info size={14} aria-hidden="true" className="mt-0.5 shrink-0 text-cat-fruit" />
+    <p role="note" className="flex items-start gap-2 rounded-card border border-gam/30 bg-linen px-3 py-2 text-xs leading-relaxed text-ink">
+      <Info size={14} aria-hidden="true" className="mt-0.5 shrink-0 text-gam" />
       <span>{FRESH_TEXT[lang][kind]}</span>
     </p>
   );

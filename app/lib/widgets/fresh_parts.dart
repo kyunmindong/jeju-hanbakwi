@@ -41,14 +41,14 @@ class ChangeNoteBox extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
-          color: AppColors.catFruit.withValues(alpha: 0.25),
-          border: Border.all(color: AppColors.catFruit),
+          color: AppColors.linen,
+          border: Border.all(color: AppColors.gam.withValues(alpha: 0.3)),
           borderRadius: BorderRadius.circular(10),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Padding(padding: EdgeInsets.only(top: 1), child: Icon(Icons.info_outline, size: 15, color: AppColors.primary)),
+            const Padding(padding: EdgeInsets.only(top: 1), child: Icon(Icons.info_outline, size: 15, color: AppColors.gam)),
             const SizedBox(width: 8),
             Expanded(child: Text(text, style: const TextStyle(fontSize: 12, height: 1.45, color: AppColors.ink))),
           ],

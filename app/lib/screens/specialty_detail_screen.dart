@@ -176,7 +176,7 @@ class _DetailBody extends StatelessWidget {
           const SizedBox(height: 8),
           Container(
             padding: const EdgeInsets.only(left: 12),
-            decoration: const BoxDecoration(border: Border(left: BorderSide(color: AppColors.line, width: 2))),
+            decoration: BoxDecoration(border: Border(left: BorderSide(color: AppColors.gam.withValues(alpha: 0.5), width: 2))),
             child: Text(p.history, style: const TextStyle(fontSize: 14, height: 1.5, color: AppColors.muted)),
           ),
         ],
@@ -292,6 +292,14 @@ class _Step extends StatelessWidget {
   final int n;
   final String title;
 
+  /// 단계 번호 테두리 색(작은 숫자는 대비를 지키려고 먹색): 어디서 · 왜(자연) = 밭담 이끼, 어떻게 써 왔나(전통) = 갈옷 감물, 요즘 = 이번 달 계절색(웹과 같음)
+  Color get _tone => switch (n) {
+        1 || 2 => AppColors.moss,
+        3 => AppColors.gam,
+        4 => SeasonColors.now.accent,
+        _ => AppColors.ink,
+      };
+
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -305,7 +313,7 @@ class _Step extends StatelessWidget {
               width: 26,
               height: 26,
               alignment: Alignment.center,
-              decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: AppColors.ink)),
+              decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: _tone, width: 2)),
               child: Text('$n', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
             ),
             const SizedBox(width: 10),
