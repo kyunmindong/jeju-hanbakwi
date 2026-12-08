@@ -44,7 +44,7 @@ class SeasonScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(t.monthOf(shown), style: TextStyle(fontSize: 12, letterSpacing: 1.5, color: faint)),
+                    Text(t.monthOf(shown), style: TextStyle(fontSize: 12, letterSpacing: 1.5, color: SeasonColors.forMonth(shown).tint)),
                     const SizedBox(height: 8),
                     Text(picked ? t.pickedTitle(shown) : t.title, style: titleStyle(28, color: AppColors.sand)),
                     const SizedBox(height: 6),

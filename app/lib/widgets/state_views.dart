@@ -107,6 +107,31 @@ class CenteredBody extends StatelessWidget {
   }
 }
 
+/// 밭담 띠: 크기가 다른 현무암을 쌓은 듯한 구역 나눔(웹의 .batdam 과 같은 모양).
+class Batdam extends StatelessWidget {
+  const Batdam({super.key});
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+        child: SizedBox(height: 18, width: double.infinity, child: CustomPaint(painter: _BatdamPainter())),
+      );
+}
+
+class _BatdamPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final big = Paint()..color = AppColors.basalt.withValues(alpha: 0.45);
+    final small = Paint()..color = AppColors.muted.withValues(alpha: 0.45);
+    for (double x = 0; x < size.width; x += 34) {
+      canvas.drawOval(Rect.fromCenter(center: Offset(x + 10, 9), width: 28, height: 14), big);
+      canvas.drawOval(Rect.fromCenter(center: Offset(x + 27, 10), width: 18, height: 12), small);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
 /// 작은 회색 안내 글.
 class NoteText extends StatelessWidget {
   const NoteText(this.text, {super.key, this.color = AppColors.muted});

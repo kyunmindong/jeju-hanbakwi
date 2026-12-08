@@ -21,7 +21,7 @@ export function SeasonBand({ regions, month, onSelectSpecialty, thisMonth = mont
     <section id="season" className="-mx-4 md:mx-0 scroll-mt-28 xl:scroll-mt-16 bg-basalt px-4 py-14 text-sand md:rounded-card md:px-10">
       <div className="grid gap-8 lg:grid-cols-12">
         <div className="space-y-3 lg:col-span-4">
-          <p className="text-xs uppercase tracking-widest text-sand/60">{t.season.monthOf(month)}</p>
+          <p className="text-xs uppercase tracking-widest text-season-tint">{t.season.monthOf(month)}</p>
           <h2 className="font-serif text-3xl">{month === thisMonth ? t.season.title : t.season.pickedTitle(month)}</h2>
           <p className="text-sm text-sand/70">{month === thisMonth ? t.season.body : t.season.pickedBody}</p>
           <p className="text-xs text-sand/60">{FRESH_TEXT[lang].season}</p>
@@ -41,7 +41,7 @@ export function SeasonBand({ regions, month, onSelectSpecialty, thisMonth = mont
                 <button
                   type="button"
                   onClick={() => onSelectSpecialty(specialty.id)}
-                  className="flex w-full items-center justify-between gap-4 py-4 text-left hover:text-cat-fruit"
+                  className="flex w-full items-center justify-between gap-4 py-4 text-left hover:text-season-tint"
                 >
                   <span className="flex flex-wrap items-center gap-2">
                     <span className="font-serif text-xl">{specialty.name}</span>

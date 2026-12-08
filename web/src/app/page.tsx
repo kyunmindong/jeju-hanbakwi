@@ -5,7 +5,7 @@ import { SpecialtyExplorer } from "@/components/SpecialtyExplorer";
 
 export default function HomePage() {
   return (
-    <div className="space-y-20">
+    <div>
       {/* 인사말: 화면 폭 끝까지 귤나무 사진을 깔고 천천히 움직여 영화 첫 장면처럼 보이게 합니다.
           사진이 밝아 글이 묻히므로, 글이 놓이는 왼쪽·아래를 현무암색으로 어둡게 덮습니다.
           사진을 못 불러와도 현무암색 바탕 위에 글이 그대로 읽힙니다. */}
@@ -18,8 +18,12 @@ export default function HomePage() {
         <HeroText />
       </section>
 
-      <div className="mx-auto w-full max-w-6xl px-4">
-        <SpecialtyExplorer />
+      {/* 밭담 띠로 인사말과 본문을 나누고, 그 아래를 이번 달 계절색(--color-season-tint)에서 미색으로 옅어지게 칠합니다. */}
+      <div aria-hidden="true" className="batdam" />
+      <div className="bg-[linear-gradient(to_bottom,var(--color-season-tint),transparent_28rem)] pt-12">
+        <div className="mx-auto w-full max-w-6xl px-4">
+          <SpecialtyExplorer />
+        </div>
       </div>
     </div>
   );

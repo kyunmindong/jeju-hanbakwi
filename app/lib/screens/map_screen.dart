@@ -35,72 +35,91 @@ class MapScreen extends StatelessWidget {
           children: [
             // 언어가 바뀌면 인사말도 다시 그려지도록 문구를 넘겨 줍니다(const 로 두면 바뀌지 않음).
             _Hero(t: t, lang: guide.lang),
-            CenteredBody(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 28, 16, 0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SectionHeader(title: t.map.title, trailing: t.map.counts(guide.regions.length, guide.places.length)),
-                    const SizedBox(height: 10),
-                    // 지도는 목적이 아니라 "어디서 무엇이 나는지" 찾는 도구라는 것을 먼저 알려 줍니다.
-                    NoteText(t.learn.mapLead),
-                    const SizedBox(height: 12),
-                    MapStepsView(
-                      regions: guide.regions,
-                      month: guide.month,
-                      regionId: guide.region?.id,
-                      specialtyId: guide.specialty?.id,
-                      lang: guide.lang,
-                      onOpenSpecialty: (id) => openSpecialty(context, id),
-                    ),
-                    const SizedBox(height: 16),
-                    KeyedSubtree(
-                      key: mapKey,
-                      child: JejuMapView(
-                        regions: guide.regions,
-                        selectedRegionId: guide.region?.id,
-                        onSelectRegion: guide.selectRegion,
-                        places: guide.places,
-                        highlightedPlaceIds: guide.highlightedPlaceIds,
-                        selectedPlaceId: guide.place?.id,
-                        kind: guide.kind,
-                        onSelectPlace: guide.selectPlace,
-                        label: t.map.aria,
+            // 밭담 띠로 인사말과 본문을 나누고, 그 아래를 이번 달 계절색에서 미색으로 옅어지게 칠합니다(웹과 같음).
+            const Batdam(),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [SeasonColors.now.tint, AppColors.sand],
+                  stops: const [0, 0.12],
+                ),
+              ),
+              child: CenteredBody(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 28, 16, 0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SectionHeader(
+                        title: t.map.title,
+                        trailing: t.map.counts(guide.regions.length, guide.places.length),
                       ),
-                    ),
-                    const SizedBox(height: 12),
-                    MapLegend(kind: guide.kind, onToggle: guide.toggleKind, t: t),
-                    if (guide.place != null) ...[
+                      const SizedBox(height: 10),
+                      // 지도는 목적이 아니라 "어디서 무엇이 나는지" 찾는 도구라는 것을 먼저 알려 줍니다.
+                      NoteText(t.learn.mapLead),
                       const SizedBox(height: 12),
-                      PlaceCard(
-                        place: guide.place!,
+                      MapStepsView(
                         regions: guide.regions,
-                        today: guide.today,
-                        onSelectSpecialty: (id) => openSpecialty(context, id),
-                        onClose: guide.closePlace,
-                        t: t,
+                        month: guide.month,
+                        regionId: guide.region?.id,
+                        specialtyId: guide.specialty?.id,
+                        lang: guide.lang,
+                        onOpenSpecialty: (id) => openSpecialty(context, id),
                       ),
+                      const SizedBox(height: 16),
+                      KeyedSubtree(
+                        key: mapKey,
+                        child: JejuMapView(
+                          regions: guide.regions,
+                          selectedRegionId: guide.region?.id,
+                          onSelectRegion: guide.selectRegion,
+                          places: guide.places,
+                          highlightedPlaceIds: guide.highlightedPlaceIds,
+                          selectedPlaceId: guide.place?.id,
+                          kind: guide.kind,
+                          onSelectPlace: guide.selectPlace,
+                          label: t.map.aria,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      MapLegend(kind: guide.kind, onToggle: guide.toggleKind, t: t),
+                      if (guide.place != null) ...[
+                        const SizedBox(height: 12),
+                        PlaceCard(
+                          place: guide.place!,
+                          regions: guide.regions,
+                          today: guide.today,
+                          onSelectSpecialty: (id) => openSpecialty(context, id),
+                          onClose: guide.closePlace,
+                          t: t,
+                        ),
+                      ],
+                      const SizedBox(height: 16),
+                      Semantics(
+                        label: t.map.pickRegion,
+                        child: RegionChips(
+                          regions: guide.regions,
+                          selectedId: guide.region?.id,
+                          onSelect: guide.selectRegion,
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      RegionPanel(
+                        region: guide.region,
+                        facts: guide.facts,
+                        selectedSpecialtyId: guide.specialty?.id,
+                        onSelectSpecialty: (id) => openSpecialty(context, id),
+                        month: guide.month,
+                        lang: guide.lang,
+                      ),
+                      const SizedBox(height: 40),
+                      Text(t.brand.name, style: titleStyle(14)),
+                      const SizedBox(height: 4),
+                      NoteText(t.brand.sampleNotice),
                     ],
-                    const SizedBox(height: 16),
-                    Semantics(
-                      label: t.map.pickRegion,
-                      child: RegionChips(regions: guide.regions, selectedId: guide.region?.id, onSelect: guide.selectRegion),
-                    ),
-                    const SizedBox(height: 24),
-                    RegionPanel(
-                      region: guide.region,
-                      facts: guide.facts,
-                      selectedSpecialtyId: guide.specialty?.id,
-                      onSelectSpecialty: (id) => openSpecialty(context, id),
-                      month: guide.month,
-                      lang: guide.lang,
-                    ),
-                    const SizedBox(height: 40),
-                    Text(t.brand.name, style: titleStyle(14)),
-                    const SizedBox(height: 4),
-                    NoteText(t.brand.sampleNotice),
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -180,9 +199,9 @@ class _HeroState extends State<_Hero> with SingleTickerProviderStateMixin {
   }
 
   void _toggle() => setState(() {
-        _moving = !_moving;
-        _sync();
-      });
+    _moving = !_moving;
+    _sync();
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -242,7 +261,10 @@ class _HeroState extends State<_Hero> with SingleTickerProviderStateMixin {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(t.brand.eyebrow, style: const TextStyle(fontSize: 12, letterSpacing: 1.5, color: AppColors.catFruit)),
+                  Text(
+                    t.brand.eyebrow,
+                    style: const TextStyle(fontSize: 12, letterSpacing: 1.5, color: AppColors.catFruit),
+                  ),
                   const SizedBox(height: 12),
                   Text(t.brand.greeting, style: titleStyle(30, color: AppColors.sand)),
                   const SizedBox(height: 12),
@@ -259,7 +281,11 @@ class _HeroState extends State<_Hero> with SingleTickerProviderStateMixin {
                     children: [
                       // 지금 보이는 사진의 저작자 · 라이선스
                       Flexible(
-                        child: PhotoCredit(photo: photo, lang: widget.lang, color: AppColors.sand.withValues(alpha: 0.6)),
+                        child: PhotoCredit(
+                          photo: photo,
+                          lang: widget.lang,
+                          color: AppColors.sand.withValues(alpha: 0.6),
+                        ),
                       ),
                       // 동작 줄이기를 켠 사람에게는 움직이는 것이 없으니 버튼도 감춥니다.
                       if (!_reduced) ...[
@@ -311,15 +337,22 @@ class _LearningPath extends StatelessWidget {
                   Container(
                     width: width,
                     padding: const EdgeInsets.only(top: 8),
-                    decoration: BoxDecoration(border: Border(top: BorderSide(color: AppColors.sand.withValues(alpha: 0.3)))),
+                    decoration: BoxDecoration(
+                      border: Border(top: BorderSide(color: AppColors.sand.withValues(alpha: 0.3))),
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text.rich(
-                          TextSpan(children: [
-                            TextSpan(text: '${i + 1} ', style: const TextStyle(color: AppColors.catFruit)),
-                            TextSpan(text: title),
-                          ]),
+                          TextSpan(
+                            children: [
+                              TextSpan(
+                                text: '${i + 1} ',
+                                style: const TextStyle(color: AppColors.catFruit),
+                              ),
+                              TextSpan(text: title),
+                            ],
+                          ),
                           style: titleStyle(16, color: AppColors.sand),
                         ),
                         const SizedBox(height: 2),
