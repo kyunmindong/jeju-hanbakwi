@@ -592,5 +592,5 @@ VS Code 에서는 `Ctrl+Shift+P` → `Tasks: Run Task` 의 "검사: …" 작업�
 | 할 일 | 내용 | 확인 | 상태 |
 |---|---|---|---|
 | 원인 | 2026-11-30 첫 커밋부터 `kyunmj` 커밋 174개가 다른 사람 계정(prsidntee)에 등록된 이메일로 만들어져, GitHub 이 그 계정의 활동으로 표시함(내 프로필 기여 2개). 수업 PC 에 남은 git 설정으로 보이고, 이후 커밋도 직전 커밋의 이메일을 따라 씀. 푸시는 모두 kyunmindong 로그인이라 저장소 권한과는 상관없음 | `git log` 작성자 이메일 집계 · GitHub 커밋 API 의 연결 계정 | ✅ |
-| 앞으로의 커밋 | 이 저장소에만 `user.name kyunmj` · `user.email` = kyunmindong 의 noreply 주소. [시작하는 방법](start.md) "받기와 설치"에 PC 마다 한 번 설정하도록 적음 | 이 커밋이 GitHub 에서 kyunmindong 으로 연결되는지 | 아래 커밋으로 확인 |
+| 앞으로의 커밋 | 이 저장소에만 `user.name kyunmj` · `user.email` = kyunmindong 의 noreply 주소. [시작하는 방법](start.md) "받기와 설치"에 PC 마다 한 번 설정하도록 적음 | GitHub 커밋 API: `c81f946` 의 작성자 · 커미터가 kyunmindong 으로 연결됨 | ✅ |
 | 지난 174개 | 바꾸지 않음 — 기록을 다시 쓰고 강제 푸시하면 커밋 번호가 모두 바뀌어 문서 · 포트폴리오의 번호와 어긋나서 | 사용자와 정함 | — |
