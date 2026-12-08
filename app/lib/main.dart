@@ -10,6 +10,7 @@ import 'guide_access.dart';
 import 'i18n.dart';
 import 'member.dart';
 import 'quiz_record.dart';
+import 'secure_store.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -22,21 +23,25 @@ Future<void> main() async {
   final locales = WidgetsBinding.instance.platformDispatcher.locales;
   final lang = detectLang([for (final l in locales) l.toLanguageTag()]);
 
-  // 학습 안내자의 기기 번호 · 본인 키는 이 휴대폰에만 저장합니다. 저장소를 못 열면 앱을 연 동안만 기억합니다.
-  // 회원 토큰도 같은 저장소에 둡니다.
-  GuideAccess access;
-  MemberTokenStore memberTokens;
-  QuizRecordStore quizRecords;
+  // 학습 안내자의 기기 번호 · 퀴즈 기록은 이 휴대폰(shared_preferences)에, 회원 토큰 · 본인 Gemini 키는 암호화 저장소에 둡니다.
+  // 저장소를 못 열면 앱을 연 동안만 기억합니다.
+  KeyValueStore plain;
   try {
-    final store = PrefsStore(await SharedPreferences.getInstance());
-    access = GuideAccess(store);
-    memberTokens = MemberTokenStore(store);
-    quizRecords = QuizRecordStore(store);
+    plain = PrefsStore(await SharedPreferences.getInstance());
   } catch (_) {
-    access = GuideAccess();
-    memberTokens = MemberTokenStore();
-    quizRecords = QuizRecordStore();
+    plain = MemoryStore();
   }
+  const secretKeys = {memberTokenStorageKey, geminiKeyStorageKey};
+  KeyValueStore store;
+  try {
+    store = await SecureSplitStore.open(backend: FlutterSecretBackend(), plain: plain, secretKeys: secretKeys);
+  } catch (_) {
+    // 암호화 저장소가 고장이면 비밀 값은 앱을 연 동안만 기억합니다(글자 그대로 남은 예전 사본도 지움 → 다시 로그인).
+    store = await SecureSplitStore.open(backend: MemorySecretBackend(), plain: plain, secretKeys: secretKeys);
+  }
+  final access = GuideAccess(store);
+  final memberTokens = MemberTokenStore(store);
+  final quizRecords = QuizRecordStore(store);
 
   runApp(JejuApp(api: ApiClient(), lang: lang, access: access, memberTokens: memberTokens, quizRecords: quizRecords));
 }

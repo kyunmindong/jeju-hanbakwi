@@ -118,19 +118,20 @@ class PrivacyDocs {
       );
 }
 
-const _tokenKey = 'jeju-gotgan-member-token';
+/// 회원 토큰을 저장하는 이름(main.dart 가 암호화 저장소로 보냄)
+const memberTokenStorageKey = 'jeju-gotgan-member-token';
 
-/// 회원 토큰을 이 기기에만 저장하는 곳(앱은 shared_preferences, 테스트는 메모리).
+/// 회원 토큰을 이 기기에만 저장하는 곳(앱은 암호화 저장소 secure_store.dart, 테스트는 메모리).
 /// 토큰 원문은 서버에 다시 보낼 때만 쓰고, 화면에 보여 주지 않습니다.
 class MemberTokenStore {
   MemberTokenStore([KeyValueStore? store]) : store = store ?? MemoryStore();
   final KeyValueStore store;
 
   String? read() {
-    final t = store.read(_tokenKey);
+    final t = store.read(memberTokenStorageKey);
     return t == null || t.trim().isEmpty ? null : t;
   }
 
-  Future<void> save(String token) => store.write(_tokenKey, token);
-  Future<void> clear() => store.remove(_tokenKey);
+  Future<void> save(String token) => store.write(memberTokenStorageKey, token);
+  Future<void> clear() => store.remove(memberTokenStorageKey);
 }

@@ -1,5 +1,5 @@
 // 학습 안내자를 누구 몫으로 쓰는지: 무료 횟수를 세는 기기 번호 · 사용자 본인의 Gemini 키. (웹의 lib/guideAccess.ts 와 같은 규칙)
-// 둘 다 이 휴대폰(shared_preferences)에만 저장합니다. 키는 질문할 때만 우리 서버를 거쳐 Gemini 로 가고, 서버는 저장 · 기록하지 않습니다.
+// 기기 번호는 이 휴대폰(shared_preferences)에, 본인 키는 암호화 저장소(secure_store.dart)에 둡니다. 키는 질문할 때만 우리 서버를 거쳐 Gemini 로 가고, 서버는 저장 · 기록하지 않습니다.
 
 import 'dart:math';
 
@@ -9,7 +9,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 const freePerDay = 3;
 
 const _deviceKey = 'jeju-gotgan-device';
-const _userKey = 'jeju-gotgan-gemini-key';
+/// 본인 Gemini 키를 저장하는 이름(main.dart 가 암호화 저장소로 보냄)
+const geminiKeyStorageKey = 'jeju-gotgan-gemini-key';
 
 /// 서버(deps.py)와 같은 키 모양: 영문 · 숫자 · - _ 20~200자
 final _keyPattern = RegExp(r'^[A-Za-z0-9_-]{20,200}$');
@@ -80,16 +81,16 @@ class GuideAccess {
   }
 
   String? get userKey {
-    final key = store.read(_userKey);
+    final key = store.read(geminiKeyStorageKey);
     return key != null && _keyPattern.hasMatch(key) ? key : null;
   }
 
   /// 키 모양이면 저장하고 돌려줍니다. 아니면 null(저장하지 않음).
   Future<String?> saveKey(String raw) async {
     final key = cleanKey(raw);
-    if (key != null) await store.write(_userKey, key);
+    if (key != null) await store.write(geminiKeyStorageKey, key);
     return key;
   }
 
-  Future<void> clearKey() => store.remove(_userKey);
+  Future<void> clearKey() => store.remove(geminiKeyStorageKey);
 }

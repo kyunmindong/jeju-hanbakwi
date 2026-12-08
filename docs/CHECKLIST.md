@@ -526,7 +526,7 @@ VS Code 에서는 `Ctrl+Shift+P` → `Tasks: Run Task` 의 "검사: …" 작업�
 | 링크 주소 검사 (A03) | DB 에서 온 링크는 http(s) 만 (웹 `safeHref` · 앱 `safeWebUri`), 사진 링크 `noopener` | vitest `safeUrl.test.ts` · flutter `links_test.dart` | ✅ 로컬 · ⏳ 배포 |
 | 서버 설정 (A04 · A05 · A07) | 배포 서버 `/docs` · `/openapi.json` 닫기, 탈퇴 5분 5번 · AI 도우미 5분 20번 제한, 요청 64KB 상한(413) | pytest 220 | ✅ 로컬 · ⏳ 배포 |
 | 개발용 패키지 (A06) | `npm audit fix` — 취약점 0 | npm audit | ✅ |
-| 앱 토큰 · 키 암호화 저장 | shared_preferences → `flutter_secure_storage`(새 패키지, 동의 필요) | — | ⏳ |
+| 앱 토큰 · 키 암호화 저장 (M9) | 회원 토큰 · 본인 Gemini 키만 `flutter_secure_storage`(새 패키지, 2026-12-08 사용자 동의)로. 기기 번호 · 퀴즈 기록은 그대로 shared_preferences. 예전 버전이 남긴 값은 첫 실행에 옮기고 지움. 암호화 저장소를 못 열면 비밀 값은 앱을 연 동안만 기억(`lib/secure_store.dart`) | flutter test `secure_store_test.dart` 6건 · 전체 212 · analyze 0. 에뮬레이터: 예전 앱 저장소에 가짜 키를 넣고 새 APK 를 덮어 설치 → shared_preferences 에서 사라지고 암호화 값만 남음(앱 자료 어디에도 원문 없음), 곳간이 화면에 "내 키 (AIza…0000)" 그대로, 다시 켜도 유지 | ✅ 로컬 (앱은 스토어 출시 전이라 배포 없음) |
 | 가입 · 로그인 횟수 제한을 DB 로 | 지금은 서버 인스턴스 메모리라 인스턴스가 바뀌면 초기화. DB 표 필요(마이그레이션 실행 필요) | — | ⏳ |
 
 ### 제주 곳간 — 디자인 컨셉 "열두 달 곳간" 적용 (2026-12-08, 배포 전)

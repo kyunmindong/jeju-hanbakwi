@@ -37,6 +37,7 @@ dependencies:
   # 사진 출처 줄을 누르면 위키미디어 공용 원본 페이지를 바깥 브라우저로 엽니다.
   url_launcher: ^6.3.2
   shared_preferences: ^2.5.6
+  flutter_secure_storage: ^11.2.0
 
 dev_dependencies:
   flutter_test:
