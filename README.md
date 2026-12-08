@@ -30,7 +30,7 @@
 | 번호 | 무엇 | 어디 |
 |---|---|---|
 | 1 | 포트폴리오 (PPT) | [portfolio/jeju_portfolio.pptx](portfolio/jeju_portfolio.pptx) |
-| 2 | 포트폴리오 소개 영상 (2분 27초, 한국어 음성 안내 + 자막: 표지 · 목적 · 7단계 둘러보기(지도 · 제철과 축제 · 만날 곳 · 퀴즈와 기록 · 곳간이 · 회원 · 검색 · 관리자 · 앱) · 테스트와 품질) | [portfolio/jeju_intro.mp4](portfolio/jeju_intro.mp4) |
+| 2 | 포트폴리오 소개 영상 (2분 45초, 한국어 음성 안내 + 자막: 표지 · 목적 · 디자인 컨셉 "열두 달 곳간" · 7단계 둘러보기(지도 · 제철과 축제 · 만날 곳 · 퀴즈와 기록 · 곳간이 · 회원 · 검색 · 관리자 · 앱) · 보안 점검 · 테스트와 품질) | [portfolio/jeju_intro.mp4](portfolio/jeju_intro.mp4) |
 | 3 | Vercel 배포 주소 | 웹 <https://jeju-gotgan-web.vercel.app> · 서버 <https://jeju-gotgan-api.vercel.app/docs> |
 | 4 | 웹 주소 QR 코드 | [portfolio/qr_web.png](portfolio/qr_web.png) |
 
