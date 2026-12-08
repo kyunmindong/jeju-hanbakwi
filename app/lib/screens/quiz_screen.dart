@@ -584,14 +584,14 @@ class _NewBadges extends StatelessWidget {
       key: const Key('quiz-new-badges'),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: AppColors.secondary.withValues(alpha: 0.1),
-        border: Border.all(color: AppColors.secondary),
+        color: AppColors.linen,
+        border: Border.all(color: AppColors.onggi.withValues(alpha: 0.4)),
         borderRadius: BorderRadius.circular(AppRadius.card),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(r.newBadge, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.secondary)),
+          Text(r.newBadge, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.onggi)),
           const SizedBox(height: 4),
           Text(ids.map((id) => '${badgeIcons[id]} ${r.badges[id]!.name}').join(' · '), style: const TextStyle(fontSize: 14)),
         ],
@@ -674,13 +674,26 @@ class _RecordCard extends StatelessWidget {
                   key: Key('badge-${b.id.name}'),
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   decoration: BoxDecoration(
-                    color: b.earned ? AppColors.secondary.withValues(alpha: 0.1) : null,
-                    border: Border.all(color: b.earned ? AppColors.secondary : AppColors.line),
+                    color: b.earned ? AppColors.linen : null,
+                    border: Border.all(color: b.earned ? AppColors.onggi.withValues(alpha: 0.3) : AppColors.line),
                     borderRadius: BorderRadius.circular(AppRadius.card),
                   ),
                   child: Row(
                     children: [
-                      Text(badgeIcons[b.id]!, style: const TextStyle(fontSize: 24)),
+                      // 곳간 도장: 받은 배지는 옹기색 둥근 도장을 살짝 기울여 손으로 찍은 듯이(웹과 같음)
+                      Transform.rotate(
+                        angle: -0.1,
+                        child: Container(
+                          width: 44,
+                          height: 44,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(color: b.earned ? AppColors.onggi : AppColors.line, width: 2),
+                          ),
+                          child: Text(badgeIcons[b.id]!, style: const TextStyle(fontSize: 20)),
+                        ),
+                      ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
@@ -693,7 +706,10 @@ class _RecordCard extends StatelessWidget {
                       ),
                       const SizedBox(width: 8),
                       Text(b.earned ? r.earned : r.progress(b.value, b.goal),
-                          style: const TextStyle(fontSize: 12, color: AppColors.secondary)),
+                          style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: b.earned ? FontWeight.w700 : FontWeight.w400,
+                              color: b.earned ? AppColors.onggi : AppColors.secondary)),
                     ],
                   ),
                 ),

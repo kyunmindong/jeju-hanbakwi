@@ -179,8 +179,8 @@ export function DeckQuiz({ regions, onSelectSpecialty, onSelectRegion }: Props) 
           </ul>
           <p className="text-sm">{d.roundScore(state.picks.filter((p) => p.right).length, state.picks.length)}</p>
           {fresh.length > 0 && (
-            <div className="rounded-card border border-secondary bg-secondary/10 px-4 py-3" data-testid="new-badges">
-              <p className="font-semibold text-secondary">{rt.newBadge}</p>
+            <div className="rounded-card border border-onggi/40 bg-linen px-4 py-3" data-testid="new-badges">
+              <p className="font-semibold text-onggi">{rt.newBadge}</p>
               <p className="mt-1 text-sm">{fresh.map((id) => `${rt.badges[id].icon} ${rt.badges[id].name}`).join(" · ")}</p>
             </div>
           )}

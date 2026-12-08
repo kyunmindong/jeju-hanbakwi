@@ -98,15 +98,19 @@ export function QuizRecordCard({ record, onClear, account }: Props) {
                 key={b.id}
                 data-badge={b.id}
                 data-earned={b.earned}
-                className={`flex items-start gap-3 rounded-card border px-3 py-3 ${b.earned ? "border-secondary bg-secondary/10" : "border-line opacity-60"}`}
+                className={`flex items-start gap-3 rounded-card border px-3 py-3 ${b.earned ? "border-onggi/30 bg-linen" : "border-line opacity-60"}`}
               >
-                <span className={`text-2xl leading-none ${b.earned ? "" : "grayscale"}`} aria-hidden="true">
+                {/* 곳간 도장: 받은 배지는 옹기색 둥근 도장을 살짝 기울여 손으로 찍은 듯이 */}
+                <span
+                  className={`grid h-11 w-11 shrink-0 -rotate-6 place-items-center rounded-full border-2 text-xl leading-none ${b.earned ? "border-onggi" : "border-dashed border-line grayscale"}`}
+                  aria-hidden="true"
+                >
                   {t.icon}
                 </span>
                 <span className="min-w-0">
                   <span className="block text-sm font-semibold">{t.name}</span>
                   <span className={`block text-xs text-muted ${ko}`}>{t.how}</span>
-                  <span className="block text-xs text-secondary">{b.earned ? r.earned : r.progress(b.value, b.goal)}</span>
+                  <span className={`block text-xs ${b.earned ? "font-semibold text-onggi" : "text-secondary"}`}>{b.earned ? r.earned : r.progress(b.value, b.goal)}</span>
                 </span>
               </li>
             );
