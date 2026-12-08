@@ -53,14 +53,6 @@ void main() {
     expect(messagesOf(Lang.en).detail.productsTitle('Buckwheat', 1), '1 product made with Buckwheat');
   });
 
-  test('detectLang: 기기 언어로 고르고, 한·일·중이 아니면 영어', () {
-    expect(detectLang(['ja-JP', 'en-US']), Lang.ja);
-    expect(detectLang(['zh-Hans-CN']), Lang.zh);
-    expect(detectLang(['ko_KR']), Lang.ko);
-    expect(detectLang(['fr-FR']), Lang.en);
-    expect(detectLang([]), Lang.ko);
-  });
-
   test('formatSeasonIn: 이어진 달은 범위로, 끊기면 나눠서, 일 년 내내는 따로', () {
     expect(formatSeasonIn([12, 1, 2], Lang.ko), '12월~2월');
     expect(formatSeasonIn([12, 1, 2], Lang.en), 'Dec–Feb');

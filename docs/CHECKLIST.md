@@ -557,3 +557,9 @@ VS Code 에서는 `Ctrl+Shift+P` → `Tasks: Run Task` 의 "검사: …" 작업�
 | `portfolio/jeju_portfolio.pptx` | "열두 달 곳간" 디자인으로 바뀐 웹 · 앱 화면을 다시 찍어 화면 사진 7장 교체(웹: 헤드리스 크롬 · 앱: 에뮬레이터). 숫자 갱신(자동 테스트 673 = 서버 220 · 웹 241 · 앱 212, 커밋 190, 마이그레이션 13), "18 · 디자인 컨셉" · "21 · 보안 점검(OWASP)" 장 추가, 목차 24항목 · 쪽 번호 다시 매김, `[deploy]` 배포 규칙 · 토큰 암호화 저장 반영. 모두 27장 | pptx 검사 통과, PowerPoint 로 27장 모두 그림으로 뽑아 글 넘침 · 겹침 없음 확인 | ✅ |
 | `portfolio/jeju_intro.mp4` | 바뀐 포트폴리오 · 화면으로 16장면 다시 그림(표지 · 공식 · 디자인 컨셉 · 7단계 둘러보기 · 보안 · 결과 · 끝). Windows 기본 한국어 음성(Heami), ffmpeg 로 합침 | 길이 2분 45초 · 1920×1080 · 30fps · 소리 있음(평균 -25dB) · 7.6MB, 20초마다 뽑은 프레임으로 장면 · 자막 확인 | ✅ |
 | 최종 배포 | 커밋 `ba2191d`(`[deploy]`)로 Vercel 세 프로젝트(jeju-gotgan-web · jeju-gotgan-api · jeju-hanbakwi) 배포. 앞서 "⏳ 배포"로 남긴 디자인 컨셉 · 보안 헤더 · 서버 설정 · 리뷰 제안 4가지도 이 배포에 들어감 | GitHub 상태 세 개 모두 "Deployment has completed", 웹 200 · API `/health` 200, 웹 응답에 CSP · X-Frame-Options 있음, 배포된 웹에서 지도 10개 지역이 API 에서 불러와짐 | ✅ · ⏳ `010` · `011` 마이그레이션은 Supabase 에서 실행 여부를 확인하지 못함 |
+
+### 제주 곳간 — 앱을 처음 열면 한국어로 (2026-12-08)
+
+| 할 일 | 내용 | 확인 | 상태 |
+|---|---|---|---|
+| 첫 언어 한국어 · 고른 언어 기억 | 기기 언어를 따르던 `detectLang` 을 빼고 `lib/lang_pref.dart`(`LangPref`)로: 저장된 언어가 없으면 한국어, 머리말에서 언어를 바꾸면 휴대폰 저장소(`app_lang`)에 기억해 다음에도 그 언어로 엶. 영어로 설정된 휴대폰(에뮬레이터)에서 늘 English 가 먼저 뜨던 문제 | flutter test `lang_pref_test.dart` 3건 · 전체 214 · analyze 0. 에뮬레이터(기기 언어 영어): 새 APK 설치 후 한국어로 열림 → English 고르고 다시 켜면 English(`app_lang`=en) → 한국어로 되돌리고 다시 켜면 한국어 | ✅ 로컬 (앱은 스토어 출시 전이라 배포 없음) |

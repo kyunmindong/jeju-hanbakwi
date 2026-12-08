@@ -23,17 +23,6 @@ enum Lang {
   String get code => name;
 }
 
-/// 기기 언어 목록(예: ['ja-JP', 'en-US'])으로 처음 보여 줄 언어를 고릅니다. 한·일·중이 아니면 영어.
-Lang detectLang(List<String> preferred) {
-  for (final tag in preferred) {
-    final base = tag.toLowerCase().split(RegExp('[-_]')).first;
-    for (final l in Lang.values) {
-      if (l.code == base) return l;
-    }
-  }
-  return preferred.isEmpty ? Lang.ko : Lang.en;
-}
-
 /// 127474 → "127,474" (intl 패키지 없이 세 자리마다 쉼표)
 String groupDigits(int n) {
   final s = n.abs().toString();

@@ -12,13 +12,14 @@ import 'controllers/member_controller.dart';
 import 'guide_access.dart';
 import 'quiz_record.dart';
 import 'i18n.dart';
+import 'lang_pref.dart';
 import 'member.dart';
 import 'screens/home_shell.dart';
 import 'theme.dart';
 
 /// 앱의 뿌리. api 를 밖에서 받으므로 테스트에서 가짜 서버를 넣을 수 있습니다.
 class JejuApp extends StatefulWidget {
-  const JejuApp({super.key, required this.api, this.lang = Lang.ko, this.access, this.memberTokens, this.quizRecords});
+  const JejuApp({super.key, required this.api, this.lang = Lang.ko, this.langPref, this.access, this.memberTokens, this.quizRecords});
   final ApiClient api;
 
   /// 기기 번호 · 본인 키를 저장하는 곳(main.dart 가 휴대폰 저장소로 만듦). 없으면 앱을 연 동안만 기억.
@@ -30,8 +31,11 @@ class JejuApp extends StatefulWidget {
   /// 퀴즈 기록을 저장하는 곳(main.dart 가 휴대폰 저장소로 만듦). 없으면 앱을 연 동안만 기억.
   final QuizRecordStore? quizRecords;
 
-  /// 처음 보여 줄 언어(기기 언어로 고름, main.dart).
+  /// 처음 보여 줄 언어(저장된 언어, 없으면 한국어 — main.dart).
   final Lang lang;
+
+  /// 고른 언어를 기억하는 곳. 없으면 기억하지 않음(테스트).
+  final LangPref? langPref;
 
   @override
   State<JejuApp> createState() => _JejuAppState();
@@ -54,7 +58,10 @@ class _JejuAppState extends State<JejuApp> {
     _guide.addListener(_followLang);
   }
 
-  void _followLang() => _events.setLang(_guide.lang);
+  void _followLang() {
+    _events.setLang(_guide.lang);
+    widget.langPref?.save(_guide.lang);
+  }
 
   @override
   void dispose() {
