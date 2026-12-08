@@ -91,9 +91,10 @@ cd app; flutter analyze; cd ..                               # 앱 (테스트는
 
 ## 6. 배포 (올리기)
 
-- `my-jeju` 브랜치에 푸시하면 Vercel 이 서버와 웹을 **자동으로 다시 배포**합니다(1~2분).
+- `my-jeju` 브랜치에 푸시해도 **커밋 메시지에 `[deploy]` 가 있을 때만** Vercel 이 서버와 웹을 다시 배포합니다(1~2분). 자세한 것은 [배포 안내](deploy.md#다시-배포하기).
 
   ```powershell
+  git commit --allow-empty -m "chore: 배포 [deploy]"
   git push origin my-jeju
   ```
 

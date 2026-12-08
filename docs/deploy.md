@@ -60,7 +60,7 @@ Supabase 의 Table Editor 에서 `spots` 에 68줄이 들어갔는지 봅니다.
 
 `image_url` 이 `http://` 로 나오면 환경변수 `PUBLIC_API_URL` 에 서버 주소를 넣고 다시 배포합니다.
 
-서버가 도는 지역은 [`api/vercel.json`](../api/vercel.json) 에서 서울(`icn1`)로 정해 두었습니다. DB 와 서버가 같은 지역에 있어야 빠릅니다. Supabase 를 다른 지역에 만들었다면 이 값을 그 지역에 맞춥니다.
+서버가 도는 지역은 [`api/vercel.json`](../api/vercel.json) 에서 싱가포르(`sin1`)로 정해 두었습니다. DB 와 서버가 같은 지역에 있어야 빠릅니다. Supabase 를 다른 지역에 만들었다면 이 값을 그 지역에 맞춥니다.
 
 ## 3. 웹 — Vercel 프로젝트 ②
 
@@ -148,6 +148,15 @@ python -m tools.check_live --api https://<서버 주소>
 
 ## 다시 배포하기
 
-`main` 브랜치에 푸시하면 Vercel 이 서버와 웹을 자동으로 다시 배포합니다.
+푸시할 때마다 배포하지 않습니다. Vercel 무료 빌드 횟수를 아끼고, 확인을 마친 것만 올리기 위해서입니다.
+[`api/vercel.json`](../api/vercel.json) · [`web/vercel.json`](../web/vercel.json) 의 `ignoreCommand` 가 **마지막 커밋 메시지에 `[deploy]` 가 있을 때만** 빌드합니다(없으면 Vercel 에 "Canceled by Ignored Build Step" 으로 남음).
+
+```powershell
+git commit --allow-empty -m "chore: 배포 [deploy]"   # 고친 것 없이 배포만 할 때
+git push origin my-jeju
+```
+
+- 평소 커밋은 그대로 푸시합니다. 배포는 대략 커밋 10번에 1번, 그리고 최종 확정 때 한 번 합니다.
+- 여러 커밋을 한 번에 푸시하면 **가장 마지막 커밋**의 메시지만 봅니다.
 환경변수만 바꿨을 때는 Vercel 의 Deployments 에서 **Redeploy** 를 눌러야 반영됩니다.
 앱의 웹 빌드는 5단계의 두 명령을 다시 실행합니다.
