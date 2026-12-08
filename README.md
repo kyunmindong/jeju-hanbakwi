@@ -39,6 +39,7 @@
 | 3 | Vercel 배포 주소 | 웹 <https://jeju-gotgan-web.vercel.app> · 서버 <https://jeju-gotgan-api.vercel.app/health> (배포 서버는 보안 때문에 `/docs` 를 닫아 둠) |
 | 4 | 웹 주소 QR 코드 | [portfolio/qr_web.png](portfolio/qr_web.png) |
 | 5 | 노션 한 장 요약 (왜 → 무엇 → 어떻게 → 결과 → 배운 점) | <https://gabby-utahraptor-09b.notion.site/4307f9a0a038803abf25ed1edc09c826> |
+| 6 | 발표용 PPT (7장 · 발표자 노트 포함: 한 줄 소개 → 풀려는 문제 → 시연 화면 → 구조 → 내가 한 일 → 막힌 것과 해결 → 다음 계획) | [portfolio/jeju_talk.pptx](portfolio/jeju_talk.pptx) |
 
 <img src="portfolio/qr_web.png" alt="제주 곳간 웹으로 가는 QR 코드" width="180">
 
@@ -121,7 +122,7 @@
 | `supabase/` | DB 표 정의 (`migrations/` 001 ~ 013) · 시드 데이터 |
 | `docs/` | 문서 (아래 "문서") |
 | `dev/` | Docker 로 띄우는 로컬 DB |
-| `portfolio/` | 포트폴리오 · 소개 영상 · QR |
+| `portfolio/` | 포트폴리오 · 발표용 PPT · 소개 영상 · QR |
 | `dev.cmd` · `dev.ps1` | 설치 · 시작 · 종료 명령 |
 
 ## 빠르게 시작하기 (로컬)
