@@ -295,7 +295,8 @@ class _QuizScreenState extends State<QuizScreen> {
         }
 
         return ListView(
-          padding: const EdgeInsets.only(bottom: 96), // 아래 안내자 버튼에 가리지 않게
+          // 위: 떠 있는 머리말 높이만큼(home_shell) · 아래: 안내자 버튼에 가리지 않게
+          padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top, bottom: 96),
           children: [
             CenteredBody(
               child: Padding(

@@ -1,6 +1,7 @@
 // Flutter 3.47 부터 material_ui 로 옮기라는 안내가 나오지만, 수업의 이전 Flutter 에서도 돌도록 그대로 씁니다.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../app_scope.dart';
 import '../controllers/guide_controller.dart';
@@ -32,9 +33,7 @@ class HomeShell extends StatelessWidget {
         // 처음 받기 전 · 실패 · 빈 결과일 때는 탭 내용 대신 안내를 보여 줍니다. 서버가 꺼져 있어도 앱은 죽지 않습니다.
         // 언어를 바꿔 다시 받을 때는 이미 받은 내용을 그대로 두고(스크롤 자리 유지) 머리말 아래에 진행 막대만 보여 줍니다.
         final hasData = guide.regions.isNotEmpty;
-        final notReady = hasData
-            ? null
-            : loadStateView(status: guide.status, empty: true, onRetry: guide.load, t: t.load);
+        final notReady = hasData ? null : loadStateView(status: guide.status, empty: true, onRetry: guide.load, t: t.load);
         final reloadBar = !hasData
             ? null
             : switch (guide.status) {
@@ -49,29 +48,47 @@ class HomeShell extends StatelessWidget {
           (icon: Icons.storefront_outlined, selected: Icons.storefront, label: t.nav.places),
           (icon: Icons.quiz_outlined, selected: Icons.quiz, label: t.nav.quiz),
         ];
+        final appBar = AppBar(
+          primary: false, // 상태 표시줄 자리는 아래 _FadingHeader 가 따로 칠합니다.
+          title: Text(t.brand.name, style: titleStyle(18, color: AppColors.sand)),
+          actions: [
+            IconButton(
+              key: const Key('search-button'),
+              tooltip: searchTextOf(guide.lang).label,
+              icon: const Icon(Icons.search),
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SearchScreen())),
+            ),
+            _LangMenu(current: guide.lang, label: t.nav.language, onChanged: guide.setLang),
+            const _AccountButton(),
+          ],
+          bottom: reloadBar == null
+              ? null
+              : PreferredSize(preferredSize: Size.fromHeight(guide.status == LoadStatus.error ? 44 : 3), child: reloadBar),
+        );
+        // 화면 읽기(TalkBack)를 켠 사람에게는 머리말을 늘 보여 줍니다(안 보이는 단추를 찾지 않게).
+        final showHeader = shell.header.visible || !hasData || MediaQuery.accessibleNavigationOf(context);
         return Scaffold(
-          appBar: AppBar(
-            title: Text(t.brand.name, style: titleStyle(18, color: AppColors.sand)),
-            actions: [
-              IconButton(
-                key: const Key('search-button'),
-                tooltip: searchTextOf(guide.lang).label,
-                icon: const Icon(Icons.search),
-                onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SearchScreen())),
-              ),
-              _LangMenu(current: guide.lang, label: t.nav.language, onChanged: guide.setLang),
-              const _AccountButton(),
-            ],
-            bottom: reloadBar == null
-                ? null
-                : PreferredSize(preferredSize: Size.fromHeight(guide.status == LoadStatus.error ? 44 : 3), child: reloadBar),
-          ),
+          // 본문을 머리말 뒤까지 펴서, 머리말이 투명해지면 그 자리로 본문이 보이게 합니다.
+          // 탭 화면들은 MediaQuery 위쪽 여백(= 머리말 높이)만큼 띄우고 시작합니다.
+          extendBodyBehindAppBar: true,
+          appBar: _FadingHeader(appBar: appBar, visible: showHeader),
           // IndexedStack: 탭을 바꿔도 각 탭의 스크롤 자리가 남아 있습니다.
-          body: notReady ??
-              IndexedStack(
-                index: shell.tab,
-                children: const [MapScreen(), SeasonScreen(), AllSpecialtiesScreen(), PlacesScreen(), QuizScreen()],
-              ),
+          body: notReady != null
+              ? Padding(
+                  padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + appBar.preferredSize.height),
+                  child: notReady,
+                )
+              : NotificationListener<ScrollUpdateNotification>(
+                  // 탭 화면의 바깥 세로 목록만 봅니다(안쪽 가로 칩 목록 등은 무시).
+                  onNotification: (n) {
+                    if (n.depth == 0 && n.metrics.axis == Axis.vertical) shell.onScroll(n.metrics.pixels);
+                    return false;
+                  },
+                  child: IndexedStack(
+                    index: shell.tab,
+                    children: const [MapScreen(), SeasonScreen(), AllSpecialtiesScreen(), PlacesScreen(), QuizScreen()],
+                  ),
+                ),
           // 학습 안내자(챗봇) 곳간이 열기. 데이터를 받은 뒤에만 보여 줍니다(안내자가 지도 · 특산물 데이터를 함께 씀).
           floatingActionButton: hasData
               ? FloatingActionButton.extended(
@@ -87,12 +104,44 @@ class HomeShell extends StatelessWidget {
             onDestinationSelected: shell.goTab,
             labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
             destinations: [
-              for (final tab in tabs)
-                NavigationDestination(icon: Icon(tab.icon), selectedIcon: Icon(tab.selected), label: tab.label),
+              for (final tab in tabs) NavigationDestination(icon: Icon(tab.icon), selectedIcon: Icon(tab.selected), label: tab.label),
             ],
           ),
         );
       },
+    );
+  }
+}
+
+/// 아래로 스크롤하면 흐려지며 사라지는 머리말.
+/// 상태 표시줄 자리는 늘 현무암색으로 남겨 시계 · 배터리 글자가 본문 위에서 안 보이는 일이 없게 합니다.
+/// 사라진 동안에는 눌리지 않게 합니다(투명한 단추가 본문 터치를 가로채지 않게).
+class _FadingHeader extends StatelessWidget implements PreferredSizeWidget {
+  const _FadingHeader({required this.appBar, required this.visible});
+  final AppBar appBar;
+  final bool visible;
+
+  @override
+  Size get preferredSize => appBar.preferredSize;
+
+  @override
+  Widget build(BuildContext context) {
+    // "애니메이션 줄이기"를 켠 기기에서는 흐려지는 움직임 없이 바로 바꿉니다.
+    final duration = MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 250);
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(height: MediaQuery.paddingOf(context).top, color: AppColors.basalt),
+          AnimatedOpacity(
+            key: const Key('fading-header'),
+            opacity: visible ? 1 : 0,
+            duration: duration,
+            child: IgnorePointer(ignoring: !visible, child: appBar),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -112,7 +161,9 @@ class _RetryBar extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         children: [
-          Expanded(child: Text(message, style: const TextStyle(color: Colors.white, fontSize: 13))),
+          Expanded(
+            child: Text(message, style: const TextStyle(color: Colors.white, fontSize: 13)),
+          ),
           TextButton(
             onPressed: onRetry,
             style: TextButton.styleFrom(foregroundColor: Colors.white),

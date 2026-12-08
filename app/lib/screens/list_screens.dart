@@ -35,6 +35,7 @@ class SeasonScreen extends StatelessWidget {
         final picked = shown != guide.month;
         final items = inSeason(guide.regions, shown);
         final faint = AppColors.sand.withValues(alpha: 0.65);
+        // padding 을 비워 두면 ListView 가 떠 있는 머리말 높이(MediaQuery 위쪽 여백)만큼 알아서 띄웁니다.
         return ListView(
           children: [
             Container(
@@ -130,7 +131,8 @@ class AllSpecialtiesScreen extends StatelessWidget {
         final t = guide.t;
         final all = allSpecialties(guide.regions);
         return ListView(
-          padding: const EdgeInsets.fromLTRB(16, 28, 16, 32),
+          // 떠 있는 머리말 높이만큼 더 띄웁니다(home_shell).
+          padding: EdgeInsets.fromLTRB(16, 28 + MediaQuery.paddingOf(context).top, 16, 32),
           children: [
             CenteredBody(
               child: Column(
@@ -204,7 +206,8 @@ class PlacesScreen extends StatelessWidget {
         final t = guide.t;
         final shown = placesWithoutCar(placesOfKind(guide.places, guide.kind), guide.carFreeOnly);
         return ListView(
-          padding: const EdgeInsets.fromLTRB(16, 28, 16, 32),
+          // 떠 있는 머리말 높이만큼 더 띄웁니다(home_shell).
+          padding: EdgeInsets.fromLTRB(16, 28 + MediaQuery.paddingOf(context).top, 16, 32),
           children: [
             CenteredBody(
               child: Column(

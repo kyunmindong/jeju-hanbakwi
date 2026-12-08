@@ -129,7 +129,8 @@ void main() {
   group('퀴즈 화면', () {
     Future<void> tapVisible(WidgetTester tester, Finder f) async {
       await tester.scrollUntilVisible(f, 200);
-      await tester.ensureVisible(f);
+      // 화면 가운데로: 맨 위 가장자리는 위로 올릴 때 다시 나타나는 머리말에 가려질 수 있어서요(home_shell).
+      await Scrollable.ensureVisible(tester.element(f), alignment: 0.5);
       await tester.pumpAndSettle();
       await tester.tap(f);
       await tester.pumpAndSettle();

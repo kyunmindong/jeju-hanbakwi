@@ -30,8 +30,9 @@ class MapScreen extends StatelessWidget {
       listenable: guide,
       builder: (context, _) {
         final t = guide.t;
+        // 머리말이 본문 위에 떠 있어(home_shell), 그 높이(MediaQuery 위쪽 여백)만큼 띄우고 시작합니다.
         return ListView(
-          padding: const EdgeInsets.only(bottom: 32),
+          padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top, bottom: 32),
           children: [
             // 언어가 바뀌면 인사말도 다시 그려지도록 문구를 넘겨 줍니다(const 로 두면 바뀌지 않음).
             _Hero(t: t, lang: guide.lang),

@@ -8,6 +8,7 @@ import { Globe, LogOut, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { useHeaderVisible } from "@/hooks/useHeaderVisible";
 import { useLang } from "@/hooks/useLang";
 import { useMember } from "@/hooks/useMember";
 import { useTab } from "@/hooks/useTab";
@@ -19,6 +20,7 @@ export function SiteHeader() {
   const { lang, t, setLang } = useLang();
   const { tab } = useTab();
   const onHome = usePathname() === "/";
+  const headerVisible = useHeaderVisible();
   // 메뉴는 화면의 탭과 같습니다(지도 | 제철 · 축제 | 모든 특산물 · 만날 곳 | 퀴즈).
   // 주소 앞에 "/" 를 붙여 회원 · 처리방침 화면에서 눌러도 첫 화면의 그 탭으로 갑니다(첫 화면에서는 # 만 바뀜).
   const nav = [
@@ -53,7 +55,15 @@ export function SiteHeader() {
     <>
       {/* 탭 제목. React 가 <head> 로 옮겨 주므로, 언어를 바꾸면 제목도 함께 바뀝니다(layout 의 metadata 에는 title 을 두지 않음). */}
       <title>{`${t.brand.name} - ${t.brand.tagline}`}</title>
-      <header className="sticky top-0 z-20 bg-basalt/95 text-sand backdrop-blur">
+      {/* 아래로 내리면 흐려지며 사라지고(본문이 그 자리로 보임), 위로 올리면 다시 나타납니다(useHeaderVisible).
+          사라진 동안에는 눌리지 않게 하고, 키보드로 머리말 안에 들어오면(focus-within) 다시 보이게 합니다.
+          "동작 줄이기" 설정이면 흐려지는 움직임 없이 바로 바뀝니다. */}
+      <header
+        data-hidden={headerVisible ? undefined : "true"}
+        className={`sticky top-0 z-20 bg-basalt/95 text-sand backdrop-blur transition-opacity duration-300 focus-within:pointer-events-auto focus-within:opacity-100 motion-reduce:transition-none ${
+          headerVisible ? "opacity-100" : "pointer-events-none opacity-0"
+        }`}
+      >
         <div className="mx-auto grid h-14 max-w-6xl grid-cols-[1fr_auto] items-center gap-4 px-4 xl:grid-cols-3">
           <nav aria-label={t.nav.aria} className="hidden gap-4 text-sm xl:flex">
             {menu}

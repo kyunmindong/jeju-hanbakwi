@@ -7,6 +7,7 @@ import 'controllers/chat_controller.dart';
 import 'controllers/events_controller.dart';
 import 'controllers/guide_controller.dart';
 import 'controllers/member_controller.dart';
+import 'header_fade.dart';
 import 'quiz_record.dart';
 
 /// 하단 탭 이동을 맡는 작은 컨트롤러. (다른 탭에서 "지도에서 보기"를 누르면 지도 탭으로 옮기려고)
@@ -18,10 +19,19 @@ class ShellController extends ChangeNotifier {
   static const placesTab = 3;
   static const quizTab = 4;
 
+  /// 머리말 보임 · 숨김. 아래로 내리면 흐려지며 사라지고, 위로 올리거나 맨 위면 다시 나타납니다.
+  final header = HeaderFade();
+
   void goTab(int index) {
     if (index == tab) return;
     tab = index;
+    header.reset(); // 탭마다 스크롤 자리가 달라서, 새 탭에서는 머리말부터 보여 줍니다.
     notifyListeners();
+  }
+
+  /// 탭 화면의 세로 스크롤 위치. 머리말 보임이 바뀔 때만 다시 그립니다.
+  void onScroll(double offset) {
+    if (header.update(offset)) notifyListeners();
   }
 }
 
